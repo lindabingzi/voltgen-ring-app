@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ring/models.dart';
 import '../../ring/ring_device.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
@@ -30,12 +31,19 @@ class MetricDetailScreen extends StatefulWidget {
 }
 
 class _MetricDetailScreenState extends State<MetricDetailScreen> {
-  late final Future<List<DayMetrics>> _days = loadMetrics(
-    widget.ring,
-    widget.today,
+  late final Future<List<DayMetrics>> _days = _load();
+
+  /// One day that cannot be read counts as a day without a record, so it
+  /// does not blank the page.
+  Future<List<DayMetrics>> _load() async {
     // Six calendar months are 184 days at most.
-    184,
-  );
+    const n = 184;
+    try {
+      return await loadMetrics(widget.ring, widget.today, n);
+    } catch (_) {
+      return loadMetrics(_EmptyOnError(widget.ring), widget.today, n);
+    }
+  }
   late final bool _hourly = hasHourly(widget.ring, widget.metric);
   late DetailRange _range =
       widget.initial ??
@@ -134,6 +142,27 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
         return const [FootNote('推定した参考値です。医療機器ではありません。')];
       default:
         return const [];
+    }
+  }
+}
+
+/// Reads through to [ring]; a day that throws comes back empty.
+class _EmptyOnError implements RingDevice {
+  const _EmptyOnError(this.ring);
+  final RingDevice ring;
+
+  @override
+  Stream<RingStatus> get status => ring.status;
+
+  @override
+  Future<void> sync() => ring.sync();
+
+  @override
+  Future<DailySummary> summaryFor(DateTime day) async {
+    try {
+      return await ring.summaryFor(day);
+    } catch (_) {
+      return DailySummary(day: day);
     }
   }
 }

@@ -47,11 +47,17 @@ class _SleepScreenState extends State<SleepScreen> {
           TabDate(title),
           _RangeSwitch(_range, (r) => setState(() => _range = r)),
           const SizedBox(height: 12),
-          switch (_range) {
-            SleepRange.day => _DayView(ring: widget.ring, day: day),
-            SleepRange.week => SleepWeekView(ring: widget.ring, today: day),
-            SleepRange.month => SleepMonthView(ring: widget.ring, today: day),
-          },
+          // A sync that ends while the tab is open is read in.
+          SyncCount(
+            ring: widget.ring,
+            builder: (context, synced) => switch (_range) {
+              SleepRange.day => _DayView(ring: widget.ring, day: day),
+              SleepRange.week =>
+                SleepWeekView(ring: widget.ring, today: day, synced: synced),
+              SleepRange.month =>
+                SleepMonthView(ring: widget.ring, today: day, synced: synced),
+            },
+          ),
           const SizedBox(height: 12),
           RowGroup([
             ListRow(

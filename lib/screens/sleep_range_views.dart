@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/models.dart';
@@ -26,6 +28,56 @@ Future<DailySummary> _dayOrEmpty(RingDevice ring, DateTime day) async {
   } catch (_) {
     return DailySummary(day: day);
   }
+}
+
+/// Counts the syncs that finish while a page is open, so the page reads
+/// its days again and does not keep what it read before the sync.
+class SyncCount extends StatefulWidget {
+  const SyncCount({super.key, required this.ring, required this.builder});
+  final RingDevice ring;
+  final Widget Function(BuildContext context, int synced) builder;
+
+  @override
+  State<SyncCount> createState() => _SyncCountState();
+}
+
+class _SyncCountState extends State<SyncCount> {
+  StreamSubscription<RingStatus>? _sub;
+  RingLink? _last;
+  int _synced = 0;
+
+  void _listen() {
+    _sub?.cancel();
+    _last = null;
+    _sub = widget.ring.status.listen((s) {
+      final done = s.link == RingLink.connected &&
+          _last != null &&
+          _last != RingLink.connected;
+      _last = s.link;
+      if (done && mounted) setState(() => _synced++);
+    }, onError: (Object _) {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  @override
+  void didUpdateWidget(SyncCount old) {
+    super.didUpdateWidget(old);
+    if (old.ring != widget.ring) _listen();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _synced);
 }
 
 /// Null when no night in [days] has a record.
@@ -98,9 +150,17 @@ class _AvgHero extends StatelessWidget {
 
 /// Seven nights ending on [today], one stacked bar per night.
 class SleepWeekView extends StatefulWidget {
-  const SleepWeekView({super.key, required this.ring, required this.today});
+  const SleepWeekView({
+    super.key,
+    required this.ring,
+    required this.today,
+    this.synced = 0,
+  });
   final RingDevice ring;
   final DateTime today;
+
+  /// Changes when a sync has finished: the days are read again.
+  final int synced;
 
   @override
   State<SleepWeekView> createState() => _SleepWeekViewState();
@@ -117,7 +177,9 @@ class _SleepWeekViewState extends State<SleepWeekView> {
   @override
   void didUpdateWidget(SleepWeekView old) {
     super.didUpdateWidget(old);
-    if (old.today != today || old.ring != ring) _days = loadDays(ring, first, 7);
+    if (old.today != today || old.ring != ring || old.synced != widget.synced) {
+      _days = loadDays(ring, first, 7);
+    }
   }
 
   @override
@@ -132,7 +194,7 @@ class _SleepWeekViewState extends State<SleepWeekView> {
             .fold(1, (a, b) => a > b ? a : b);
         return Column(
           children: [
-            _AvgHero('今週の平均', averageAsleepOrNull(days)),
+            _AvgHero('7日間の平均', averageAsleepOrNull(days)),
             const SizedBox(height: 12),
             CardBox(
               child: Padding(
@@ -223,9 +285,17 @@ class _NightBar extends StatelessWidget {
 
 /// Calendar of the month. A filled dot is a night of 7 hours or more.
 class SleepMonthView extends StatefulWidget {
-  const SleepMonthView({super.key, required this.ring, required this.today});
+  const SleepMonthView({
+    super.key,
+    required this.ring,
+    required this.today,
+    this.synced = 0,
+  });
   final RingDevice ring;
   final DateTime today;
+
+  /// Changes when a sync has finished: the days are read again.
+  final int synced;
 
   @override
   State<SleepMonthView> createState() => _SleepMonthViewState();
@@ -242,7 +312,9 @@ class _SleepMonthViewState extends State<SleepMonthView> {
   @override
   void didUpdateWidget(SleepMonthView old) {
     super.didUpdateWidget(old);
-    if (old.today != today || old.ring != ring) _days = loadDays(ring, first, today.day);
+    if (old.today != today || old.ring != ring || old.synced != widget.synced) {
+      _days = loadDays(ring, first, today.day);
+    }
   }
 
   @override
@@ -345,7 +417,8 @@ class _DayCell extends StatelessWidget {
               border: isToday ? Border.all(color: Tk.ink, width: 1.5) : null,
             ),
             child: Text(
-              m == null ? '' : (m / 60).toStringAsFixed(0),
+              // Whole hours, so the number agrees with the 7-hour mark.
+              m == null ? '' : '${m ~/ 60}',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

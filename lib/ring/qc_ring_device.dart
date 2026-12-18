@@ -75,6 +75,18 @@ class QcRingDevice implements RingDevice, RingPairing {
   RingStatus _status = const RingStatus(link: RingLink.disconnected);
   bool _syncing = false;
   Future<void>? _syncRun;
+
+  /// End of the last command that must not share the ring with another.
+  Future<void> _turn = Future<void>.value();
+
+  /// Runs [run] when the reads and writes queued before it are over. The
+  /// SDK wants one request at a time.
+  Future<T> _alone<T>(Future<T> Function() run) {
+    final done = Completer<void>();
+    final before = _turn;
+    _turn = done.future;
+    return before.then((_) => run()).whenComplete(done.complete);
+  }
   int _scanRun = 0;
 
   /// What went wrong with steps, heart rate or HRV in the last sync, by
@@ -220,21 +232,7 @@ class QcRingDevice implements RingDevice, RingPairing {
         batteryPercent: _status.batteryPercent,
         name: _status.name));
     try {
-      final battery =
-          await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
-      _status = RingStatus(
-          link: RingLink.syncing, batteryPercent: battery, name: _status.name);
-      // The SDK wants one request at a time.
-      for (var i = 0; i < historyDays; i++) {
-        final raw = await _methods
-            .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})
-            .timeout(commandTimeout);
-        final night = decodeNight(
-            platform, [for (final m in raw ?? const []) RawSleepSegment.fromWire(m)]);
-        if (night != null) await store.putNight(nightDay(night), night);
-      }
-      await store.setMeta('last_sync', DateTime.now().toIso8601String());
-      await _syncVitals();
+      await _alone(_read);
     } finally {
       _syncing = false;
       _emit(RingStatus(
@@ -245,6 +243,43 @@ class QcRingDevice implements RingDevice, RingPairing {
           name: _status.name));
     }
   }
+
+  /// The reads of one sync, in order.
+  Future<void> _read() async {
+    final battery =
+        await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
+    // The link is kept as it is now: the ring may have gone while the
+    // battery was read, and calling it syncing here would end the sync
+    // as connected.
+    _status = RingStatus(
+        link: _status.link, batteryPercent: battery, name: _status.name);
+    for (var i = 0; i < historyDays; i++) {
+      final raw = await _methods
+          .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})
+          .timeout(commandTimeout);
+      final night = decodeNight(
+          platform, [for (final m in raw ?? const []) RawSleepSegment.fromWire(m)]);
+      if (night != null) await store.putNight(nightDay(night), night);
+    }
+    await store.setMeta('last_sync', DateTime.now().toIso8601String());
+    await _syncVitals();
+  }
+
+  /// Turns one scheduled measurement on or off on the ring. [kind] is
+  /// heartRate, spo2, hrv, stress or bp; [intervalMinutes] is needed for
+  /// heartRate and bp and not sent to the others, which only switch.
+  /// Waits for a running sync. Throws when the ring is not connected,
+  /// refuses or does not answer.
+  Future<void> setMonitor(
+    String kind, {
+    required bool enabled,
+    int? intervalMinutes,
+  }) =>
+      _alone(() => _methods.invokeMethod<void>('setMonitor', {
+            'kind': kind,
+            'enabled': enabled,
+            'intervalMinutes': ?intervalMinutes,
+          }).timeout(commandTimeout));
 
   static DateTime _today() => dateOnly(clock.now());
 
