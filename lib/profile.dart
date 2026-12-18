@@ -5,17 +5,21 @@ import 'screens/onboarding/setup_services.dart';
 /// Who is using the app: set by the first-run setup, changed on
 /// マイページ.
 class Profile extends ChangeNotifier {
-  Profile({this.gender, this.signIn, this.setupDone = false});
+  Profile({this.gender, this.signIn, this.ringName, this.setupDone = false});
 
   /// Restores what [toJson] wrote; unknown values count as not set.
   factory Profile.fromJson(Map<String, dynamic>? j) => Profile(
         gender: _named(Gender.values, j?['gender']),
         signIn: _named(SignInMethod.values, j?['signIn']),
+        ringName: j?['ringName'] is String ? j!['ringName'] as String : null,
         setupDone: j?['setupDone'] == true,
       );
 
   Gender? gender;
   SignInMethod? signIn;
+
+  /// The name she gave the ring at setup; null shows the ring's own.
+  String? ringName;
 
   /// The first-run setup was finished on this phone.
   bool setupDone;
@@ -23,6 +27,7 @@ class Profile extends ChangeNotifier {
   Map<String, dynamic> toJson() => {
         'gender': gender?.name,
         'signIn': signIn?.name,
+        'ringName': ringName,
         'setupDone': setupDone,
       };
 
@@ -32,9 +37,11 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
-  void signedIn(SignInMethod method, Gender g) {
+  void signedIn(SignInMethod method, Gender g, {String? ringName}) {
     signIn = method;
     gender = g;
+    final n = ringName?.trim();
+    if (n != null && n.isNotEmpty) this.ringName = n;
     setupDone = true;
     notifyListeners();
   }
