@@ -124,7 +124,16 @@ class FakeAuthService implements AuthService {
 /// A ring seen during the scan. [serial] is the 4 characters engraved
 /// inside the ring.
 class FoundRing {
-  const FoundRing({required this.serial, required this.rssi, this.battery});
+  const FoundRing({
+    required this.serial,
+    required this.rssi,
+    this.battery,
+    String? id,
+  }) : id = id ?? serial;
+
+  /// What the bridge connects to: MAC address on Android, peripheral
+  /// UUID on iOS.
+  final String id;
   final String serial;
   final int rssi;
   final int? battery;
