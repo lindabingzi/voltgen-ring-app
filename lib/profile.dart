@@ -5,7 +5,13 @@ import 'screens/onboarding/setup_services.dart';
 /// Who is using the app: set by the first-run setup, changed on
 /// マイページ.
 class Profile extends ChangeNotifier {
-  Profile({this.gender, this.signIn, this.ringName, this.setupDone = false});
+  Profile({
+    this.gender,
+    this.signIn,
+    this.ringName,
+    this.setupDone = false,
+    this.healthConsent = false,
+  });
 
   /// Restores what [toJson] wrote; unknown values count as not set.
   factory Profile.fromJson(Map<String, dynamic>? j) => Profile(
@@ -13,6 +19,7 @@ class Profile extends ChangeNotifier {
         signIn: _named(SignInMethod.values, j?['signIn']),
         ringName: _name(j?['ringName']),
         setupDone: j?['setupDone'] == true,
+        healthConsent: j?['healthConsent'] == true,
       );
 
   Gender? gender;
@@ -24,11 +31,15 @@ class Profile extends ChangeNotifier {
   /// The first-run setup was finished on this phone.
   bool setupDone;
 
+  /// She agreed to 健康データの保存と分析. Changed on マイページ.
+  bool healthConsent;
+
   Map<String, dynamic> toJson() => {
         'gender': gender?.name,
         'signIn': signIn?.name,
         'ringName': ringName,
         'setupDone': setupDone,
+        'healthConsent': healthConsent,
       };
 
   void setGender(Gender g) {
@@ -37,12 +48,43 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
-  void signedIn(SignInMethod method, Gender g, {String? ringName}) {
+  void setHealthConsent(bool agreed) {
+    if (healthConsent == agreed) return;
+    healthConsent = agreed;
+    notifyListeners();
+  }
+
+  void signedIn(
+    SignInMethod method,
+    Gender g, {
+    String? ringName,
+    bool healthConsent = false,
+  }) {
     signIn = method;
     gender = g;
     // No name this time (あとで, or no ring): an earlier ring's name goes.
     this.ringName = _name(ringName);
+    this.healthConsent = healthConsent;
     setupDone = true;
+    notifyListeners();
+  }
+
+  /// ログアウト: the setup runs again. The ring is unpaired with it, so
+  /// its name goes; everything else stays.
+  void signOut() {
+    signIn = null;
+    ringName = null;
+    setupDone = false;
+    notifyListeners();
+  }
+
+  /// アカウントを削除: as on a first launch.
+  void clear() {
+    gender = null;
+    signIn = null;
+    ringName = null;
+    setupDone = false;
+    healthConsent = false;
     notifyListeners();
   }
 }

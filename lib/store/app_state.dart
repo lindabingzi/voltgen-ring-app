@@ -9,6 +9,9 @@ import 'package:sqflite/sqflite.dart';
 abstract interface class KeyValues {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
+
+  /// Removes every value.
+  Future<void> clear();
 }
 
 class MemoryKeyValues implements KeyValues {
@@ -19,6 +22,9 @@ class MemoryKeyValues implements KeyValues {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> clear() async => values.clear();
 }
 
 class SqfliteKeyValues implements KeyValues {
@@ -43,6 +49,13 @@ class SqfliteKeyValues implements KeyValues {
   Future<void> write(String key, String value) => _db.insert(
       'kv', {'k': key, 'v': value},
       conflictAlgorithm: ConflictAlgorithm.replace);
+
+  /// The rows go, and with VACUUM so does what they left in the file.
+  @override
+  Future<void> clear() async {
+    await _db.delete('kv');
+    await _db.execute('VACUUM');
+  }
 }
 
 /// What the app remembers between launches. Everything is read once at
@@ -98,6 +111,18 @@ class AppState {
     _writing = _writing.then((_) => _kv.write(key, raw)).catchError((Object e) {
       debugPrint('app state: $key not saved ($e)');
     });
+  }
+
+  /// Forgets everything and removes it from the phone. Completes when it
+  /// is gone; throws when the store could not remove it. Writes made
+  /// before this are removed too, later ones are kept as usual.
+  Future<void> erase() {
+    _values.clear();
+    final gone = _writing.then((_) => _kv.clear());
+    _writing = gone.catchError((Object e) {
+      debugPrint('app state: not erased ($e)');
+    });
+    return gone;
   }
 
   /// Writes [listenable]'s state now and after every change.

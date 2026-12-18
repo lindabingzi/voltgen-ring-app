@@ -26,6 +26,9 @@ class _SlowKv implements KeyValues {
     await Future<void>.delayed(delays[_n++ % delays.length]);
     values[key] = value;
   }
+
+  @override
+  Future<void> clear() async => values.clear();
 }
 
 class _CountingKv extends MemoryKeyValues {

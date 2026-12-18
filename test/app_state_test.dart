@@ -124,4 +124,7 @@ class _Failing implements KeyValues {
   @override
   Future<void> write(String key, String value) async =>
       throw StateError('no disk');
+
+  @override
+  Future<void> clear() async {}
 }

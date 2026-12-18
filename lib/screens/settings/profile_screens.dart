@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../profile.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/confirm.dart';
 import '../../widgets/sub_page.dart';
 import '../onboarding/setup_services.dart';
 
@@ -35,9 +36,62 @@ class GenderSettingScreen extends StatelessWidget {
       );
 }
 
-class AccountScreen extends StatelessWidget {
-  const AccountScreen({super.key, required this.profile});
+/// アカウント: how she signed in, ログアウト and アカウントを削除. Sign-in is
+/// local for now, so the account is what this phone keeps.
+class AccountScreen extends StatefulWidget {
+  const AccountScreen({
+    super.key,
+    required this.profile,
+    this.onSignOut,
+    this.onDelete,
+  });
   final Profile profile;
+
+  /// Done by the app, which shows the setup again afterwards. [onDelete]
+  /// throws when something could not be removed.
+  final Future<void> Function()? onSignOut, onDelete;
+
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  bool _busy = false;
+
+  Future<void> _signOut() async {
+    if (_busy) return;
+    final yes = await confirmAction(
+      context,
+      title: 'ログアウトしますか？',
+      note: 'リングとの接続を解除します。記録はこのスマホに残ります。',
+      yes: 'ログアウト',
+    );
+    if (yes) await _run(widget.onSignOut, 'ログアウトできませんでした');
+  }
+
+  Future<void> _delete() async {
+    if (_busy) return;
+    final yes = await confirmAction(
+      context,
+      title: 'アカウントを削除しますか？',
+      note: 'このスマホの記録と設定をすべて消します。元に戻せません。',
+      yes: '削除する',
+    );
+    if (yes) await _run(widget.onDelete, '削除できませんでした');
+  }
+
+  Future<void> _run(Future<void> Function()? action, String failed) async {
+    if (_busy || action == null) return;
+    _busy = true;
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('account: $e');
+      if (mounted) showToast(context, failed);
+    } finally {
+      _busy = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) => SubPage(
@@ -48,9 +102,22 @@ class AccountScreen extends StatelessWidget {
               label: 'ログイン方法',
               trailing: Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: Text(profile.signIn?.label ?? '未ログイン',
+                child: Text(widget.profile.signIn?.label ?? '未ログイン',
                     style: const TextStyle(fontSize: 15, color: Tk.grey1)),
               ),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          RowGroup([
+            ListRow(
+              key: const ValueKey('sign-out'),
+              label: 'ログアウト',
+              onTap: _signOut,
+            ),
+            ListRow(
+              key: const ValueKey('delete-account'),
+              label: 'アカウントを削除',
+              onTap: _delete,
             ),
           ]),
         ],

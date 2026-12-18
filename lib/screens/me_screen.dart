@@ -6,6 +6,7 @@ import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/sub_page.dart';
 import 'settings/data_ai_screen.dart';
+import 'settings/health_consent_screen.dart';
 import 'settings/help_screen.dart';
 import 'settings/monitoring_screen.dart';
 import 'settings/notify_screen.dart';
@@ -24,8 +25,13 @@ class MeScreen extends StatelessWidget {
     this.today,
     this.settings,
     this.profile,
+    this.onSignOut,
+    this.onDelete,
   });
   final Profile? profile;
+
+  /// ログアウト and アカウントを削除, done by the app.
+  final Future<void> Function()? onSignOut, onDelete;
   final RingDevice ring;
   final DateTime? today;
   final AppSettings? settings;
@@ -59,9 +65,19 @@ class MeScreen extends StatelessWidget {
                     ring: ring, today: today ?? DateTime.now()))),
             ListenableBuilder(
               listenable: who,
+              builder: (_, _) => _Item(
+                  Icons.verified_user_outlined, '健康データの利用',
+                  value: who.consentLabel,
+                  onTap: () => go(HealthConsentScreen(profile: who))),
+            ),
+            ListenableBuilder(
+              listenable: who,
               builder: (_, _) => _Item(Icons.person_outline, 'アカウント',
                   value: who.signIn?.label ?? '未ログイン',
-                  onTap: () => go(AccountScreen(profile: who))),
+                  onTap: () => go(AccountScreen(
+                      profile: who,
+                      onSignOut: onSignOut,
+                      onDelete: onDelete))),
             ),
             ListenableBuilder(
               listenable: who,
@@ -180,26 +196,67 @@ class _Item extends StatelessWidget {
         ),
       );
 
-  Widget _row() => SizedBox(
-        height: 54,
-        child: Row(children: [
-          const SizedBox(width: 18),
-          Icon(icon, size: 22, color: soon ? Tk.grey2 : Tk.ink),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(label,
-                style: TextStyle(fontSize: 16, color: soon ? Tk.grey2 : null)),
-          ),
-          if (soon)
-            const Text('準備中', style: TextStyle(fontSize: 13, color: Tk.grey2))
-          else ...[
-            if (value != null)
-              Text(value!,
-                  style: const TextStyle(fontSize: 15, color: Tk.grey1)),
-            const SizedBox(width: 4),
-            const Chevron(),
-          ],
-          SizedBox(width: soon ? 18 : 12),
-        ]),
+  static const _labelStyle = TextStyle(fontSize: 16);
+
+  /// Everything in a row but the two texts.
+  static const _fixed = 18.0 + 22 + 14 + 4 + 20 + 12;
+
+  // The row grows with large text instead of cutting it. The label
+  // keeps one line while there is room; the value gives way first, but
+  // never below 45 % of the text width, and ends in an ellipsis.
+  Widget _row() => LayoutBuilder(
+        builder: (context, box) {
+          var valueMax = 0.0;
+          if (value != null) {
+            final label = TextPainter(
+              text: TextSpan(
+                  text: this.label,
+                  style:
+                      DefaultTextStyle.of(context).style.merge(_labelStyle)),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            final free = (box.maxWidth - _fixed).clamp(0.0, double.infinity);
+            valueMax = (free - label.width).clamp(free * .45, free);
+            label.dispose();
+          }
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                const SizedBox(width: 18),
+                Icon(icon, size: 22, color: soon ? Tk.grey2 : Tk.ink),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: soon
+                          ? _labelStyle.copyWith(color: Tk.grey2)
+                          : _labelStyle),
+                ),
+                if (soon)
+                  const Text('準備中',
+                      style: TextStyle(fontSize: 13, color: Tk.grey2))
+                else ...[
+                  if (value != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: valueMax),
+                      child: Text(value!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              const TextStyle(fontSize: 15, color: Tk.grey1)),
+                    ),
+                  const SizedBox(width: 4),
+                  const Chevron(),
+                ],
+                SizedBox(width: soon ? 18 : 12),
+              ]),
+            ),
+          );
+        },
       );
 }
