@@ -27,6 +27,18 @@ class MemoryKeyValues implements KeyValues {
   Future<void> clear() async => values.clear();
 }
 
+/// In memory, standing in for a store that could not be opened.
+class _Unopened extends MemoryKeyValues {
+  _Unopened(this._remove);
+  final Future<void> Function() _remove;
+
+  @override
+  Future<void> clear() async {
+    await super.clear();
+    await _remove();
+  }
+}
+
 class SqfliteKeyValues implements KeyValues {
   SqfliteKeyValues(this._db);
   final Database _db;
@@ -38,6 +50,10 @@ class SqfliteKeyValues implements KeyValues {
     });
     return SqfliteKeyValues(db);
   }
+
+  /// Deletes the file [open] uses.
+  static Future<void> remove() async =>
+      deleteDatabase(p.join(await getDatabasesPath(), 'app.db'));
 
   @override
   Future<String?> read(String key) async {
@@ -90,13 +106,19 @@ class AppState {
     return AppState._(kv, values);
   }
 
-  /// The phone's own store; in memory when it cannot be opened.
-  static Future<AppState> open() async {
+  /// The phone's own store; in memory when it cannot be opened. Then
+  /// [erase] removes the file that could not be opened, so a delete
+  /// never leaves what was kept there for a later launch.
+  static Future<AppState> open({
+    Future<KeyValues> Function()? store,
+    Future<void> Function()? removeStore,
+  }) async {
     try {
-      return await load(await SqfliteKeyValues.open());
+      return await load(await (store ?? SqfliteKeyValues.open)());
     } catch (e) {
       debugPrint('app state: store unavailable ($e)');
-      return AppState.empty();
+      return AppState._(
+          _Unopened(removeStore ?? SqfliteKeyValues.remove), {});
     }
   }
 
