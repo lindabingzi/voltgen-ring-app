@@ -52,11 +52,12 @@ SleepStage? stageFor(RingPlatform p, int code) {
 /// Builds a night from raw segments. Returns null when nothing usable is
 /// left after dropping no-data and not-worn segments.
 SleepNight? decodeNight(RingPlatform p, List<RawSleepSegment> raw) {
-  final kept = [
+  var kept = [
     for (final r in raw)
       if (r.end > r.start && stageFor(p, r.code) != null) r,
   ]..sort((a, b) => a.start.compareTo(b.start));
   if (kept.isEmpty) return null;
+  kept = _mainBlock(p, kept);
   final t0 = kept.first.start;
   final segments = <SleepSegment>[];
   for (final r in kept) {
@@ -76,10 +77,33 @@ SleepNight? decodeNight(RingPlatform p, List<RawSleepSegment> raw) {
     segments.add(SleepSegment(stage, startMin, minutes));
   }
   if (segments.isEmpty) return null;
-  return SleepNight(
+  final night = SleepNight(
     bedtime: DateTime.fromMillisecondsSinceEpoch(t0 * 1000),
     segments: segments,
   );
+  // A few minutes of "sleep" is the ring resting on a desk, not a night.
+  return night.asleepMinutes < minNightMinutes ? null : night;
+}
+
+const minNightMinutes = 30;
+
+/// A day's data can hold the night and a nap hours later. Pieces more
+/// than an hour apart are separate sleeps; the one with the most sleep
+/// is the night.
+List<RawSleepSegment> _mainBlock(RingPlatform p, List<RawSleepSegment> sorted) {
+  final blocks = <List<RawSleepSegment>>[[]];
+  for (final r in sorted) {
+    final b = blocks.last;
+    if (b.isNotEmpty && r.start - b.last.end > 3600) {
+      blocks.add([r]);
+    } else {
+      b.add(r);
+    }
+  }
+  int asleep(List<RawSleepSegment> b) => b
+      .where((r) => stageFor(p, r.code) != SleepStage.awake)
+      .fold(0, (a, r) => a + r.end - r.start);
+  return blocks.reduce((a, b) => asleep(b) > asleep(a) ? b : a);
 }
 
 /// The day a night belongs to: the local date the user woke up.

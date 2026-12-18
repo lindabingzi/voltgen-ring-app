@@ -15,8 +15,22 @@ Future<List<DailySummary>> loadDays(
   int count,
 ) => Future.wait([
   for (var i = 0; i < count; i++)
-    ring.summaryFor(DateTime(first.year, first.month, first.day + i)),
+    _dayOrEmpty(ring, DateTime(first.year, first.month, first.day + i)),
 ]);
+
+/// A day that cannot be read counts as a day without a record, so one
+/// bad read does not blank a whole week.
+Future<DailySummary> _dayOrEmpty(RingDevice ring, DateTime day) async {
+  try {
+    return await ring.summaryFor(day);
+  } catch (_) {
+    return DailySummary(day: day);
+  }
+}
+
+/// Null when no night in [days] has a record.
+int? averageAsleepOrNull(Iterable<DailySummary> days) =>
+    days.any((d) => d.night != null) ? averageAsleep(days) : null;
 
 int averageAsleep(Iterable<DailySummary> days) {
   final n = [
@@ -29,11 +43,12 @@ int averageAsleep(Iterable<DailySummary> days) {
 class _AvgHero extends StatelessWidget {
   const _AvgHero(this.label, this.minutes);
   final String label;
-  final int minutes;
+  final int? minutes;
 
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
+    final m = minutes;
     final unit = TextStyle(
       fontSize: 17,
       fontWeight: FontWeight.w500,
@@ -68,9 +83,9 @@ class _AvgHero extends StatelessWidget {
                 color: look.onHero,
               ),
               children: [
-                TextSpan(text: '${minutes ~/ 60}'),
+                TextSpan(text: m == null ? '—' : '${m ~/ 60}'),
                 TextSpan(text: ' 時間 ', style: unit),
-                TextSpan(text: (minutes % 60).toString().padLeft(2, '0')),
+                TextSpan(text: m == null ? '—' : '${m % 60}'),
                 TextSpan(text: ' 分', style: unit),
               ],
             ),
@@ -82,16 +97,33 @@ class _AvgHero extends StatelessWidget {
 }
 
 /// Seven nights ending on [today], one stacked bar per night.
-class SleepWeekView extends StatelessWidget {
+class SleepWeekView extends StatefulWidget {
   const SleepWeekView({super.key, required this.ring, required this.today});
   final RingDevice ring;
   final DateTime today;
 
   @override
+  State<SleepWeekView> createState() => _SleepWeekViewState();
+}
+
+class _SleepWeekViewState extends State<SleepWeekView> {
+  RingDevice get ring => widget.ring;
+  DateTime get today => widget.today;
+  DateTime get first => DateTime(today.year, today.month, today.day - 6);
+
+  // Read once, not on every rebuild.
+  late Future<List<DailySummary>> _days = loadDays(ring, first, 7);
+
+  @override
+  void didUpdateWidget(SleepWeekView old) {
+    super.didUpdateWidget(old);
+    if (old.today != today || old.ring != ring) _days = loadDays(ring, first, 7);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final first = DateTime(today.year, today.month, today.day - 6);
     return FutureBuilder<List<DailySummary>>(
-      future: loadDays(ring, first, 7),
+      future: _days,
       builder: (context, snap) {
         final days = snap.data;
         if (days == null) return const SizedBox.shrink();
@@ -100,7 +132,7 @@ class SleepWeekView extends StatelessWidget {
             .fold(1, (a, b) => a > b ? a : b);
         return Column(
           children: [
-            _AvgHero('今週の平均', averageAsleep(days)),
+            _AvgHero('今週の平均', averageAsleepOrNull(days)),
             const SizedBox(height: 12),
             CardBox(
               child: Padding(
@@ -186,16 +218,33 @@ class _NightBar extends StatelessWidget {
 }
 
 /// Calendar of the month. A filled dot is a night of 7 hours or more.
-class SleepMonthView extends StatelessWidget {
+class SleepMonthView extends StatefulWidget {
   const SleepMonthView({super.key, required this.ring, required this.today});
   final RingDevice ring;
   final DateTime today;
 
   @override
+  State<SleepMonthView> createState() => _SleepMonthViewState();
+}
+
+class _SleepMonthViewState extends State<SleepMonthView> {
+  RingDevice get ring => widget.ring;
+  DateTime get today => widget.today;
+  DateTime get first => DateTime(today.year, today.month, 1);
+
+  // Read once, not on every rebuild.
+  late Future<List<DailySummary>> _days = loadDays(ring, first, today.day);
+
+  @override
+  void didUpdateWidget(SleepMonthView old) {
+    super.didUpdateWidget(old);
+    if (old.today != today || old.ring != ring) _days = loadDays(ring, first, today.day);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final first = DateTime(today.year, today.month, 1);
     return FutureBuilder<List<DailySummary>>(
-      future: loadDays(ring, first, today.day),
+      future: _days,
       builder: (context, snap) {
         final days = snap.data;
         if (days == null) return const SizedBox.shrink();
@@ -212,7 +261,7 @@ class SleepMonthView extends StatelessWidget {
         ];
         return Column(
           children: [
-            _AvgHero('今月の平均', averageAsleep(days)),
+            _AvgHero('今月の平均', averageAsleepOrNull(days)),
             const SizedBox(height: 12),
             CardBox(
               child: Padding(

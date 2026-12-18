@@ -14,10 +14,14 @@ class SearchScreen extends StatefulWidget {
     super.key,
     required this.flow,
     this.timeout = const Duration(seconds: 20),
+    this.settle = const Duration(seconds: 2),
   });
 
   final SetupFlow flow;
   final Duration timeout;
+
+  /// How long to keep collecting after the first ring is seen.
+  final Duration settle;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -31,6 +35,7 @@ class _SearchScreenState extends State<SearchScreen>
   );
   StreamSubscription<List<FoundRing>>? _sub;
   Timer? _timer;
+  Timer? _settle;
   bool _missing = false;
 
   @override
@@ -56,11 +61,21 @@ class _SearchScreenState extends State<SearchScreen>
   void _scan() {
     _sub?.cancel();
     _timer?.cancel();
+    List<FoundRing> seen = const [];
+    void show() {
+      if (!mounted || seen.isEmpty) return;
+      _stop();
+      widget.flow.found(context, seen);
+    }
+
+    // Rings answer one by one. Wait a moment after the first so that
+    // the list is not just whichever ring answered fastest.
     _sub = widget.flow.rings.scan().listen((list) {
       if (list.isEmpty || !mounted) return;
-      _stop();
-      widget.flow.found(context, list);
-    });
+      final first = seen.isEmpty;
+      seen = list;
+      if (first) _settle = Timer(widget.settle, show);
+    }, onDone: show, onError: (Object _) {});
     _timer = Timer(widget.timeout, () {
       _stop();
       setState(() => _missing = true);
@@ -71,6 +86,7 @@ class _SearchScreenState extends State<SearchScreen>
   void _stop() {
     _sub?.cancel();
     _sub = null;
+    _settle?.cancel();
     _timer?.cancel();
   }
 

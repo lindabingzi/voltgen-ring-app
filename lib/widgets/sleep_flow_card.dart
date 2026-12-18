@@ -85,10 +85,20 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
                           fontWeight: FontWeight.w600)),
                   const Text(' 分',
                       style: TextStyle(fontSize: 14, color: Tk.grey2)),
-                  const Spacer(),
-                  Text('${_clock(from)} – ${_clock(to)}',
-                      style:
-                          const TextStyle(fontSize: 13, color: Tk.grey1)),
+                  const SizedBox(width: 8),
+                  // A long segment and large text leave little room:
+                  // the time span shrinks before anything overflows.
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('${_clock(from)} – ${_clock(to)}',
+                            style: const TextStyle(
+                                fontSize: 13, color: Tk.grey1)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

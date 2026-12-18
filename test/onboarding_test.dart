@@ -316,6 +316,47 @@ void main() {
     expect(lastResult?.healthConsent, isTrue);
   });
 
+  testWidgets('search waits for slower rings before showing the list', (
+    t,
+  ) async {
+    final f = SetupFlow(
+      auth: FakeAuthService(),
+      rings: _SlowRings(),
+      onDone: (_, _) {},
+    );
+    await _show(t, SearchScreen(flow: f));
+    await t.pump(const Duration(milliseconds: 600));
+    // The first ring is in, the second not yet: still searching.
+    expect(find.byType(SelectScreen), findsNothing);
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    expect(find.byType(SelectScreen), findsOneWidget);
+    expect(find.text('A1F3'), findsOneWidget);
+    expect(find.text('7C02'), findsOneWidget);
+    await t.pump(const Duration(seconds: 30));
+  });
+
+  testWidgets('a failed first import does not block the setup', (t) async {
+    final f = SetupFlow(
+      auth: FakeAuthService(),
+      rings: _SlowRings(),
+      onDone: (_, _) {},
+    )
+      ..account = _newUser
+      ..gender = Gender.male
+      ..ring = _a1f3;
+    await _show(t, ConsentScreen(flow: f));
+    await t.tap(find.text('健康データの保存と分析に同意する'));
+    await t.pump();
+    await t.tap(find.text('同意して保存をはじめる'));
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('記録は\nあとで同期します'), findsOneWidget);
+    expect(_pill(t, '次へ').onPressed, isNotNull);
+    await t.tap(find.text('次へ'));
+    await t.pumpAndSettle();
+    expect(find.byType(DoneScreen), findsOneWidget);
+  });
+
   for (final female in [false, true]) {
   testWidgets('whole setup by email ends on the home tab, ${female ? '女性' : '男性'}', (t) async {
     t.platformDispatcher.accessibilityFeaturesTestValue =
@@ -385,5 +426,29 @@ void main() {
     expect(Look.of(t.element(find.byType(GenderSettingScreen))),
         female ? Look.standard : Look.soft);
   });
+  }
+}
+
+/// Rings that answer one after another, and an import that breaks.
+class _SlowRings implements RingSetup {
+  @override
+  Future<bool> requestBluetooth() async => true;
+
+  @override
+  Stream<List<FoundRing>> scan() async* {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    yield const [FoundRing(serial: '7C02', rssi: -78)];
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    yield const [_a1f3, FoundRing(serial: '7C02', rssi: -78)];
+    await Future<void>.delayed(const Duration(seconds: 10));
+  }
+
+  @override
+  Future<void> connect(FoundRing ring) async {}
+
+  @override
+  Stream<double> importHistory() async* {
+    yield .1;
+    throw StateError('ring not connected');
   }
 }

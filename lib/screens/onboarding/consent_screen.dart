@@ -24,7 +24,11 @@ class _ConsentScreenState extends State<ConsentScreen> {
   StreamSubscription<double>? _sub;
 
   bool get _hasRing => widget.flow.ring != null;
-  bool get _done => _progress >= 1;
+  bool _importFailed = false;
+
+  /// The setup can go on when the import ended, either way: a failed
+  /// import is picked up by the next sync.
+  bool get _done => _progress >= 1 || _importFailed;
 
   @override
   void initState() {
@@ -36,7 +40,11 @@ class _ConsentScreenState extends State<ConsentScreen> {
     _importing = true;
     _sub = widget.flow.rings.importHistory().listen(
       (p) => setState(() => _progress = p),
-      onDone: () => setState(() => _progress = 1),
+      onDone: () {
+        if (!_importFailed) setState(() => _progress = 1);
+      },
+      onError: (Object _) => setState(() => _importFailed = true),
+      cancelOnError: true,
     );
   }
 
@@ -145,7 +153,11 @@ class _ConsentScreenState extends State<ConsentScreen> {
       children: [
         StepHeading(
           6,
-          _done ? '記録を\n同期しました' : '記録を\n同期しています',
+          _importFailed
+              ? '記録は\nあとで同期します'
+              : _done
+                  ? '記録を\n同期しました'
+                  : '記録を\n同期しています',
           lead: 'アプリを閉じても、次に開いたときに続きから保存します。',
         ),
         const Spacer(),
@@ -179,7 +191,14 @@ class _ConsentScreenState extends State<ConsentScreen> {
         const Spacer(),
         _Line('$nameとつながりました', done: true),
         const _Line('時刻を合わせました', done: true),
-        _Line(_done ? '記録を保存しました' : '記録を保存しています', done: _done),
+        _Line(
+          _importFailed
+              ? '次につながったときに保存します'
+              : _done
+                  ? '記録を保存しました'
+                  : '記録を保存しています',
+          done: _done && !_importFailed,
+        ),
       ],
     );
   }
