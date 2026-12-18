@@ -15,9 +15,10 @@ import '../profile.dart';
 import 'settings/profile_screens.dart';
 import 'settings/ring_manage_screen.dart';
 import 'onboarding/setup_services.dart';
+import 'home_screen.dart' show jpDate;
 
-/// マイページ has no title: it starts with the ring card. Everything that
-/// is not a daily highlight lives one level below here.
+/// マイページ: the date as title, as on every tab, then the ring card.
+/// Everything that is not a daily highlight lives one level below here.
 final _guest = Profile();
 
 class MeScreen extends StatelessWidget {
@@ -56,6 +57,7 @@ class MeScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
+          TabDate(jpDate(today ?? DateTime.now())),
           StreamBuilder<RingStatus>(
             stream: ring.status,
             builder: (_, s) => _RingCard(s.data, name: who.ringName),

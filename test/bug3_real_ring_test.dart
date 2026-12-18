@@ -191,8 +191,9 @@ void main() {
           t.widget<Text>(find.byKey(const ValueKey('detail-big'))).textSpan!
               .toPlainText(),
           '5,000 歩');
-      expect(find.text('— kcal'), findsOneWidget);
-      expect(find.text('— km'), findsOneWidget);
+      // No source for either yet: no rows of dashes.
+      expect(find.text('— kcal'), findsNothing);
+      expect(find.text('— km'), findsNothing);
       // Too few days to say anything about steps and sleep.
       expect(find.text('歩数と眠り'), findsNothing);
     });

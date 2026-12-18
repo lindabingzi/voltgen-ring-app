@@ -16,7 +16,9 @@ class MonitoringScreen extends StatelessWidget {
         title: '健康モニタリング',
         children: [
           RowGroup([
+            // The ring has no setting for skin temperature.
             for (final m in Monitor.values)
+              if (m != Monitor.temp)
               ListRow(
                 key: ValueKey('monitor-${m.name}'),
                 icon: m.icon,

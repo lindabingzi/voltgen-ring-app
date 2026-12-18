@@ -31,13 +31,31 @@ class TabDate extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 0, 0, 12),
-        child: SizedBox(
-          height: 28,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 28),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(text,
                 style:
                     const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      );
+}
+
+/// A page body that fills the screen, with [Spacer]s in [child] working
+/// as usual, and scrolls instead of overflowing when large text makes
+/// it taller than the screen.
+class FillScroll extends StatelessWidget {
+  const FillScroll({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: IntrinsicHeight(child: child),
           ),
         ),
       );

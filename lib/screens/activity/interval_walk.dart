@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../store/workout_store.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/common.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/run_clock.dart';
@@ -41,56 +42,58 @@ class IntervalIntroScreen extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const BackCircle(),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  '早歩きと、ゆっくり歩きを\n${plan.phase.inMinutes} 分ずつ。',
-                  style: const TextStyle(
-                    fontSize: 26,
-                    height: 34 / 26,
-                    fontWeight: FontWeight.w700,
+          child: FillScroll(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const BackCircle(),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    '早歩きと、ゆっくり歩きを\n${plan.phase.inMinutes} 分ずつ。',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      height: 34 / 26,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                height: 56,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (var i = 0; i < plan.rounds * 2; i++)
-                      Expanded(
-                        child: Container(
-                          height: i.isEven ? 56 : 22,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            color: i.isEven ? Tk.activity : Tk.card,
-                            borderRadius: BorderRadius.circular(6),
+                const SizedBox(height: 24),
+                SizedBox(
+                  height: 56,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (var i = 0; i < plan.rounds * 2; i++)
+                        Expanded(
+                          child: Container(
+                            height: i.isEven ? 56 : 22,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: i.isEven ? Tk.activity : Tk.card,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              const _Legend(Tk.activity, '早歩き ・ 黒い画面'),
-              const SizedBox(height: 10),
-              const _Legend(Tk.card, 'ゆっくり ・ 白い画面'),
-              const Spacer(),
-              PillButton(
-                'はじめる',
-                onTap: () => Navigator.of(context).push(
-                  fadeRoute<void>(
-                    IntervalSessionScreen(plan: plan, store: store),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                const _Legend(Tk.activity, '早歩き ・ 黒い画面'),
+                const SizedBox(height: 10),
+                const _Legend(Tk.card, 'ゆっくり ・ 白い画面'),
+                const Spacer(),
+                PillButton(
+                  'はじめる',
+                  onTap: () => Navigator.of(context).push(
+                    fadeRoute<void>(
+                      IntervalSessionScreen(plan: plan, store: store),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -118,7 +121,7 @@ class _Legend extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Text(text, style: const TextStyle(fontSize: 15)),
+        Flexible(child: Text(text, style: const TextStyle(fontSize: 15))),
       ],
     ),
   );
@@ -268,59 +271,77 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
             end: Alignment.bottomCenter,
             stops: const [.62, 1],
             colors: brisk
-                ? [Colors.black, const Color(0xFF7A3317)]
+                ? [Colors.black, Color.lerp(Colors.black, Tk.activity, .5)!]
                 : [Colors.white, Colors.white],
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-              Text(
-                '${index ~/ 2 + 1} / ${widget.plan.rounds}',
-                style: TextStyle(fontSize: 15, color: fg.withValues(alpha: .6)),
-              ),
-              const Spacer(),
-              Text(
-                _paused ? '一時停止中' : (brisk ? '早歩き' : 'ゆっくり'),
-                style: TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
+          child: FillScroll(
+            child: Column(
+              children: [
+                const SizedBox(height: 20),
+                Text(
+                  '${index ~/ 2 + 1} / ${widget.plan.rounds}',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: fg.withValues(alpha: .6),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _Outline(
-                        _paused ? '再開する' : '一時停止',
-                        fg,
-                        _togglePause,
+                const Spacer(),
+                // Large text: the two big lines shrink to the width
+                // instead of breaking.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _paused ? '一時停止中' : (brisk ? '早歩き' : 'ゆっくり'),
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 56,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
                       ),
                     ),
-                    if (_paused) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _Outline('終了する', fg, () => _end(_elapsed)),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 8),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Outline(
+                          _paused ? '再開する' : '一時停止',
+                          fg,
+                          _togglePause,
+                        ),
+                      ),
+                      if (_paused) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _Outline('終了する', fg, () => _end(_elapsed)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),
@@ -386,38 +407,40 @@ class IntervalSummaryScreen extends StatelessWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  'おつかれさまでした',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+          child: FillScroll(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'おつかれさまでした',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 8,
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Tk.card,
+                    borderRadius: BorderRadius.circular(Tk.rCard),
+                  ),
+                  child: Row(
+                    children: [
+                      _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
+                      _Fig('$briskRounds 回', '早歩き'),
+                    ],
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: Tk.card,
-                  borderRadius: BorderRadius.circular(Tk.rCard),
-                ),
-                child: Row(
-                  children: [
-                    _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
-                    _Fig('$briskRounds 回', '早歩き'),
-                  ],
-                ),
-              ),
-              if (!WorkoutStore.keeps(walked)) const TooShortNote(),
-              NotSavedNote(saved),
-              const Spacer(),
-              PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
-            ],
+                if (!WorkoutStore.keeps(walked)) const TooShortNote(),
+                NotSavedNote(saved),
+                const Spacer(),
+                PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
+              ],
+            ),
           ),
         ),
       ),

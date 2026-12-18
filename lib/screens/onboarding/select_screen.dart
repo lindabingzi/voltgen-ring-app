@@ -159,13 +159,16 @@ class _RingRow extends StatelessWidget {
                           color: highlight ? Colors.white : Tk.ink,
                         ),
                       )
-                    : Text(
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
                         '接続',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: highlight ? Colors.white : Tk.ink,
                         ),
+                      ),
                       ),
               ),
             ),

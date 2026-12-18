@@ -36,7 +36,6 @@ class NotifyScreen extends StatelessWidget {
                 onTap: () => settings.setNotice(n, !settings.notice(n)),
               ),
           ]),
-          const FootNote('まとめは週 1 回。ほかは必要なときだけ。'),
         ],
       ),
     );

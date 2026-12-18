@@ -230,7 +230,7 @@ class _NightBar extends StatelessWidget {
     const stack = [
       (SleepStage.rem, Tk.sleepRem),
       (SleepStage.light, Tk.sleepLight),
-      (SleepStage.deep, Tk.hrv),
+      (SleepStage.deep, Tk.sleepDeep),
     ];
     final asleep = night?.asleepMinutes ?? 0;
     return Expanded(
@@ -397,6 +397,8 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = day?.night?.asleepMinutes;
     final good = m != null && m >= 420;
+    // The circle grows with the text; the cell then shrinks to fit.
+    final c = MediaQuery.textScalerOf(context).scale(26);
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(
@@ -404,15 +406,15 @@ class _DayCell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: c,
+            height: c,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: m == null
                   ? null
                   : good
-                  ? Tk.hrv
+                  ? Tk.sleepDeep
                   : Tk.sleepLight.withValues(alpha: .35),
               border: isToday ? Border.all(color: Tk.ink, width: 1.5) : null,
             ),

@@ -7,7 +7,7 @@ enum Monitor {
   hrv('心拍変動 (HRV)', Icons.monitor_heart_outlined, _intervals, '30 分ごと'),
   temp('体表温', Icons.thermostat_outlined, _night, '睡眠中'),
   stress('ストレス', Icons.spa_outlined, _day, '日中 1 時間ごと'),
-  bp('血圧 (推定)', Icons.speed, _night, 'オフ');
+  bp('血圧 (推定)', Icons.speed, _bp, 'オフ');
 
   const Monitor(this.label, this.icon, this.options, this.initial);
   final String label;
@@ -27,6 +27,10 @@ const _intervals = [
 ];
 const _night = ['オフ', '睡眠中', '30 分ごと', '60 分ごと'];
 const _day = ['オフ', '日中 30 分ごと', '日中 1 時間ごと'];
+
+/// The ring takes blood pressure over the whole day: "while asleep"
+/// cannot be told to it (see monitorPlan).
+const _bp = ['オフ', '30 分ごと', '60 分ごと'];
 
 enum Notice {
   weekly('今週のまとめ', '毎週月曜の朝', true),

@@ -397,7 +397,7 @@ void main() {
       await _tap(tester, find.text('リングを外す'));
       expect(find.text('リングを外しますか？'), findsOneWidget);
       expect(find.text('外す'), findsOneWidget);
-      expect(find.text('やめる'), findsOneWidget);
+      expect(find.text('キャンセル'), findsOneWidget);
       await _tap(tester, find.text('外す'));
       expect(forgot, 1);
       expect(p.ringName, isNull);
@@ -406,13 +406,13 @@ void main() {
       expect(find.text('リングを外す'), findsNothing);
     });
 
-    testWidgets('やめる keeps everything', (tester) async {
+    testWidgets('キャンセル keeps everything', (tester) async {
       final p = Profile(ringName: 'ソラ');
       var forgot = 0;
       await _open(tester,
           ring: MockRingDevice(), profile: p, onForget: () async => forgot++);
       await _tap(tester, find.text('リングを外す'));
-      await _tap(tester, find.text('やめる'));
+      await _tap(tester, find.text('キャンセル'));
       expect(forgot, 0);
       expect(p.ringName, 'ソラ');
       expect(find.text('ソラ'), findsOneWidget);

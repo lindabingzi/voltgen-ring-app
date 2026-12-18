@@ -81,47 +81,13 @@ class _RangeSwitch extends StatelessWidget {
   final ValueChanged<SleepRange> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    const labels = {
-      SleepRange.day: '日',
-      SleepRange.week: '週',
-      SleepRange.month: '月',
-    };
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-          color: Tk.line, borderRadius: BorderRadius.circular(10)),
-      child: Row(children: [
-        for (final r in SleepRange.values)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: r == value,
-              child: GestureDetector(
-                key: ValueKey('range-${r.name}'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(r),
-                child: AnimatedContainer(
-                  duration: Tk.tabFade,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: r == value ? Tk.card : Tk.card.withValues(alpha: 0),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(labels[r]!,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              r == value ? FontWeight.w700 : FontWeight.w500,
-                          color: r == value ? Tk.ink : Tk.grey1)),
-                ),
-              ),
-            ),
-          ),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => Segmented<SleepRange>(
+        values: SleepRange.values,
+        labels: const ['日', '週', '月'],
+        keys: [for (final r in SleepRange.values) ValueKey('range-${r.name}')],
+        value: value,
+        onChanged: onChanged,
+      );
 }
 
 class _DayView extends StatelessWidget {
@@ -197,7 +163,7 @@ class _Hero extends StatelessWidget {
       SleepStage.deep: Tk.sleepDeep,
       SleepStage.light: Tk.sleepLight,
       SleepStage.rem: Tk.sleepRem,
-      SleepStage.awake: Tk.grey2,
+      SleepStage.awake: Tk.sleepAwake,
     };
     return Container(
       padding: EdgeInsets.fromLTRB(22, 22, 22, 20),
@@ -215,9 +181,12 @@ class _Hero extends StatelessWidget {
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: look.onHeroSub)),
-            Spacer(),
-            Text('${hm(night.bedtime)} – ${hm(night.wakeTime)}',
-                style: TextStyle(fontSize: 13, color: look.onHeroSub)),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text('${hm(night.bedtime)} – ${hm(night.wakeTime)}',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 13, color: look.onHeroSub)),
+            ),
           ]),
           SizedBox(height: 8),
           Text.rich(TextSpan(
@@ -266,10 +235,10 @@ class _StageGrid extends StatelessWidget {
     final by = stageMinutes(night);
     final span = night.spanMinutes;
     const items = [
-      (SleepStage.deep, '深い睡眠', Tk.hrv),
+      (SleepStage.deep, '深い睡眠', Tk.sleepDeep),
       (SleepStage.light, '浅い睡眠', Tk.sleepLight),
       (SleepStage.rem, 'レム睡眠', Tk.sleepRem),
-      (SleepStage.awake, '覚醒', Tk.grey3),
+      (SleepStage.awake, '覚醒', Tk.sleepAwake),
     ];
     Widget tile((SleepStage, String, Color) it) {
       final m = by[it.$1]!;

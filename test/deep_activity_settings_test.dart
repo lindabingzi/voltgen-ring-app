@@ -818,7 +818,10 @@ void main() {
     testWidgets('every monitor keeps its interval while navigating', (t) async {
       final st = AppSettings();
       await t.pumpWidget(app(MonitoringScreen(settings: st)));
-      for (final m in Monitor.values) {
+      // 体表温 is not listed: the ring has no setting for it.
+      final listed = Monitor.values.where((m) => m != Monitor.temp);
+      expect(find.byKey(const ValueKey('monitor-temp')), findsNothing);
+      for (final m in listed) {
         final pick = m.options.firstWhere((o) => o != m.initial);
         await t.tap(find.byKey(ValueKey('monitor-${m.name}')));
         await t.pumpAndSettle();
@@ -839,7 +842,7 @@ void main() {
       }
       // A new page on the same settings still shows them.
       await t.pumpWidget(app(MonitoringScreen(key: UniqueKey(), settings: st)));
-      for (final m in Monitor.values) {
+      for (final m in listed) {
         expect(
           find.descendant(
             of: find.byKey(ValueKey('monitor-${m.name}')),

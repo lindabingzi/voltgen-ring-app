@@ -547,7 +547,7 @@ class _Calendar extends StatelessWidget {
   }
 
   Widget _cell(int d, int days) {
-    if (d < 1 || d > days) return const SizedBox(height: 42);
+    if (d < 1 || d > days) return const SizedBox(height: 44);
     final date = DateTime(month.year, month.month, d);
     final isToday = date == DateTime(today.year, today.month, today.day);
     final recorded = store.isRecorded(date);
@@ -564,7 +564,7 @@ class _Calendar extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: ahead ? null : () => store.toggle(date, today: today),
         child: SizedBox(
-          height: 42,
+          height: 44,
           child: Center(
             child: Container(
               width: 34,

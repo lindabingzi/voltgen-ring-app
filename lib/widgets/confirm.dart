@@ -9,7 +9,7 @@ Future<bool> confirmDiscard(BuildContext context) =>
 
 /// Asks before the ring is unpaired. True means unpair.
 Future<bool> confirmForget(BuildContext context) =>
-    confirmAction(context, title: 'リングを外しますか？', yes: '外す', no: 'やめる');
+    confirmAction(context, title: 'リングを外しますか？', yes: '外す');
 
 /// Asks before something that cannot be taken back. True means [yes].
 /// [note] is one short line on what happens.

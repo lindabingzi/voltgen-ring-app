@@ -53,7 +53,7 @@ class _NameScreenState extends State<NameScreen> {
         const Center(child: RingMark(size: 88, fill: Tk.card)),
         const SizedBox(height: 28),
         Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: Tk.card,

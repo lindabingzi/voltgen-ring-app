@@ -40,12 +40,17 @@ class SleepStageChart extends StatelessWidget {
                       height: 20,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(l,
-                            style: TextStyle(
-                                fontSize: 11,
-                                height: 1,
-                                fontWeight: FontWeight.w500,
-                                color: Look.of(context).onHeroSub)),
+                        // The lanes do not grow: large text shrinks to
+                        // the lane.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  height: 1,
+                                  fontWeight: FontWeight.w500,
+                                  color: Look.of(context).onHeroSub)),
+                        ),
                       ),
                     ),
                 ],
