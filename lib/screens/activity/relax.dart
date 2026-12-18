@@ -89,10 +89,9 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
               const Spacer(),
               PillButton(
                 'はじめる',
-                onTap: () => Navigator.of(context).push(
-                  fadeRoute<void>(
-                    RelaxSessionScreen(total: Duration(minutes: _minutes)),
-                  ),
+                onTap: () => openSession(
+                  context,
+                  RelaxSessionScreen(total: Duration(minutes: _minutes)),
                 ),
               ),
             ],
@@ -258,29 +257,33 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
                 ],
               ),
             ),
-            Semantics(
-              button: true,
-              child: GestureDetector(
-                onTap: () {
-                  _tick?.cancel();
-                  Navigator.of(context).pop();
-                },
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Tk.grey1),
-                  ),
-                  child: const Text(
-                    'おわる',
-                    style: TextStyle(fontSize: 15, color: Tk.grey3),
+            // Inset like the buttons of the other sessions.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Semantics(
+                button: true,
+                child: GestureDetector(
+                  onTap: () {
+                    _tick?.cancel();
+                    Navigator.of(context).pop();
+                  },
+                  child: Container(
+                    key: const ValueKey('relax-end'),
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: Tk.grey1),
+                    ),
+                    child: const Text(
+                      'おわる',
+                      style: TextStyle(fontSize: 15, color: Tk.grey3),
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
           ],
         ),
       ),
