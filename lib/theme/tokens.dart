@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Design tokens taken from the approved prototype (2026-12-18).
+/// Base is black / white / grey; colour is reserved for data types.
+abstract final class Tk {
+  static const ground = Color(0xFFF5F5F7);
+  static const ink = Color(0xFF0A0A0C);
+  static const grey1 = Color(0xFF6E6E73);
+  static const grey2 = Color(0xFFA1A1A6);
+  static const grey3 = Color(0xFFC7C7CC);
+  static const line = Color(0xFFE8E8ED);
+  static const card = Color(0xFFFFFFFF);
+  static const heroTop = Color(0xFF1C1C1E);
+
+  // Data colours: one per data type, never decorative.
+  static const sleepDeep = Color(0xFF6E6AF0);
+  static const sleepLight = Color(0xFF9C98FF);
+  static const sleepRem = Color(0xFF64D2FF);
+  static const sleepAwake = Color(0xFFA1A1A6);
+  static const heart = Color(0xFFE5484D);
+  static const activity = Color(0xFFF2662F);
+  static const spo2 = Color(0xFF3AA8D8);
+  static const hrv = Color(0xFF5B57E8);
+  static const cycle = Color(0xFFE5788F);
+
+  static const rCard = 20.0;
+  static const rHero = 28.0;
+
+  // Motion: tab = fade .2s, push = slide .34s, full-screen flow = fade .3s.
+  static const tabFade = Duration(milliseconds: 200);
+  static const push = Duration(milliseconds: 340);
+  static const pushCurve = Cubic(.2, .8, .2, 1);
+}
+
+ThemeData buildTheme() {
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    scaffoldBackgroundColor: Tk.ground,
+    colorScheme: const ColorScheme.light(
+      primary: Tk.ink,
+      onPrimary: Colors.white,
+      surface: Tk.ground,
+      onSurface: Tk.ink,
+    ),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.apply(bodyColor: Tk.ink, displayColor: Tk.ink),
+  );
+}

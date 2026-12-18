@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../ring/models.dart';
+import '../theme/tokens.dart';
+
+/// Four hairline lanes with slim glowing capsules, joined by thin
+/// connectors. Reveals left to right once.
+class SleepStageChart extends StatelessWidget {
+  const SleepStageChart({super.key, required this.night, this.height = 113});
+  final SleepNight night;
+  final double height;
+
+  static const labels = ['覚醒', 'レム', '浅い', '深い'];
+  static const colors = [
+    Tk.sleepAwake,
+    Tk.sleepRem,
+    Tk.sleepLight,
+    Tk.sleepDeep,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      label: 'ひと晩の眠りの流れ。上から 覚醒・レム・浅い・深い',
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 42,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final l in labels)
+                    SizedBox(
+                      height: 20,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(l,
+                            style: const TextStyle(
+                                fontSize: 11,
+                                height: 1,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF8E8E93))),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: reduce ? 1 : 0, end: 1),
+                duration: const Duration(milliseconds: 1100),
+                curve: const Cubic(.4, 0, .2, 1),
+                builder: (_, t, _) => CustomPaint(
+                  painter: _StagePainter(night, t),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StagePainter extends CustomPainter {
+  _StagePainter(this.night, this.reveal);
+  final SleepNight night;
+  final double reveal;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final span = night.spanMinutes;
+    if (span == 0) return;
+    double laneY(SleepStage s) => 10 + s.index * (size.height - 20) / 3;
+    double x(int m) => m / span * size.width;
+
+    final hair = Paint()
+      ..color = Colors.white.withValues(alpha: .06)
+      ..strokeWidth = 1;
+    for (final s in SleepStage.values) {
+      canvas.drawLine(Offset(0, laneY(s)), Offset(size.width, laneY(s)), hair);
+    }
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(-20, -20, size.width * reveal, size.height + 20));
+
+    final link = Paint()
+      ..color = Colors.white.withValues(alpha: .28)
+      ..strokeWidth = 1;
+    for (var i = 1; i < night.segments.length; i++) {
+      final a = night.segments[i - 1], b = night.segments[i];
+      if (a.stage == b.stage) continue;
+      final cx = x(b.startMin) - .4;
+      canvas.drawLine(Offset(cx, laneY(a.stage)), Offset(cx, laneY(b.stage)), link);
+    }
+
+    for (final pass in [true, false]) {
+      for (final s in night.segments) {
+        final w = (x(s.minutes) - .8).clamp(4.0, double.infinity);
+        final r = RRect.fromRectAndRadius(
+            Rect.fromLTWH(x(s.startMin), laneY(s.stage) - 5, w, 10),
+            const Radius.circular(5));
+        final c = SleepStageChart.colors[s.stage.index];
+        final p = Paint()..color = pass ? c.withValues(alpha: .7) : c;
+        if (pass) p.maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+        canvas.drawRRect(r, p);
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StagePainter old) =>
+      old.reveal != reveal || old.night != night;
+}

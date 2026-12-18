@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'models.dart';
+
+/// The only door to the ring. The real implementation will bridge to the
+/// QC Wireless SDK over a platform channel (iOS QCBandSDK / Android
+/// com.oudmon.ble); screens depend on this interface only.
+///
+/// The ring keeps 3 to 7 days of history, so every sync must be written to
+/// the local store by the caller.
+abstract interface class RingDevice {
+  Stream<RingStatus> get status;
+  Future<DailySummary> summaryFor(DateTime day);
+  Future<void> sync();
+}
+
+/// Fixture data matching the prototype, used until the BLE bridge lands.
+class MockRingDevice implements RingDevice {
+  final _status = StreamController<RingStatus>.broadcast();
+
+  static const _connected =
+      RingStatus(link: RingLink.connected, batteryPercent: 78, name: 'ルナ');
+
+  @override
+  Stream<RingStatus> get status async* {
+    yield _connected;
+    yield* _status.stream;
+  }
+
+  @override
+  Future<void> sync() async {
+    _status.add(const RingStatus(
+        link: RingLink.syncing, batteryPercent: 78, name: 'ルナ'));
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    _status.add(_connected);
+  }
+
+  @override
+  Future<DailySummary> summaryFor(DateTime day) async {
+    const raw = [
+      [2, 0, 20], [3, 20, 38], [2, 58, 38], [1, 96, 16], [0, 112, 10],
+      [2, 122, 38], [3, 160, 30], [2, 190, 32], [1, 222, 40], [2, 262, 38],
+      [3, 300, 20], [2, 320, 34], [1, 354, 40], [2, 394, 30], [0, 424, 8],
+    ];
+    final prev = DateTime(day.year, day.month, day.day)
+        .subtract(const Duration(minutes: 20));
+    return DailySummary(
+      day: day,
+      night: SleepNight(
+        bedtime: prev,
+        segments: [
+          for (final r in raw)
+            SleepSegment(SleepStage.values[r[0]], r[1], r[2]),
+        ],
+      ),
+      restingHeartRate: 58,
+      hrvMs: 42,
+      steps: 6840,
+    );
+  }
+}
