@@ -16,7 +16,8 @@ void main() {
 
   testWidgets('home shows the night and the three numbers', (tester) async {
     await tester.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
     await tester.pumpAndSettle();
     expect(find.text('12月12日(土)'), findsOneWidget);
     expect(find.text('安静時心拍数'), findsOneWidget);
@@ -26,10 +27,12 @@ void main() {
     expect(find.text('安静時心拍数'), findsNothing);
   });
 
-  testWidgets('activity tab lists recent workouts in equal rows',
-      (tester) async {
+  testWidgets('activity tab lists recent workouts in equal rows', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('運動＆休息'));
     await tester.pumpAndSettle();
@@ -37,14 +40,15 @@ void main() {
     expect(find.text('自動'), findsNWidgets(2));
     final xs = [
       for (final k in ['約 138 kcal', '約 104 kcal', '約 118 kcal', '約 236 kcal'])
-        tester.getTopRight(find.text(k)).dx
+        tester.getTopRight(find.text(k)).dx,
     ];
     expect(xs.toSet().length, 1);
   });
 
   testWidgets('my page starts with the ring card', (tester) async {
     await tester.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
@@ -60,10 +64,12 @@ void main() {
     expect(by[SleepStage.awake], 18);
   });
 
-  testWidgets('sleep tab: scrubbing selects the stage under the finger',
-      (tester) async {
+  testWidgets('sleep tab: scrubbing selects the stage under the finger', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('睡眠').last);
     await tester.pumpAndSettle();
@@ -73,8 +79,9 @@ void main() {
     final scrub = find.byKey(const ValueKey('sleep-flow-scrub'));
     final box = tester.getRect(scrub);
     // 5 min into the night is the first light block (20 min from 23:40).
-    final g = await tester
-        .startGesture(Offset(box.left + box.width * 5 / 432, box.center.dy));
+    final g = await tester.startGesture(
+      Offset(box.left + box.width * 5 / 432, box.center.dy),
+    );
     await tester.pump();
     expect(find.text('23:40 – 0:00'), findsOneWidget);
     // Slide to minute 230: the long REM block, 3:22 to 4:02.
@@ -102,10 +109,10 @@ void main() {
     expect(averageAsleep(days), inInclusiveRange(330, 440));
   });
 
-  testWidgets('sleep tab switches between day, week and month',
-      (tester) async {
+  testWidgets('sleep tab switches between day, week and month', (tester) async {
     await tester.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('睡眠').last);
     await tester.pumpAndSettle();
@@ -126,19 +133,22 @@ void main() {
 
   group('home states', () {
     Future<void> show(WidgetTester tester, MockRingDevice ring) async {
-      await tester
-          .pumpWidget(VoltgenApp(ring: ring, now: DateTime(2026, 12, 12)));
+      await tester.pumpWidget(
+        VoltgenApp(ring: ring, now: DateTime(2026, 12, 12)),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    testWidgets('disconnected asks to reconnect and hides the battery',
-        (tester) async {
+    testWidgets('disconnected asks to reconnect and hides the battery', (
+      tester,
+    ) async {
       await show(
-          tester,
-          MockRingDevice(
-              initial: const RingStatus(
-                  link: RingLink.disconnected, name: 'ルナ')));
+        tester,
+        MockRingDevice(
+          initial: const RingStatus(link: RingLink.disconnected, name: 'ルナ'),
+        ),
+      );
       expect(find.text('ルナとつながっていません'), findsOneWidget);
       expect(find.text('未接続'), findsOneWidget);
       expect(find.text('78%'), findsNothing);
@@ -158,5 +168,36 @@ void main() {
       expect(find.text('昨夜の眠り'), findsNothing);
       expect(find.textContaining('6,840', findRichText: true), findsOneWidget);
     });
+  });
+
+  testWidgets('relax flow: pick a length, breathe, finish', (tester) async {
+    await tester.pumpWidget(
+      VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動＆休息'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('リラックスの時間'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('relax-1')));
+    await tester.tap(find.text('はじめる'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('1:00'), findsOneWidget);
+    expect(find.text('吸って'), findsOneWidget);
+    // 4 s in, then out.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('吐いて'), findsOneWidget);
+    for (var i = 0; i < 56; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('おつかれさまでした'), findsOneWidget);
+    expect(find.text('リラックスの時間 ・ 1 分'), findsOneWidget);
+    await tester.tap(find.text('閉じる'));
+    await tester.pumpAndSettle();
+    expect(find.text('はじめる'), findsOneWidget);
   });
 }

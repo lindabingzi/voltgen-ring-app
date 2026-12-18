@@ -1,0 +1,87 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.dart';
+
+/// Going one level down: a light slide from the right, 0.34s.
+Route<T> pushRoute<T>(Widget page) => PageRouteBuilder<T>(
+  transitionDuration: Tk.push,
+  reverseTransitionDuration: Tk.push,
+  pageBuilder: (_, _, _) => page,
+  transitionsBuilder: (_, a, _, child) {
+    final c = CurvedAnimation(parent: a, curve: Tk.pushCurve);
+    return FadeTransition(
+      opacity: c,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(.06, 0),
+          end: Offset.zero,
+        ).animate(c),
+        child: child,
+      ),
+    );
+  },
+);
+
+/// Full-screen flows (workout, breathing) fade in, 0.3s.
+Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(
+  transitionDuration: const Duration(milliseconds: 300),
+  reverseTransitionDuration: const Duration(milliseconds: 300),
+  pageBuilder: (_, _, _) => page,
+  transitionsBuilder: (_, a, _, child) =>
+      FadeTransition(opacity: a, child: child),
+);
+
+class BackCircle extends StatelessWidget {
+  const BackCircle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '戻る',
+    child: GestureDetector(
+      onTap: () => Navigator.of(context).maybePop(),
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: const BoxDecoration(color: Tk.card, shape: BoxShape.circle),
+        child: const Icon(Icons.chevron_left, size: 22, color: Tk.ink),
+      ),
+    ),
+  );
+}
+
+class PillButton extends StatelessWidget {
+  const PillButton(
+    this.label, {
+    super.key,
+    required this.onTap,
+    this.dark = true,
+  });
+  final String label;
+  final VoidCallback onTap;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: dark ? Tk.ink : Tk.card,
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: dark ? Colors.white : Tk.ink,
+          ),
+        ),
+      ),
+    ),
+  );
+}
