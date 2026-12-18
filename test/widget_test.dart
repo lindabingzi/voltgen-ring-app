@@ -123,4 +123,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ひと晩の流れ'), findsOneWidget);
   });
+
+  group('home states', () {
+    Future<void> show(WidgetTester tester, MockRingDevice ring) async {
+      await tester
+          .pumpWidget(VoltgenApp(ring: ring, now: DateTime(2026, 12, 12)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('disconnected asks to reconnect and hides the battery',
+        (tester) async {
+      await show(
+          tester,
+          MockRingDevice(
+              initial: const RingStatus(
+                  link: RingLink.disconnected, name: 'ルナ')));
+      expect(find.text('ルナとつながっていません'), findsOneWidget);
+      expect(find.text('未接続'), findsOneWidget);
+      expect(find.text('78%'), findsNothing);
+      await tester.tap(find.text('もう一度つなぐ'));
+      await tester.pump();
+      expect(find.textContaining('同期しています'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('ルナとつながっていません'), findsNothing);
+      expect(find.text('78%'), findsOneWidget);
+    });
+
+    testWidgets('a night without the ring says so', (tester) async {
+      await show(tester, MockRingDevice(hasNight: false));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('昨夜の記録は'), findsOneWidget);
+      expect(find.text('昨夜の眠り'), findsNothing);
+      expect(find.textContaining('6,840', findRichText: true), findsOneWidget);
+    });
+  });
 }
