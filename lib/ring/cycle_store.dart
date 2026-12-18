@@ -27,6 +27,10 @@ class CycleStore extends ChangeNotifier {
   int _cycleLen;
   int _periodLen;
   final _recorded = <DateTime>{};
+
+  /// Light bleeding between periods (少量の出血). Kept for her own
+  /// record only: it never starts a period or changes an estimate.
+  final _spotted = <DateTime>{};
   bool _hideOnHome = false;
   bool _lock = false;
 
@@ -56,6 +60,7 @@ class CycleStore extends ChangeNotifier {
         'periodLength': _periodLen,
         'manual': _manual,
         'recorded': [for (final d in _recorded.toList()..sort()) _iso(d)],
+        'spotted': [for (final d in _spotted.toList()..sort()) _iso(d)],
         'hideOnHome': _hideOnHome,
         'lock': _lock,
       };
@@ -75,6 +80,14 @@ class CycleStore extends ChangeNotifier {
         if (r is List)
           for (final v in r) ?_day(v),
       ]);
+    final sp = j['spotted'];
+    _spotted
+      ..clear()
+      ..addAll([
+        if (sp is List)
+          for (final v in sp) ?_day(v),
+      ])
+      ..removeAll(_recorded);
     _hideOnHome = j['hideOnHome'] == true;
     _lock = j['lock'] == true;
     notifyListeners();
@@ -149,6 +162,8 @@ class CycleStore extends ChangeNotifier {
 
   bool isRecorded(DateTime day) => _recorded.contains(_d(day));
 
+  bool isSpotted(DateTime day) => _spotted.contains(_d(day));
+
   /// Estimated period day: after everything recorded so far.
   bool isExpected(DateTime day) {
     if (!hasData) return false;
@@ -169,7 +184,20 @@ class CycleStore extends ChangeNotifier {
     if (d.isAfter(_d(today))) return;
     final before = starts.length;
     if (!_recorded.remove(d)) _recorded.add(d);
+    _spotted.remove(d);
     if (starts.length != before) _manual = false;
+    notifyListeners();
+  }
+
+  /// Marks or unmarks light bleeding on a day. It takes the place of a
+  /// period record on that day, if there was one.
+  void toggleSpot(DateTime day, {required DateTime today}) {
+    final d = _d(day);
+    if (d.isAfter(_d(today))) return;
+    if (!_spotted.remove(d)) {
+      if (_recorded.contains(d)) toggle(d, today: today);
+      _spotted.add(d);
+    }
     notifyListeners();
   }
 

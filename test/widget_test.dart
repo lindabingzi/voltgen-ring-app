@@ -448,6 +448,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('cycle-day-12-1')));
       await tester.tap(find.byKey(const ValueKey('cycle-day-12-1')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('cycle-mark-period')));
+      await tester.pumpAndSettle();
       expect(find.text('次の生理は 12月29日ごろ'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('cycle-day-12-1')));
       await tester.pumpAndSettle();
@@ -504,6 +506,8 @@ void main() {
           .pumpWidget(MaterialApp(home: CycleScreen(store: s, today: today)));
       expect(find.text('最後の生理が始まった日を\n選んでください。'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('cycle-day-12-8')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('cycle-mark-period')));
       await tester.pumpAndSettle();
       expect(find.text('次の生理は 1月5日ごろ'), findsOneWidget);
     });
