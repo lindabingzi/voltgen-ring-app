@@ -96,21 +96,29 @@ void main() {
     expect(find.text('30 分ごと'), findsOneWidget);
   });
 
-  testWidgets('my page: notices toggle', (tester) async {
+  testWidgets('my page: notices toggle, LINE is not ready yet',
+      (tester) async {
     await open(tester);
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
     await tapText(tester, '通知');
-    Switch line() => tester.widget<Switch>(
+    Switch weekly() => tester.widget<Switch>(
       find.descendant(
-        of: find.byKey(const ValueKey('notice-line')),
+        of: find.byKey(const ValueKey('notice-weekly')),
         matching: find.byType(Switch),
       ),
     );
-    expect(line().value, isFalse);
-    await tester.tap(find.byKey(const ValueKey('notice-line')));
+    final was = weekly().value;
+    await tester.tap(find.byKey(const ValueKey('notice-weekly')));
     await tester.pumpAndSettle();
-    expect(line().value, isTrue);
+    expect(weekly().value, !was);
+    await tester.tap(find.byKey(const ValueKey('notice-weekly')));
+    await tester.pumpAndSettle();
+    final line = find.byKey(const ValueKey('notice-line'));
+    expect(
+        find.descendant(of: line, matching: find.byType(Switch)), findsNothing);
+    expect(find.descendant(of: line, matching: find.text('準備中')),
+        findsOneWidget);
   });
 
   testWidgets('my page: data and AI, MCP is not ready yet', (tester) async {
