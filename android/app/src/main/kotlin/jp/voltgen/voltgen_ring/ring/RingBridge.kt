@@ -194,24 +194,25 @@ object RingBridge {
     /** Completes [result] once; a timeout reports an error instead of hanging Dart. */
     private class Once(private val result: MethodChannel.Result) {
         private var done = false
-        private val timeout = Runnable { error("timeout", "no response from ring") }
+        private val timeout: Runnable = Runnable { error("timeout", "no response from ring") }
 
         init {
             main.postDelayed(timeout, COMMAND_TIMEOUT_MS)
         }
 
-        fun success(value: Any?) = main.post {
-            if (done) return@post
-            done = true
-            main.removeCallbacks(timeout)
-            result.success(value)
+        fun success(value: Any?) {
+            main.post { finish { result.success(value) } }
         }
 
-        fun error(code: String, message: String) = main.post {
-            if (done) return@post
+        fun error(code: String, message: String) {
+            main.post { finish { result.error(code, message, null) } }
+        }
+
+        private fun finish(reply: () -> Unit) {
+            if (done) return
             done = true
             main.removeCallbacks(timeout)
-            result.error(code, message, null)
+            reply()
         }
     }
 
@@ -296,8 +297,9 @@ object RingBridge {
         pendingPermission = null
     }
 
-    private fun emitLink(link: String) =
+    private fun emitLink(link: String) {
         emit(mapOf("type" to "link", "link" to link, "name" to deviceName))
+    }
 
     private fun emit(event: Map<String, Any?>) {
         events?.success(event)
@@ -305,5 +307,7 @@ object RingBridge {
 
     private fun prefs() = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun saveBound(id: String) = prefs().edit().putString(KEY_BOUND, id).apply()
+    private fun saveBound(id: String) {
+        prefs().edit().putString(KEY_BOUND, id).apply()
+    }
 }
