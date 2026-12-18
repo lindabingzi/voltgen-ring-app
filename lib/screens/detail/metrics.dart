@@ -201,7 +201,8 @@ enum Metric {
   };
 
   String get unit => switch (this) {
-    sleep || stress || bp => '',
+    sleep || stress => '',
+    bp => 'mmHg',
     rhr => 'bpm',
     hrv => 'ms',
     spo2 => '%',
@@ -229,16 +230,14 @@ enum Metric {
   Color get color => switch (this) {
     sleep => Tk.sleepDeep,
     rhr || bp => Tk.heart,
-    hrv || stress => Tk.hrv,
+    hrv => Tk.hrv,
+    // An estimate drawn from HRV, not a measured data type of its own:
+    // base grey, as 体表温, so no data colour is shared or borrowed.
+    stress => Tk.grey1,
     spo2 => Tk.spo2,
     temp => Tk.grey1,
     steps || kcal || distance || workouts => Tk.activity,
   };
-
-  /// Bars start at zero for amounts; levels are drawn relative to their
-  /// own range so small changes stay visible.
-  bool get zeroBased =>
-      this == steps || this == kcal || this == distance || this == workouts;
 
   /// Has an hour-by-hour day view.
   bool get intraday => this == rhr || this == steps;

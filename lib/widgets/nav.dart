@@ -81,10 +81,14 @@ class PillButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.dark = true,
+    this.labelColor,
   });
   final String label;
   final VoidCallback onTap;
   final bool dark;
+
+  /// Overrides the label colour, such as [Tk.destructive].
+  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -108,7 +112,7 @@ class PillButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: dark ? Colors.white : Tk.ink,
+              color: labelColor ?? (dark ? Colors.white : Tk.ink),
             ),
           ),
         ),

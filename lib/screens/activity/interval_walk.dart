@@ -9,7 +9,7 @@ import '../../widgets/common.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/run_clock.dart';
-import 'record_workout.dart' show NotSavedNote, TooShortNote, savedOrNot;
+import 'record_workout.dart' show WorkoutResult, clockOf, savedOrNot;
 
 /// メリハリウォーク: brisk and easy walking in turns.
 class IntervalPlan {
@@ -400,68 +400,10 @@ class IntervalSummaryScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final m = walked.inMinutes, s = walked.inSeconds % 60;
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
-          child: FillScroll(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    'おつかれさまでした',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 20,
-                    horizontal: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Tk.card,
-                    borderRadius: BorderRadius.circular(Tk.rCard),
-                  ),
-                  child: Row(
-                    children: [
-                      _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
-                      _Fig('$briskRounds 回', '早歩き'),
-                    ],
-                  ),
-                ),
-                if (!WorkoutStore.keeps(walked)) const TooShortNote(),
-                NotSavedNote(saved),
-                const Spacer(),
-                PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Fig extends StatelessWidget {
-  const _Fig(this.value, this.label);
-  final String value, label;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
-      ],
-    ),
+  Widget build(BuildContext context) => WorkoutResult(
+    name: 'メリハリウォーク',
+    elapsed: walked,
+    figures: [(clockOf(walked), '時間'), ('$briskRounds 回', '早歩き')],
+    saved: saved,
   );
 }

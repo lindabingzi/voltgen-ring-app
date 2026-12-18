@@ -108,7 +108,8 @@ void main() {
       await t.tap(find.text('終了する'));
       await t.pumpAndSettle();
       expect(s.all, hasLength(1));
-      expect(find.text('ヨガ ・ 1:30'), findsOneWidget);
+      expect(find.text('ヨガ'), findsOneWidget);
+      expect(find.text('1:30'), findsOneWidget);
       await t.tap(find.text('閉じる'));
       await t.pumpAndSettle();
       expect(find.text('go'), findsOneWidget);
@@ -185,7 +186,8 @@ void main() {
       await t.pump(const Duration(seconds: 90));
       await t.tap(find.text('終了する'));
       await t.pumpAndSettle();
-      expect(find.text('ヨガ ・ 1:30'), findsOneWidget);
+      expect(find.text('ヨガ'), findsOneWidget);
+      expect(find.text('1:30'), findsOneWidget);
       expect(find.text('保存できませんでした。'), findsOneWidget);
       expect(find.text('1 分未満は保存されません。'), findsNothing);
     });

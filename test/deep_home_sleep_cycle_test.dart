@@ -461,7 +461,7 @@ void main() {
           findsOneWidget);
       await t.tap(find.text('睡眠').last);
       await t.pumpAndSettle();
-      expect(find.text('12月11日(金) の夜'), findsOneWidget);
+      expect(find.text('12月12日(土)'), findsOneWidget);
       expect(find.textContaining('7 時間 5 分', findRichText: true),
           findsOneWidget);
       expect(find.text('23:40 – 7:10'), findsOneWidget);
@@ -622,13 +622,13 @@ void main() {
       expect(find.text('生理中 ・ 4 日目'), findsOneWidget);
       await t.tap(find.text('睡眠').last);
       await t.pumpAndSettle();
-      expect(find.text('${jpDate(day(base, -1))} の夜'), findsOneWidget);
+      expect(find.text(jpDate(base)), findsOneWidget);
 
       // Left open until after midnight.
       await t.pump(const Duration(hours: 24, minutes: 1));
       await t.pumpAndSettle();
       final next = day(base, 1);
-      expect(find.text('${jpDate(base)} の夜'), findsOneWidget);
+      expect(find.text(jpDate(next)), findsOneWidget);
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
       expect(find.text(jpDate(next)), findsOneWidget);

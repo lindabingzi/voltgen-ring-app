@@ -23,7 +23,8 @@ class MonitoringScreen extends StatelessWidget {
                 key: ValueKey('monitor-${m.name}'),
                 icon: m.icon,
                 label: m.label,
-                sub: m == Monitor.bp ? '参考値' : null,
+                // No 参考値 line: 血圧 (推定) already says so, and the
+                // row keeps the height of its peers.
                 trailing: ValueChevron(settings.monitor(m)),
                 onTap: () => pushSub(
                   context,

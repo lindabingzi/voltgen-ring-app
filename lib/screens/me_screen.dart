@@ -156,7 +156,9 @@ class _RingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name ?? s?.name ?? 'VOLTGEN スマートリング',
+                  // Unnamed: 「リング」, as on the done screen. The ring's
+                  // own advertised name is a model code, not hers.
+                  Text(name ?? 'リング',
                       style: const TextStyle(
                           fontSize: 17, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),

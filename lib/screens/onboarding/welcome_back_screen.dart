@@ -37,7 +37,7 @@ class WelcomeBackScreen extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'このスマホでも、リングとつなぎ直してください。',
+            'リングをつなぎ直してください。',
             style: TextStyle(fontSize: 13, height: 19 / 13, color: Tk.grey1),
           ),
         ),

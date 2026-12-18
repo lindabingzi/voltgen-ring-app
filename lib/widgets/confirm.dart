@@ -12,13 +12,15 @@ Future<bool> confirmForget(BuildContext context) =>
     confirmAction(context, title: 'リングを外しますか？', yes: '外す');
 
 /// Asks before something that cannot be taken back. True means [yes].
-/// [note] is one short line on what happens.
+/// [note] is one short line on what happens. [destructive] paints [yes]
+/// in [Tk.destructive]: only for erasing the account.
 Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   String? note,
   required String yes,
   String no = 'キャンセル',
+  bool destructive = false,
 }) async {
   final ok = await showDialog<bool>(
     context: context,
@@ -58,6 +60,7 @@ Future<bool> confirmAction(
                   child: PillButton(
                     yes,
                     dark: false,
+                    labelColor: destructive ? Tk.destructive : null,
                     onTap: () => Navigator.of(context).pop(true),
                   ),
                 ),

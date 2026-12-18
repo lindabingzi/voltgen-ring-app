@@ -28,7 +28,7 @@ class SetupResult {
   /// Null when Bluetooth was postponed and no ring is paired yet.
   final String? ringSerial;
 
-  /// Null when the person chose あとで (shown as VOLTGEN スマートリング).
+  /// Null when the person chose あとで (shown as 「リング」).
   final String? ringName;
 }
 

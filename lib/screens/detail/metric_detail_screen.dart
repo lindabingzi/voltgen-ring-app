@@ -312,7 +312,6 @@ class _ChartCard extends StatelessWidget {
                 values: bars,
                 labels: labels,
                 color: k.color,
-                zeroBased: k.zeroBased || range == DetailRange.day,
               ),
             ],
           ],
@@ -368,31 +367,42 @@ class _TextCard extends StatelessWidget {
 }
 
 /// Plain bar chart in one data colour. Missing values leave a gap.
+/// Every bar starts at zero, so SpO2 96 and 98 % look as close as they
+/// are. Signed values (体表温's change) grow up or down from a zero line.
 class BarChart extends StatelessWidget {
   const BarChart({
     super.key,
     required this.values,
     required this.labels,
     required this.color,
-    this.zeroBased = true,
     this.height = 140,
   });
   final List<num?> values;
   final List<String> labels;
   final Color color;
-  final bool zeroBased;
   final double height;
+
+  /// Height of the bar for [x], from the zero line.
+  static double barHeight(List<num?> values, num x, double height) {
+    final (up, down) = _extent(values);
+    if (x == 0) return 0;
+    return math.max(2, height * x.abs() / (up + down));
+  }
+
+  /// Largest value above zero and largest below it (as a positive number).
+  /// Both zero when nothing is above or below.
+  static (num, num) _extent(List<num?> values) {
+    final v = values.whereType<num>();
+    final up = v.fold<num>(0, math.max);
+    final down = -v.fold<num>(0, math.min);
+    return up + down == 0 ? (1, 0) : (up, down);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final v = values.whereType<num>();
-    final hi = v.isEmpty ? 1 : v.reduce(math.max);
-    final lo = zeroBased || v.isEmpty ? 0 : v.reduce(math.min);
-    double frac(num x) {
-      if (zeroBased) return hi <= 0 ? 0 : x / hi;
-      if (hi == lo) return .6;
-      return .2 + .8 * (x - lo) / (hi - lo);
-    }
+    final (up, down) = _extent(values);
+    final above = height * up / (up + down);
+    final below = height - above;
 
     final gap = values.length > 12 ? 3.0 : 12.0;
     final radius = values.length > 12 ? 2.0 : 6.0;
@@ -407,18 +417,32 @@ class BarChart extends StatelessWidget {
               for (var i = 0; i < values.length; i++) ...[
                 if (i > 0) SizedBox(width: gap),
                 Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: values[i] == null
-                        ? const SizedBox.shrink()
-                        : Container(
-                            constraints: const BoxConstraints(maxWidth: 28),
-                            height: math.max(2, height * frac(values[i]!)),
-                            decoration: BoxDecoration(
-                              color: color,
-                              borderRadius: BorderRadius.circular(radius),
-                            ),
+                  child: Column(
+                    children: [
+                      for (final (h, a, show) in [
+                        (above, Alignment.bottomCenter, (num x) => x > 0),
+                        (below, Alignment.topCenter, (num x) => x < 0),
+                      ])
+                        SizedBox(
+                          height: h,
+                          child: Align(
+                            alignment: a,
+                            child: values[i] == null || !show(values[i]!)
+                                ? const SizedBox.shrink()
+                                : Container(
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 28),
+                                    height:
+                                        barHeight(values, values[i]!, height),
+                                    decoration: BoxDecoration(
+                                      color: color,
+                                      borderRadius:
+                                          BorderRadius.circular(radius),
+                                    ),
+                                  ),
                           ),
+                        ),
+                    ],
                   ),
                 ),
               ],

@@ -11,9 +11,9 @@ import 'detail/all_data_screen.dart';
 import 'home_screen.dart' show jpDate, hm;
 import 'sleep_range_views.dart';
 
-/// 睡眠 tab, day view. The title names the night that ended on [day]'s
-/// 睡眠 tab. The day title names the night that ended on that morning,
-/// so it shows the previous calendar day.
+/// 睡眠 tab. A night is labelled by the morning it ends (the wake date)
+/// everywhere in the app: the day title, the 週 bars, the 月 calendar,
+/// home's 昨夜の眠り and the detail charts all put it under that date.
 enum SleepRange { day, week, month }
 
 class SleepScreen extends StatefulWidget {
@@ -31,10 +31,9 @@ class _SleepScreenState extends State<SleepScreen> {
   @override
   Widget build(BuildContext context) {
     final day = widget.day;
-    final eve = day.subtract(const Duration(days: 1));
     final from = DateTime(day.year, day.month, day.day - 6);
     final title = switch (_range) {
-      SleepRange.day => '${jpDate(eve)} の夜',
+      SleepRange.day => jpDate(day),
       SleepRange.week =>
         '${from.month}月${from.day}日 – ${day.month}月${day.day}日',
       SleepRange.month => '${day.year}年${day.month}月',

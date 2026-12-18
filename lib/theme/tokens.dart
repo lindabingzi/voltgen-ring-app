@@ -26,6 +26,9 @@ abstract final class Tk {
 
   // Functional colours outside the data palette.
   static const alert = Color(0xFFC4302B); // form errors
+  // The one action that erases everything (アカウントを削除). A muted
+  // brick red, apart from the heart-rate data red.
+  static const destructive = Color(0xFFB0413E);
   static const lineGreen = Color(0xFF06C755); // LINE sign-in button (brand)
 
   static const rCard = 20.0;

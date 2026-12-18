@@ -328,39 +328,105 @@ class WorkoutDoneScreen extends StatelessWidget {
   final Future<bool>? saved;
 
   @override
+  Widget build(BuildContext context) => WorkoutResult(
+    name: sport,
+    elapsed: elapsed,
+    figures: [(clockOf(elapsed), '時間')],
+    saved: saved,
+  );
+}
+
+/// The result page of every workout, recorded or メリハリウォーク: name,
+/// おつかれさまでした, one card of figures, notes, 閉じる.
+class WorkoutResult extends StatelessWidget {
+  const WorkoutResult({
+    super.key,
+    required this.name,
+    required this.elapsed,
+    required this.figures,
+    this.saved,
+  });
+  final String name;
+  final Duration elapsed;
+
+  /// (value, label) pairs, side by side in one card.
+  final List<(String, String)> figures;
+  final Future<bool>? saved;
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  '$sport ・ ${clockOf(elapsed)}',
-                  style: const TextStyle(fontSize: 13, color: Tk.grey1),
+          child: FillScroll(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    name,
+                    style: const TextStyle(fontSize: 13, color: Tk.grey1),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  'おつかれさまでした',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                const SizedBox(height: 6),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'おつかれさまでした',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-              if (!WorkoutStore.keeps(elapsed)) const TooShortNote(),
-              NotSavedNote(saved),
-              const Spacer(),
-              PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
-            ],
+                const SizedBox(height: 16),
+                Container(
+                  key: const ValueKey('workout-figures'),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Tk.card,
+                    borderRadius: BorderRadius.circular(Tk.rCard),
+                  ),
+                  child: Row(
+                    children: [for (final (v, l) in figures) _Fig(v, l)],
+                  ),
+                ),
+                if (!WorkoutStore.keeps(elapsed)) const TooShortNote(),
+                NotSavedNote(saved),
+                const Spacer(),
+                PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _Fig extends StatelessWidget {
+  const _Fig(this.value, this.label);
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
+      ],
+    ),
+  );
 }
 
 /// Shown on a result screen when the session was too short to keep.

@@ -83,7 +83,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
         const InfoRows([
           ('項目', '心拍・血中酸素・HRV・睡眠・歩数'),
           ('目的', '毎朝のひとこと・運動の目安'),
-          ('保存先', 'あなたのアカウント'),
+          ('保存先', 'このスマホ'),
         ]),
         const SizedBox(height: 16),
         Semantics(
@@ -155,8 +155,9 @@ class _ConsentScreenState extends State<ConsentScreen> {
         ),
       ],
       children: [
-        StepHeading(
-          6,
+        // The sync runs after step 6; it is not a step of its own, so it
+        // has no counter (two pages read 6 / 6 before).
+        Heading(
           _importFailed
               ? '記録は\nあとで同期します'
               : _done
