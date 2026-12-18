@@ -3,6 +3,7 @@ import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
+import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -251,5 +252,43 @@ void main() {
     expect(find.text('おつかれさまでした'), findsOneWidget);
     expect(find.text('0:16'), findsOneWidget);
     expect(find.text('2 回'), findsOneWidget);
+  });
+
+  test('sport search keeps matching names only', () {
+    expect(filterSports(frequentSports, ''), frequentSports);
+    expect(filterSports(frequentSports, ' ング '),
+        ['ウォーキング', 'ランニング', 'サイクリング', '筋力トレーニング']);
+    expect(filterSports(frequentSports, 'テニス'), isEmpty);
+  });
+
+  testWidgets('record a workout: pick, time, pause, finish', (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動＆休息'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動を記録'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'ヨガ');
+    await tester.pump();
+    expect(find.text('水泳'), findsNothing);
+    await tester.tap(find.text('ヨガ').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('記録中'), findsOneWidget);
+    for (var i = 0; i < 65; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('1:05'), findsOneWidget);
+    await tester.tap(find.text('一時停止'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('1:05'), findsOneWidget);
+    await tester.tap(find.text('終了する'));
+    await tester.pumpAndSettle();
+    expect(find.text('ヨガ ・ 1:05'), findsOneWidget);
+    await tester.tap(find.text('閉じる'));
+    await tester.pumpAndSettle();
+    expect(find.text('最近の運動'), findsOneWidget);
   });
 }
