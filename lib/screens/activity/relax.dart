@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
 import '../../widgets/nav.dart';
+import '../../widgets/run_clock.dart';
 
 /// One breath: 4 s in, 6 s out.
 const breathIn = Duration(seconds: 4);
@@ -172,31 +173,36 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
         if (s == AnimationStatus.dismissed) _breath.forward();
         if (mounted) setState(() {});
       });
-  late Duration _left = widget.total;
+  final _clock = RunClock();
   Timer? _tick;
+
+  Duration get _left {
+    final d = widget.total - _clock.elapsed;
+    // Round up so the first second reads as the full length.
+    return Duration(
+      seconds: (d.inMilliseconds / 1000).ceil().clamp(0, 1 << 31),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _breath.forward();
+    _clock.start();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_left.inSeconds <= 1) {
+      if (_clock.elapsed >= widget.total) {
         _finish();
       } else {
-        setState(() => _left -= const Duration(seconds: 1));
+        setState(() {});
       }
     });
   }
 
   void _finish() {
     _tick?.cancel();
-    Navigator.of(context).pushReplacement(
-      fadeRoute<void>(
-        RelaxResultScreen(
-          done: widget.total - _left + const Duration(seconds: 1),
-        ),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(fadeRoute<void>(RelaxResultScreen(done: widget.total)));
   }
 
   @override

@@ -14,7 +14,7 @@ String jpDate(DateTime d) {
 
 String hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen(
       {super.key, required this.ring, required this.today, this.cycle});
   final RingDevice ring;
@@ -24,13 +24,45 @@ class HomeScreen extends StatelessWidget {
   final CycleInfo? cycle;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<DailySummary> _summary = widget.ring.summaryFor(widget.today);
+  late final Stream<RingStatus> _status = widget.ring.status;
+  RingLink? _lastLink;
+
+  RingDevice get ring => widget.ring;
+  DateTime get today => widget.today;
+  CycleInfo? get cycle => widget.cycle;
+
+  @override
+  void didUpdateWidget(HomeScreen old) {
+    super.didUpdateWidget(old);
+    if (old.ring != widget.ring || old.today != widget.today) {
+      _summary = widget.ring.summaryFor(widget.today);
+    }
+  }
+
+  /// Reads the day again once a sync has finished.
+  Future<DailySummary> _summaryAfter(RingLink? link) {
+    if (link == RingLink.connected &&
+        _lastLink != null &&
+        _lastLink != RingLink.connected) {
+      _summary = widget.ring.summaryFor(widget.today);
+    }
+    _lastLink = link;
+    return _summary;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
       child: StreamBuilder<RingStatus>(
-        stream: ring.status,
+        stream: _status,
         builder: (context, st) => FutureBuilder<DailySummary>(
-          future: ring.summaryFor(today),
+          future: _summaryAfter(st.data?.link),
           builder: (context, snap) {
             final status = st.data;
             final link = status?.link;

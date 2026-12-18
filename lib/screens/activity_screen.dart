@@ -82,8 +82,8 @@ class _Entry extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 92,
-          padding: const EdgeInsets.fromLTRB(20, 0, 16, 0),
+          constraints: const BoxConstraints(minHeight: 92),
+          padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(
