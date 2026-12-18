@@ -44,6 +44,7 @@ class QcRingDevice implements RingDevice, RingPairing {
   QcRingDevice({
     required this.store,
     required this.platform,
+    this.commandTimeout = const Duration(seconds: 20),
     MethodChannel? methods,
     EventChannel? events,
   })  : _methods = methods ?? const MethodChannel(channelName),
@@ -58,6 +59,11 @@ class QcRingDevice implements RingDevice, RingPairing {
 
   final RingStore store;
   final RingPlatform platform;
+
+  /// How long one read may take. The Android bridge gives up after 15 s;
+  /// the iOS SDK has no limit of its own, and a read that never answers
+  /// would leave the status on syncing for good.
+  final Duration commandTimeout;
   final MethodChannel _methods;
   final EventChannel _events;
   late final StreamSubscription<Object?> _sub;
@@ -66,10 +72,12 @@ class QcRingDevice implements RingDevice, RingPairing {
   final _scanCtl = StreamController<RingCandidate>.broadcast();
   RingStatus _status = const RingStatus(link: RingLink.disconnected);
   bool _syncing = false;
+  Future<void>? _syncRun;
+  int _scanRun = 0;
 
   void _emit(RingStatus s) {
     _status = s;
-    _statusCtl.add(s);
+    if (!_statusCtl.isClosed) _statusCtl.add(s);
   }
 
   void _onEvent(Object? e) {
@@ -118,15 +126,22 @@ class QcRingDevice implements RingDevice, RingPairing {
     late StreamController<List<RingCandidate>> out;
     StreamSubscription<RingCandidate>? sub;
     Timer? stop;
+    var run = 0;
     Future<void> end() async {
       stop?.cancel();
       await sub?.cancel();
-      await _methods.invokeMethod<void>('stopScan');
+      // A newer scan owns the radio now; stopping here would end it.
+      if (run == _scanRun) {
+        try {
+          await _methods.invokeMethod<void>('stopScan');
+        } catch (_) {}
+      }
       if (!out.isClosed) await out.close();
     }
 
     out = StreamController<List<RingCandidate>>(
       onListen: () async {
+        run = ++_scanRun;
         sub = _scanCtl.stream.listen((c) {
           if (c.name.isEmpty) return;
           found[c.id] = c;
@@ -135,19 +150,40 @@ class QcRingDevice implements RingDevice, RingPairing {
           out.add(list);
         });
         stop = Timer(timeout, end);
-        await _methods.invokeMethod<void>('scan');
+        try {
+          await _methods.invokeMethod<void>('scan');
+        } catch (e, st) {
+          if (!out.isClosed) out.addError(e, st);
+        }
       },
       onCancel: end,
     );
     return out.stream;
   }
 
+  /// The status leaves connected as soon as this is called, so a listener
+  /// waiting for connected gets the new link, not the one before it.
   @override
-  Future<void> connect(String id) =>
-      _methods.invokeMethod<void>('connect', {'id': id});
+  Future<void> connect(String id) async {
+    final before = _status;
+    _emit(RingStatus(
+        link: RingLink.connecting,
+        batteryPercent: before.batteryPercent,
+        name: before.name));
+    try {
+      await _methods.invokeMethod<void>('connect', {'id': id});
+    } catch (_) {
+      if (_status.link == RingLink.connecting) _emit(before);
+      rethrow;
+    }
+  }
 
   @override
-  Future<void> forget() => _methods.invokeMethod<void>('forget');
+  Future<void> forget() async {
+    await _methods.invokeMethod<void>('forget');
+    // Name and battery belonged to the ring that is gone.
+    _emit(const RingStatus(link: RingLink.disconnected));
+  }
 
   @override
   Future<String?> boundId() => _methods.invokeMethod<String>('boundId');
@@ -159,10 +195,13 @@ class QcRingDevice implements RingDevice, RingPairing {
   }
 
   /// Pulls battery and the ring's sleep history into [store].
-  /// Throws if the ring is not connected or a read fails.
+  /// Throws if the ring is not connected or a read fails. A call made
+  /// while a sync runs joins that sync and gets its result.
   @override
-  Future<void> sync() async {
-    if (_syncing) return;
+  Future<void> sync() =>
+      _syncRun ??= _sync().whenComplete(() => _syncRun = null);
+
+  Future<void> _sync() async {
     if (_status.link != RingLink.connected) {
       throw StateError('ring not connected');
     }
@@ -172,13 +211,15 @@ class QcRingDevice implements RingDevice, RingPairing {
         batteryPercent: _status.batteryPercent,
         name: _status.name));
     try {
-      final battery = await _methods.invokeMethod<int>('battery');
+      final battery =
+          await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
       _status = RingStatus(
           link: RingLink.syncing, batteryPercent: battery, name: _status.name);
       // The SDK wants one request at a time.
       for (var i = 0; i < historyDays; i++) {
         final raw = await _methods
-            .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i});
+            .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})
+            .timeout(commandTimeout);
         final night = decodeNight(
             platform, [for (final m in raw ?? const []) RawSleepSegment.fromWire(m)]);
         if (night != null) await store.putNight(nightDay(night), night);
@@ -229,8 +270,13 @@ Future<QcRingDevice> openQcRing() async {
     }
   });
   final bound = await ring.boundId();
-  if (bound != null && bound.isNotEmpty && await ring.requestPermission()) {
-    await ring.resume();
+  // A failed reconnect must not keep the app from starting.
+  try {
+    if (bound != null && bound.isNotEmpty && await ring.requestPermission()) {
+      await ring.resume();
+    }
+  } catch (e) {
+    debugPrint('ring resume failed: $e');
   }
   return ring;
 }

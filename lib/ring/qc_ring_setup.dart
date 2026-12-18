@@ -46,7 +46,12 @@ class QcRingSetup implements RingSetup {
     final linked = device.status
         .firstWhere((s) => s.link == RingLink.connected)
         .timeout(connectTimeout);
-    await pairing.connect(ring.id);
+    try {
+      await pairing.connect(ring.id);
+    } catch (_) {
+      linked.ignore();
+      rethrow;
+    }
     await linked;
   }
 
