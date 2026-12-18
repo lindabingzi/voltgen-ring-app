@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/cycle_store.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
+import '../sync_policy.dart';
 import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
@@ -40,9 +43,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver {
   late Future<DailySummary> _summary = widget.ring.summaryFor(widget.today);
   late final Stream<RingStatus> _status = widget.ring.status;
+  late SyncPolicy _sync = SyncPolicy(widget.ring);
   RingLink? _lastLink;
 
   /// Counts finished syncs, so the weekly line is read again too.
@@ -53,8 +58,28 @@ class _HomeScreenState extends State<HomeScreen> {
   CycleStore? get cycle => widget.cycle;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back in the foreground: today's numbers are read from the ring
+  /// again when they are old.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync.resumed();
+  }
+
+  @override
   void didUpdateWidget(HomeScreen old) {
     super.didUpdateWidget(old);
+    if (old.ring != widget.ring) _sync = SyncPolicy(widget.ring);
     if (old.ring != widget.ring || old.today != widget.today) {
       _summary = widget.ring.summaryFor(widget.today);
     }
@@ -62,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Reads the day again once a sync has finished.
   Future<DailySummary> _summaryAfter(RingLink? link) {
+    _sync.saw(link);
     if (link == RingLink.connected &&
         _lastLink != null &&
         _lastLink != RingLink.connected) {
@@ -98,7 +124,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? const _NoNightHero()
                       : const SizedBox.shrink(),
             };
-            return ListView(
+            // Pulling down asks the ring; the sync card shows the rest.
+            return RefreshIndicator(
+              color: Tk.ink,
+              backgroundColor: Tk.card,
+              onRefresh: () async => unawaited(_sync.refresh()),
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
                 Padding(
@@ -123,7 +155,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (link == RingLink.disconnected)
                         const _OfflineChip()
                       else
-                        _BatteryChip(status),
+                        // The ring reports its battery over a live link
+                        // only; while it is being looked for, the last
+                        // value is old.
+                        _BatteryChip(link == RingLink.connecting
+                            ? null
+                            : status),
                     ],
                   ),
                 ),
@@ -148,6 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       key: ValueKey(_synced), ring: ring, today: today),
                 ],
               ],
+              ),
             );
           },
         ),

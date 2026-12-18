@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../device_auth.dart';
@@ -55,13 +57,13 @@ class CycleCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                    '${phase.label} ・ ${cycle.dayOn(today)} 日目',
+                                    '${phaseLabel(cycle, today)} ・ ${cycle.dayOn(today)} 日目',
                                     style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: Tk.cycleDeep)),
                                 const SizedBox(height: 4),
-                                Text(phase.note,
+                                Text(phaseLine(cycle, today),
                                     style: const TextStyle(fontSize: 15)),
                               ],
                             ),
@@ -98,17 +100,46 @@ class _CycleScreenState extends State<CycleScreen>
   bool _noPasscode = false;
 
   CycleStore get store => widget.store;
-  DateTime get today => widget.today;
+
+  /// The page is a route of its own and is not rebuilt when the app's
+  /// day changes, so it counts the days since it was opened itself.
+  late DateTime _openedOn = clock.now();
+  Timer? _midnight;
+
+  DateTime get today {
+    final t = widget.today;
+    final n = CycleInfo.daysBetween(_openedOn, clock.now());
+    return n <= 0 ? t : DateTime(t.year, t.month, t.day + n, t.hour, t.minute);
+  }
+
+  /// Wakes the page just after the next midnight.
+  void _arm() {
+    _midnight?.cancel();
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
+      if (mounted) setState(() {});
+      _arm();
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _arm();
+  }
+
+  @override
+  void didUpdateWidget(CycleScreen old) {
+    super.didUpdateWidget(old);
+    if (old.today != widget.today) _openedOn = clock.now();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
     super.dispose();
   }
 
@@ -121,7 +152,11 @@ class _CycleScreenState extends State<CycleScreen>
     if (state == AppLifecycleState.paused && _open && store.lock) {
       setState(() => _open = false);
     }
-    if (state == AppLifecycleState.resumed && _noPasscode) _recheck();
+    if (state == AppLifecycleState.resumed) {
+      // The day may have changed while the app was away.
+      setState(_arm);
+      if (_noPasscode) _recheck();
+    }
   }
 
   /// Back from the device settings: a passcode may be there now.
@@ -285,7 +320,8 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = cycle.dayOn(today);
-    final phase = cycle.phaseOn(today);
+    final late = cycle.lateDays(today) > 0;
+    final label = phaseLabel(cycle, today);
     const look = Look.soft;
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
@@ -296,7 +332,7 @@ class _Hero extends StatelessWidget {
       ),
       child: Column(children: [
         Semantics(
-          label: '周期 $day 日目、${phase.label}',
+          label: '周期 $day 日目、$label',
           child: SizedBox(
             width: 196,
             height: 196,
@@ -311,7 +347,7 @@ class _Hero extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child:
                           Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(phase.label,
+                    Text(label,
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -336,18 +372,31 @@ class _Hero extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        Text(phase.note,
+        Text(phaseLine(cycle, today),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        Text(nextLine(cycle, today, spread),
-            style: const TextStyle(fontSize: 13, color: Tk.grey1)),
+        // Late: the count above is the whole message.
+        if (!late) ...[
+          const SizedBox(height: 6),
+          Text(nextLine(cycle, today, spread),
+              style: const TextStyle(fontSize: 13, color: Tk.grey1)),
+        ],
       ]),
     );
   }
 }
 
 String _md(DateTime d) => '${d.month}月${d.day}日';
+
+/// What today is called. Past the estimated day with no period recorded
+/// it is no longer 生理前: nothing says a period is about to come.
+String phaseLabel(CycleInfo cycle, DateTime today) =>
+    cycle.lateDays(today) > 0 ? '予定日のあと' : cycle.phaseOn(today).label;
+
+/// The one sentence under the label. Late: the count, nothing else.
+String phaseLine(CycleInfo cycle, DateTime today) => cycle.lateDays(today) > 0
+    ? nextLine(cycle, today, 0)
+    : cycle.phaseOn(today).note;
 
 /// One line about the next period: a day when her cycle is steady, a
 /// span when it moves, and a plain count when it is late.

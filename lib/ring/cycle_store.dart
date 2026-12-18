@@ -92,29 +92,39 @@ class CycleStore extends ChangeNotifier {
       ? null
       : _recorded.reduce((a, b) => a.isAfter(b) ? a : b);
 
-  /// First day of every recorded period, oldest first. A break of one
-  /// day inside a period does not start a new one.
-  List<DateTime> get starts {
-    final days = _recorded.toList()..sort();
-    return [
-      for (var i = 0; i < days.length; i++)
-        if (i == 0 || CycleInfo.daysBetween(days[i - 1], days[i]) > 2) days[i],
-    ];
+  /// Recorded days grouped into periods, oldest first.
+  ///
+  /// A period cannot begin again within [CycleEstimate.minGap] days of
+  /// the day the last one began: the shortest cycle is 21 days, and the
+  /// estimate does not count a shorter gap either. So a recorded day
+  /// that close belongs to the same period, however many days in between
+  /// were left out (bleeding that paused, or days she did not record).
+  List<List<DateTime>> get _periods {
+    final out = <List<DateTime>>[];
+    for (final d in _recorded.toList()..sort()) {
+      if (out.isEmpty ||
+          CycleInfo.daysBetween(out.last.first, d) >= CycleEstimate.minGap) {
+        out.add([d]);
+      } else {
+        out.last.add(d);
+      }
+    }
+    return out;
   }
 
-  /// Recorded length of each finished period.
+  /// First day of every recorded period, oldest first.
+  List<DateTime> get starts => [for (final p in _periods) p.first];
+
+  /// Recorded days of each finished period. A day recorded after the
+  /// longest period the app works with (spotting mid-cycle, a slip) is
+  /// part of no period's length.
   List<int> get _periodLengths {
-    final days = _recorded.toList()..sort();
-    final out = <int>[];
-    var run = 0;
-    for (var i = 0; i < days.length; i++) {
-      if (i > 0 && CycleInfo.daysBetween(days[i - 1], days[i]) > 2) {
-        out.add(run);
-        run = 0;
-      }
-      run++;
-    }
-    return out; // the latest period may still be going on
+    final all = _periods;
+    return [
+      // The latest period may still be going on.
+      for (final p in all.take(all.length - 1))
+        p.where((d) => CycleInfo.daysBetween(p.first, d) < maxPeriod).length,
+    ];
   }
 
   CycleEstimate get estimate => _manual
