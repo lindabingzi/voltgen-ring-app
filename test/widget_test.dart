@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
+import 'package:voltgen_ring/screens/activity/interval_walk.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:voltgen_ring/widgets/nav.dart';
 
 void main() {
   test('sleep night totals exclude awake time', () async {
@@ -199,5 +201,55 @@ void main() {
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
     expect(find.text('はじめる'), findsOneWidget);
+  });
+
+  test('interval summary counts brisk rounds walked', () {
+    const plan = IntervalPlan();
+    int rounds(Duration d) =>
+        IntervalSummaryScreen(plan: plan, walked: d).briskRounds;
+    expect(plan.total, const Duration(minutes: 30));
+    expect(rounds(Duration.zero), 0);
+    expect(rounds(const Duration(seconds: 10)), 1);
+    expect(rounds(const Duration(minutes: 6)), 1);
+    expect(rounds(const Duration(minutes: 6, seconds: 1)), 2);
+    expect(rounds(const Duration(minutes: 30)), 5);
+  });
+
+  testWidgets('interval walk alternates brisk and easy, then sums up',
+      (tester) async {
+    const plan = IntervalPlan(phase: Duration(seconds: 4), rounds: 2);
+    await tester.pumpWidget(MaterialApp(
+        home: Builder(
+            builder: (context) => PillButton('go',
+                onTap: () => Navigator.of(context).push(fadeRoute<void>(
+                    const IntervalSessionScreen(plan: plan)))))));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('早歩き'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('0:04'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('ゆっくり'), findsOneWidget);
+    // Pausing holds the clock.
+    await tester.tap(find.text('一時停止'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('一時停止中'), findsOneWidget);
+    expect(find.text('0:04'), findsOneWidget);
+    await tester.tap(find.text('再開する'));
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('おつかれさまでした'), findsOneWidget);
+    expect(find.text('0:16'), findsOneWidget);
+    expect(find.text('2 回'), findsOneWidget);
   });
 }

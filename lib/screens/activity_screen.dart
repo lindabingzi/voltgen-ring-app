@@ -6,6 +6,7 @@ import '../ring/activity.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/nav.dart';
+import 'activity/interval_walk.dart';
 import 'activity/relax.dart';
 import 'home_screen.dart' show jpDate, hm;
 
@@ -22,7 +23,9 @@ class ActivityScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           TabDate(jpDate(today)),
-          const _Entry('おすすめ ・ 30 分', 'メリハリウォーク', _Bars()),
+          _Entry('おすすめ ・ 30 分', 'メリハリウォーク', const _Bars(),
+              onTap: () => Navigator.of(context)
+                  .push(pushRoute<void>(const IntervalIntroScreen()))),
           const SizedBox(height: 12),
           _Entry(
             '1・3・5 分',
