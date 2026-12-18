@@ -340,6 +340,10 @@ object RingBridge {
                 }
                 // Another ring may still be linked; its reads must not pass for this one.
                 targetId = id
+                // The old ring's own disconnect is ignored from now on (not
+                // the target), so it must not stay linkedId: a connect back
+                // to it would take the shortcut above and wait for good.
+                linkedId = null
                 cancelHandshake()
                 ready = false
                 emitLink("connecting")

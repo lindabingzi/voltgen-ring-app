@@ -169,6 +169,9 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
         vsync: this,
         duration: breathIn,
         reverseDuration: breathOut,
+        // It sets the pace of 吸って / 吐いて: reduced motion must not
+        // run it 20 times faster, as it does by default.
+        animationBehavior: AnimationBehavior.preserve,
       )..addStatusListener((s) {
         if (s == AnimationStatus.completed) _breath.reverse();
         if (s == AnimationStatus.dismissed) _breath.forward();
