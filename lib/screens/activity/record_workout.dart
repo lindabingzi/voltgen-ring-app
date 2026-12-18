@@ -410,21 +410,38 @@ class _Fig extends StatelessWidget {
   const _Fig(this.value, this.label);
   final String value, label;
 
+  /// Read label first, and a clock as words: 「時間 30 分 0 秒」.
+  String get _spoken {
+    final m = RegExp(r'^(?:(\d+):)?(\d+):(\d\d)$').firstMatch(value);
+    if (m == null) return '$label $value';
+    final h = m.group(1),
+        a = int.parse(m.group(2)!),
+        b = int.parse(m.group(3)!);
+    return h == null
+        ? '$label $a 分 $b 秒'
+        : '$label ${int.parse(h)} 時間 $a 分 $b 秒';
+  }
+
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Column(
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            maxLines: 1,
-            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w600),
+    child: Semantics(
+      container: true,
+      label: _spoken,
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w600),
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
-      ],
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
+        ],
+      ),
     ),
   );
 }

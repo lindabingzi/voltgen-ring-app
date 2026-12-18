@@ -11,6 +11,9 @@ import 'detail/all_data_screen.dart';
 import 'home_screen.dart' show jpDate, hm;
 import 'sleep_range_views.dart';
 
+/// 「1 時間 28 分」, or 「38 分」 under an hour.
+String stageDuration(int m) => m >= 60 ? hoursMinutes(m) : '$m 分';
+
 /// 睡眠 tab. A night is labelled by the morning it ends (the wake date)
 /// everywhere in the app: the day title, the 週 bars, the 月 calendar,
 /// home's 昨夜の眠り and the detail charts all put it under that date.
@@ -51,10 +54,16 @@ class _SleepScreenState extends State<SleepScreen> {
             ring: widget.ring,
             builder: (context, synced) => switch (_range) {
               SleepRange.day => _DayView(ring: widget.ring, day: day),
-              SleepRange.week =>
-                SleepWeekView(ring: widget.ring, today: day, synced: synced),
-              SleepRange.month =>
-                SleepMonthView(ring: widget.ring, today: day, synced: synced),
+              SleepRange.week => SleepWeekView(
+                ring: widget.ring,
+                today: day,
+                synced: synced,
+              ),
+              SleepRange.month => SleepMonthView(
+                ring: widget.ring,
+                today: day,
+                synced: synced,
+              ),
             },
           ),
           const SizedBox(height: 12),
@@ -65,7 +74,9 @@ class _SleepScreenState extends State<SleepScreen> {
               label: 'すべてのデータ',
               trailing: const ValueChevron(null),
               onTap: () => pushSub(
-                  context, AllDataScreen(ring: widget.ring, today: day)),
+                context,
+                AllDataScreen(ring: widget.ring, today: day),
+              ),
             ),
           ]),
         ],
@@ -81,12 +92,12 @@ class _RangeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Segmented<SleepRange>(
-        values: SleepRange.values,
-        labels: const ['日', '週', '月'],
-        keys: [for (final r in SleepRange.values) ValueKey('range-${r.name}')],
-        value: value,
-        onChanged: onChanged,
-      );
+    values: SleepRange.values,
+    labels: const ['日', '週', '月'],
+    keys: [for (final r in SleepRange.values) ValueKey('range-${r.name}')],
+    value: value,
+    onChanged: onChanged,
+  );
 }
 
 class _DayView extends StatelessWidget {
@@ -108,9 +119,10 @@ class _DayView extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                child: Text('この夜の記録はありません',
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'この夜の記録はありません',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           );
@@ -121,10 +133,16 @@ class _DayView extends StatelessWidget {
             _Hero(night),
             const SizedBox(height: 12),
             SleepFlowCard(night: night),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
-              child: Text('睡眠ステージ',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: const Text(
+                  '睡眠ステージ',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                ),
+              ),
             ),
             _StageGrid(night),
           ],
@@ -151,7 +169,11 @@ class _Hero extends StatelessWidget {
     final look = Look.of(context);
     final m = night.asleepMinutes;
     final by = stageMinutes(night);
-    final unit = TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: look.onHeroSub);
+    final unit = TextStyle(
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: look.onHeroSub,
+    );
     const order = [
       SleepStage.deep,
       SleepStage.light,
@@ -174,50 +196,81 @@ class _Hero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Text('睡眠時間',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: look.onHeroSub)),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text('${hm(night.bedtime)} – ${hm(night.wakeTime)}',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 13, color: look.onHeroSub)),
-            ),
-          ]),
-          SizedBox(height: 8),
-          Text.rich(TextSpan(
-              style: TextStyle(
-                  fontSize: 48,
-                  height: 52 / 48,
-                  fontWeight: FontWeight.w600,
-                  color: look.onHero),
-              children: [
-                TextSpan(text: '${m ~/ 60}'),
-                TextSpan(text: ' 時間 ', style: unit),
-                TextSpan(text: '${m % 60}'),
-                TextSpan(text: ' 分', style: unit),
-              ])),
-          SizedBox(height: 18),
+          // Read as 「睡眠時間 6 時間 54 分、23:40 – 6:52」: the value
+          // right after its name.
           Semantics(
-            label: '睡眠ステージの割合',
-            child: Row(children: [
-              for (final s in order)
-                if (by[s]! > 0)
-                  Expanded(
-                    flex: by[s]!,
-                    child: Container(
-                      height: 5,
-                      margin: EdgeInsets.only(right: 3),
-                      decoration: BoxDecoration(
-                        color: colors[s],
-                        borderRadius: BorderRadius.circular(2.5),
+            container: true,
+            label:
+                '睡眠時間 ${hoursMinutes(m)}、'
+                '${hm(night.bedtime)} – ${hm(night.wakeTime)}',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '睡眠時間',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: look.onHeroSub,
                       ),
                     ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '${hm(night.bedtime)} – ${hm(night.wakeTime)}',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(fontSize: 13, color: look.onHeroSub),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8),
+                Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 48,
+                      height: 52 / 48,
+                      fontWeight: FontWeight.w600,
+                      color: look.onHero,
+                    ),
+                    children: [
+                      TextSpan(text: '${m ~/ 60}'),
+                      TextSpan(text: ' 時間 ', style: unit),
+                      TextSpan(text: '${m % 60}'),
+                      TextSpan(text: ' 分', style: unit),
+                    ],
                   ),
-            ]),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 18),
+          Semantics(
+            container: true,
+            label:
+                '睡眠ステージの割合のグラフ、深い睡眠 '
+                '${night.spanMinutes == 0 ? 0 : (by[SleepStage.deep]! * 100 / night.spanMinutes).round()}%',
+            excludeSemantics: true,
+            child: Row(
+              children: [
+                for (final s in order)
+                  if (by[s]! > 0)
+                    Expanded(
+                      flex: by[s]!,
+                      child: Container(
+                        height: 5,
+                        margin: EdgeInsets.only(right: 3),
+                        decoration: BoxDecoration(
+                          color: colors[s],
+                          borderRadius: BorderRadius.circular(2.5),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
           ),
         ],
       ),
@@ -243,49 +296,72 @@ class _StageGrid extends StatelessWidget {
       final m = by[it.$1]!;
       final pct = span == 0 ? 0 : (m * 100 / span).round();
       return Expanded(
-        child: CardBox(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                          color: it.$3, shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(it.$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+        child: Semantics(
+          container: true,
+          label: '${it.$2} ${stageDuration(m)}、$pct%',
+          excludeSemantics: true,
+          child: CardBox(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: it.$3,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          it.$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Tk.grey1)),
+                            color: Tk.grey1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$pct%',
+                        style: const TextStyle(fontSize: 12, color: Tk.grey2),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text('$pct%',
-                      style:
-                          const TextStyle(fontSize: 12, color: Tk.grey2)),
-                ]),
-                const SizedBox(height: 10),
-                Text(
+                  const SizedBox(height: 10),
+                  Text(
                     m >= 60 ? '${m ~/ 60} 時間 ${m % 60} 分' : '$m 分',
                     style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w600)),
-              ],
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
     }
 
-    return Column(children: [
-      Row(children: [tile(items[0]), const SizedBox(width: 12), tile(items[1])]),
-      const SizedBox(height: 12),
-      Row(children: [tile(items[2]), const SizedBox(width: 12), tile(items[3])]),
-    ]);
+    return Column(
+      children: [
+        Row(
+          children: [tile(items[0]), const SizedBox(width: 12), tile(items[1])],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [tile(items[2]), const SizedBox(width: 12), tile(items[3])],
+        ),
+      ],
+    );
   }
 }

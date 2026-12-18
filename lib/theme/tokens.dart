@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Tk {
   static const ground = Color(0xFFF5F5F7);
   static const ink = Color(0xFF0A0A0C);
-  static const grey1 = Color(0xFF6E6E73);
-  static const grey2 = Color(0xFFA1A1A6);
+  // Text greys meet WCAG AA (4.5:1) on every light surface they are
+  // used on: grey1 also on the segmented track (line), grey2 on card
+  // and ground. grey3 is for hairlines, chevrons and text on black
+  // only.
+  static const grey1 = Color(0xFF68686D); // was 6E6E73
+  static const grey2 = Color(0xFF707075); // was A1A1A6
   static const grey3 = Color(0xFFC7C7CC);
   static const line = Color(0xFFE8E8ED);
   static const card = Color(0xFFFFFFFF);
@@ -39,6 +43,10 @@ abstract final class Tk {
   static const push = Duration(milliseconds: 340);
   static const flowFade = Duration(milliseconds: 300);
   static const pushCurve = Cubic(.2, .8, .2, 1);
+
+  /// [d], or no time at all when the system asks for reduced motion.
+  static Duration motion(BuildContext context, Duration d) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
 ThemeData buildTheme() {

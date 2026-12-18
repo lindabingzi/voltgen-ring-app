@@ -99,8 +99,17 @@ class _RingRow extends StatelessWidget {
     final sub = ring.battery == null
         ? where
         : '$where ・ バッテリー ${ring.battery}%';
-    return GestureDetector(
+    // One button: 「A1F3 に接続、すぐ近く ・ バッテリー 78%」.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onConnect != null,
+      label: '${ring.serial} に接続、$sub',
+      onTap: onConnect,
+      excludeSemantics: true,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
       onTap: onConnect,
       child: Container(
         // 76 high; taller only when large text needs more lines.
@@ -139,10 +148,7 @@ class _RingRow extends StatelessWidget {
                 ],
               ),
             ),
-            Semantics(
-              button: true,
-              label: '${ring.serial} に接続',
-              child: Container(
+            Container(
                 height: 34,
                 width: 64,
                 alignment: Alignment.center,
@@ -170,10 +176,10 @@ class _RingRow extends StatelessWidget {
                         ),
                       ),
                       ),
-              ),
             ),
           ],
         ),
+      ),
       ),
     );
   }

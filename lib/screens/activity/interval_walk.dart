@@ -262,7 +262,7 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
     return Scaffold(
       backgroundColor: brisk ? Colors.black : Colors.white,
       body: AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
+        duration: Tk.motion(context, const Duration(milliseconds: 500)),
         decoration: BoxDecoration(
           // Brisk phases carry a low orange glow; easy phases stay plain.
           gradient: LinearGradient(

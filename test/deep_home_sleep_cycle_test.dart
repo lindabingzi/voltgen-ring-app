@@ -261,7 +261,7 @@ void main() {
       expect(find.textContaining('32', findRichText: true), findsWidgets);
       final h = t.ensureSemantics();
       expect(find.bySemanticsLabel(RegExp('周期 32 日目、予定日のあと')), findsOneWidget);
-      expect(find.bySemanticsLabel('1月2日、生理の予定'), findsOneWidget);
+      expect(find.bySemanticsLabel('1月2日、今日、生理の予定'), findsOneWidget);
       expect(find.bySemanticsLabel('1月3日、生理の予定'), findsOneWidget);
       expect(find.bySemanticsLabel('1月4日'), findsOneWidget);
       h.dispose();

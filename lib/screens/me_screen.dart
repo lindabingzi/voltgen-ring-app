@@ -169,6 +169,7 @@ class _RingCard extends StatelessWidget {
             ),
             if (s?.batteryPercent != null)
               Text('${s!.batteryPercent}%',
+                  semanticsLabel: 'バッテリー ${s.batteryPercent}%',
                   style: const TextStyle(
                       fontSize: 20, fontWeight: FontWeight.w600)),
           ],

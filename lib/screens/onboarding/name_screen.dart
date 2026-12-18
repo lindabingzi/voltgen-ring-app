@@ -80,7 +80,7 @@ class _NameScreenState extends State<NameScreen> {
                     border: InputBorder.none,
                     isCollapsed: true,
                     hintText: 'ルナ',
-                    hintStyle: TextStyle(color: Tk.grey3),
+                    hintStyle: TextStyle(color: Tk.grey2),
                   ),
                 ),
               ),
