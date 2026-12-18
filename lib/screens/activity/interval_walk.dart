@@ -8,7 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/confirm.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/run_clock.dart';
-import 'record_workout.dart' show TooShortNote;
+import 'record_workout.dart' show NotSavedNote, TooShortNote, savedOrNot;
 
 /// メリハリウォーク: brisk and easy walking in turns.
 class IntervalPlan {
@@ -177,16 +177,20 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
 
   void _end(Duration walked) {
     _tick?.cancel();
-    widget.store?.add(
-      kind: SessionKind.intervalWalk,
-      sport: 'メリハリウォーク',
-      start: _startedAt ?? clock.now(),
-      duration: walked,
+    final saved = savedOrNot(
+      widget.store?.add(
+        kind: SessionKind.intervalWalk,
+        sport: 'メリハリウォーク',
+        start: _startedAt ?? clock.now(),
+        duration: walked,
+      ),
     );
     // The plan can run out while the question is up: close it first.
     if (_asking) Navigator.of(context).pop(false);
     Navigator.of(context).pushReplacement(
-      fadeRoute<void>(IntervalSummaryScreen(plan: widget.plan, walked: walked)),
+      fadeRoute<void>(
+        IntervalSummaryScreen(plan: widget.plan, walked: walked, saved: saved),
+      ),
     );
   }
 
@@ -200,7 +204,12 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
     _asking = true;
     final discard = await confirmDiscard(context);
     _asking = false;
-    if (discard && mounted) Navigator.of(context).pop();
+    if (discard && mounted) {
+      // No tick while the page goes away: the plan must not end, and
+      // save, after the session was thrown away.
+      _tick?.cancel();
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -356,9 +365,13 @@ class IntervalSummaryScreen extends StatelessWidget {
     super.key,
     required this.plan,
     required this.walked,
+    this.saved,
   });
   final IntervalPlan plan;
   final Duration walked;
+
+  /// False when the write failed.
+  final Future<bool>? saved;
 
   /// Brisk phases fully or partly walked.
   int get briskRounds {
@@ -401,6 +414,7 @@ class IntervalSummaryScreen extends StatelessWidget {
                 ),
               ),
               if (!WorkoutStore.keeps(walked)) const TooShortNote(),
+              NotSavedNote(saved),
               const Spacer(),
               PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
             ],
