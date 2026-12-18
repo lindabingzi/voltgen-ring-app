@@ -173,8 +173,10 @@ void main() {
   group('with a ring', () {
     testWidgets('shows name, link, battery and three rows', (tester) async {
       await _open(tester, ring: MockRingDevice(), onForget: () async {});
-      expect(find.text('リング'), findsOneWidget);
-      expect(find.text('ルナ'), findsOneWidget);
+      // Unnamed: title and card both read リング; the ring's own ルナ
+      // is not shown.
+      expect(find.text('リング'), findsNWidgets(2));
+      expect(find.text('ルナ'), findsNothing);
       expect(find.text('接続中'), findsOneWidget);
       expect(find.text('78%'), findsOneWidget);
       expect(find.text('名前を変える'), findsOneWidget);
@@ -208,9 +210,9 @@ void main() {
       expect(find.textContaining('%'), findsNothing);
     });
 
-    testWidgets('no name anywhere: the product name', (tester) async {
+    testWidgets('no name anywhere: リング', (tester) async {
       await _open(tester, ring: _Ring(_on));
-      expect(find.text('VOLTGEN スマートリング'), findsOneWidget);
+      expect(find.text('リング'), findsNWidgets(2)); // title and card
       expect(find.text('64%'), findsOneWidget);
     });
 
@@ -554,7 +556,7 @@ void main() {
       await _toName(tester);
       await _tap(tester, find.text('あとで'));
       expect(p.ringName, isNull);
-      expect(find.text('VOLTGEN スマートリング'), findsOneWidget);
+      expect(find.text('リング'), findsNWidgets(2)); // title and card
       expect(setup.imports, 1);
       await tester.pump(const Duration(seconds: 3));
     });
@@ -672,7 +674,7 @@ void main() {
       await _tap(tester, find.bySemanticsLabel('戻る').last);
       expect(find.byType(BluetoothScreen), findsNothing);
       expect(p.ringName, isNull);
-      expect(find.text('VOLTGEN スマートリング'), findsOneWidget);
+      expect(find.text('リング'), findsNWidgets(2)); // title and card
       expect(find.text('リングをつなぐ'), findsNothing);
       expect(setup.imports, 1);
       await tester.pump(const Duration(seconds: 3));

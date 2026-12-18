@@ -11,6 +11,27 @@ import 'sleep_screen.dart' show stageMinutes;
 
 String hoursMinutes(int m) => '${m ~/ 60} 時間 ${m % 60} 分';
 
+/// What a screen reader says for the week of bars: the longest night.
+String weekChartLabel(List<DailySummary> days) {
+  final rec = [
+    for (final d in days)
+      if (d.night != null) d,
+  ];
+  if (rec.isEmpty) return '睡眠時間のグラフ、記録なし';
+  final best = rec.reduce(
+    (a, b) => b.night!.asleepMinutes > a.night!.asleepMinutes ? b : a,
+  );
+  return '睡眠時間のグラフ、最長 ${hoursMinutes(best.night!.asleepMinutes)}';
+}
+
+/// What a screen reader says for the month: nights of 7 hours or more.
+String monthChartLabel(List<DailySummary> days) {
+  final good = days
+      .where((d) => (d.night?.asleepMinutes ?? 0) >= 420)
+      .length;
+  return '睡眠のカレンダー、7 時間以上の夜 $good 日';
+}
+
 Future<List<DailySummary>> loadDays(
   RingDevice ring,
   DateTime first,
@@ -106,7 +127,11 @@ class _AvgHero extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: look.onHeroSub,
     );
-    return Container(
+    return Semantics(
+      container: true,
+      label: '$label ${m == null ? '記録なし' : hoursMinutes(m)}',
+      excludeSemantics: true,
+      child: Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(22, 22, 22, 20),
       decoration: BoxDecoration(
@@ -143,6 +168,7 @@ class _AvgHero extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -196,7 +222,10 @@ class _SleepWeekViewState extends State<SleepWeekView> {
           children: [
             _AvgHero('7日間の平均', averageAsleepOrNull(days)),
             const SizedBox(height: 12),
-            CardBox(
+            Semantics(
+              container: true,
+              label: weekChartLabel(days),
+              child: CardBox(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
                 child: SizedBox(
@@ -207,6 +236,7 @@ class _SleepWeekViewState extends State<SleepWeekView> {
                     children: [for (final d in days) _NightBar(d, maxM)],
                   ),
                 ),
+              ),
               ),
             ),
           ],
@@ -234,7 +264,11 @@ class _NightBar extends StatelessWidget {
     ];
     final asleep = night?.asleepMinutes ?? 0;
     return Expanded(
+      // One node per night; the hours and weekday on screen are not
+      // read again.
       child: Semantics(
+        container: true,
+        excludeSemantics: true,
         label:
             '${day.day.month}月${day.day.day}日 '
             '${night == null ? '記録なし' : hoursMinutes(asleep)}',
@@ -244,7 +278,9 @@ class _NightBar extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                night == null ? '' : (asleep / 60).toStringAsFixed(1),
+                // Cut, not rounded: 6:59 is 6.9, under the 7 hours the
+                // month counts.
+                night == null ? '' : ((asleep ~/ 6) / 10).toStringAsFixed(1),
                 style: const TextStyle(fontSize: 11, color: Tk.grey1),
               ),
             ),
@@ -332,6 +368,7 @@ class _SleepMonthViewState extends State<SleepMonthView> {
             _DayCell(
               d,
               d <= days.length ? days[d - 1] : null,
+              month: today.month,
               isToday: d == today.day,
             ),
         ];
@@ -339,12 +376,17 @@ class _SleepMonthViewState extends State<SleepMonthView> {
           children: [
             _AvgHero('今月の平均', averageAsleepOrNull(days)),
             const SizedBox(height: 12),
-            CardBox(
+            Semantics(
+              container: true,
+              label: monthChartLabel(days),
+              child: CardBox(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
                 child: Column(
                   children: [
-                    Row(
+                    // Each day says its own date: the weekday row is
+                    // not read.
+                    ExcludeSemantics(child: Row(
                       children: [
                         for (final w in const [
                           '日',
@@ -367,7 +409,7 @@ class _SleepMonthViewState extends State<SleepMonthView> {
                             ),
                           ),
                       ],
-                    ),
+                    )),
                     const SizedBox(height: 6),
                     GridView.count(
                       crossAxisCount: 7,
@@ -379,6 +421,7 @@ class _SleepMonthViewState extends State<SleepMonthView> {
                   ],
                 ),
               ),
+              ),
             ),
           ],
         );
@@ -388,9 +431,15 @@ class _SleepMonthViewState extends State<SleepMonthView> {
 }
 
 class _DayCell extends StatelessWidget {
-  const _DayCell(this.d, this.day, {required this.isToday});
+  const _DayCell(
+    this.d,
+    this.day, {
+    required this.month,
+    required this.isToday,
+  });
   final int d;
   final DailySummary? day;
+  final int month;
   final bool isToday;
 
   @override
@@ -399,6 +448,18 @@ class _DayCell extends StatelessWidget {
     final good = m != null && m >= 420;
     // The circle grows with the text; the cell then shrinks to fit.
     final c = MediaQuery.textScalerOf(context).scale(26);
+    // Date first, then the night; days still ahead are not read.
+    if (day == null) return ExcludeSemantics(child: _body(m, good, c));
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: '$month月$d日${isToday ? '、今日' : ''}、'
+          '${m == null ? '記録なし' : hoursMinutes(m)}',
+      child: _body(m, good, c),
+    );
+  }
+
+  Widget _body(int? m, bool good, double c) {
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(
@@ -424,7 +485,8 @@ class _DayCell extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: good ? Colors.white : Tk.ink,
+                // Ink on the indigo fill: white reads at 4.2:1.
+                color: Tk.ink,
               ),
             ),
           ),
@@ -433,7 +495,7 @@ class _DayCell extends StatelessWidget {
             '$d',
             style: TextStyle(
               fontSize: 10,
-              color: day == null ? Tk.grey3 : Tk.grey1,
+              color: day == null ? Tk.grey2 : Tk.grey1,
             ),
           ),
         ],

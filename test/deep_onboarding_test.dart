@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:voltgen_ring/ring/ring_device.dart' show BluetoothOffException;
 import 'package:voltgen_ring/screens/onboarding/bluetooth_screen.dart';
 import 'package:voltgen_ring/screens/onboarding/code_screen.dart';
 import 'package:voltgen_ring/screens/onboarding/consent_screen.dart';
@@ -198,16 +199,15 @@ void main() {
       expect(p('81'), isNull);
     });
 
-    for (final typed in [
-      '090-1234-5678',
-      '+81 90-1234-5678',
-      '０９０１２３４５６７８',
-    ]) {
+    for (final typed in ['090-1234-5678', '+81 90-1234-5678', '０９０１２３４５６７８']) {
       testWidgets('typing $typed sends to 09012345678', (t) async {
         final auth = _Auth();
         await _show(
           t,
-          ContactScreen(flow: _flow(auth: auth), kind: ContactKind.phone),
+          ContactScreen(
+            flow: _flow(auth: auth),
+            kind: ContactKind.phone,
+          ),
         );
         await t.enterText(find.byType(TextField), typed);
         await t.pump();
@@ -222,10 +222,7 @@ void main() {
     testWidgets('letters are not accepted, a short number shows the hint', (
       t,
     ) async {
-      await _show(
-        t,
-        ContactScreen(flow: _flow(), kind: ContactKind.phone),
-      );
+      await _show(t, ContactScreen(flow: _flow(), kind: ContactKind.phone));
       await t.enterText(find.byType(TextField), 'abc090x1234');
       await t.pump();
       expect(
@@ -259,18 +256,18 @@ void main() {
       await t.pump();
       Color border() =>
           ((t
-                          .widget<Container>(
-                            find
-                                .ancestor(
-                                  of: find.byType(TextField),
-                                  matching: find.byType(Container),
-                                )
-                                .first,
-                          )
-                          .decoration!
-                      as BoxDecoration)
-                  .border!
-              as Border)
+                              .widget<Container>(
+                                find
+                                    .ancestor(
+                                      of: find.byType(TextField),
+                                      matching: find.byType(Container),
+                                    )
+                                    .first,
+                              )
+                              .decoration!
+                          as BoxDecoration)
+                      .border!
+                  as Border)
               .top
               .color;
       expect(border(), Tk.ink);
@@ -284,7 +281,10 @@ void main() {
       final auth = _Auth()..failSend = StateError('offline');
       await _show(
         t,
-        ContactScreen(flow: _flow(auth: auth), kind: ContactKind.email),
+        ContactScreen(
+          flow: _flow(auth: auth),
+          kind: ContactKind.email,
+        ),
       );
       await t.enterText(find.byType(TextField), 'a@b.jp');
       await t.pump();
@@ -307,7 +307,10 @@ void main() {
       final auth = _Auth()..hold = Completer<void>();
       await _show(
         t,
-        ContactScreen(flow: _flow(auth: auth), kind: ContactKind.email),
+        ContactScreen(
+          flow: _flow(auth: auth),
+          kind: ContactKind.email,
+        ),
       );
       await t.enterText(find.byType(TextField), 'a@b.jp');
       await t.pump();
@@ -494,7 +497,12 @@ void main() {
     for (final ios in [true, false]) {
       testWidgets('${ios ? 'Apple' : 'Google'}: error, then retry', (t) async {
         final auth = _Auth()..failSignIn = StateError('cancelled');
-        await _show(t, LoginScreen(flow: _flow(auth: auth, ios: ios)));
+        await _show(
+          t,
+          LoginScreen(
+            flow: _flow(auth: auth, ios: ios),
+          ),
+        );
         final label = ios ? 'Apple で続ける' : 'Google で続ける';
         await t.tap(find.text(label));
         await t.pumpAndSettle();
@@ -584,19 +592,20 @@ void main() {
 
     testWidgets('ホームへ', (t) async {
       // Like main.dart: the app shell replaces the setup.
-      final flow = SetupFlow(
-        auth: _Auth(),
-        rings: _Rings(),
-        onDone: (context, _) {
-          done++;
-          Navigator.of(context).pushAndRemoveUntil(
-            fadeRoute<void>(const Text('home')),
-            (_) => false,
-          );
-        },
-      )
-        ..account = _newUser
-        ..gender = Gender.female;
+      final flow =
+          SetupFlow(
+              auth: _Auth(),
+              rings: _Rings(),
+              onDone: (context, _) {
+                done++;
+                Navigator.of(context).pushAndRemoveUntil(
+                  fadeRoute<void>(const Text('home')),
+                  (_) => false,
+                );
+              },
+            )
+            ..account = _newUser
+            ..gender = Gender.female;
       await _show(t, DoneScreen(flow: flow));
       await t.tap(find.text('ホームへ'));
       await t.tap(find.text('ホームへ'));
@@ -709,6 +718,33 @@ void main() {
       await t.pump();
       expect(t.takeException(), isNull);
       expect(find.text('リングが\n見つかりません'), findsOneWidget);
+      await t.tap(find.text('もう一度探す'));
+      await t.pump();
+      expect(find.text('リングを\n探しています'), findsOneWidget);
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      expect(scans, 2);
+      expect(find.byType(SelectScreen), findsOneWidget);
+    });
+
+    testWidgets('Bluetooth off says so at once, and the retry scans', (
+      t,
+    ) async {
+      var scans = 0;
+      final rings = _Rings(
+        scanner: () {
+          scans++;
+          return scans == 1
+              ? Stream.error(const BluetoothOffException())
+              : Stream.value(const [_ring7c02]);
+        },
+      );
+      await _show(t, SearchScreen(flow: _flow(rings: rings)));
+      await t.pump();
+      expect(find.text('Bluetooth が\nオフです'), findsOneWidget);
+      expect(find.text('もう一度探す'), findsOneWidget);
+      await t.pump(const Duration(seconds: 25));
+      expect(find.text('Bluetooth が\nオフです'), findsOneWidget);
       await t.tap(find.text('もう一度探す'));
       await t.pump();
       expect(find.text('リングを\n探しています'), findsOneWidget);
@@ -892,12 +928,11 @@ void main() {
   });
 
   group('returning account', () {
-    Future<SetupFlow> signIn(
-      WidgetTester t,
-      Account a, {
-      _Rings? rings,
-    }) async {
-      final flow = _flow(auth: _Auth(account: a), rings: rings);
+    Future<SetupFlow> signIn(WidgetTester t, Account a, {_Rings? rings}) async {
+      final flow = _flow(
+        auth: _Auth(account: a),
+        rings: rings,
+      );
       await _show(t, LoginScreen(flow: flow));
       await t.tap(find.text('LINE で続ける'));
       await t.pumpAndSettle();
@@ -1196,9 +1231,7 @@ void main() {
       t,
     ) async {
       await _show(t, ConsentScreen(flow: _flow()), size: se);
-      final p = t.renderObject<RenderParagraph>(
-        find.text('心拍・血中酸素・HRV・睡眠・歩数'),
-      );
+      final p = t.renderObject<RenderParagraph>(find.text('心拍・血中酸素・HRV・睡眠・歩数'));
       expect(p.didExceedMaxLines, isFalse);
     });
   });

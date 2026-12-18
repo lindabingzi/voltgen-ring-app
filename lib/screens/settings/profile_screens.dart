@@ -63,7 +63,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final yes = await confirmAction(
       context,
       title: 'ログアウトしますか？',
-      note: 'リングとの接続を解除します。記録はこのスマホに残ります。',
+      note: 'リングとの接続を解除します。\n記録はこのスマホに残ります。',
       yes: 'ログアウト',
     );
     if (yes) await _run(widget.onSignOut, 'ログアウトできませんでした');
@@ -74,8 +74,9 @@ class _AccountScreenState extends State<AccountScreen> {
     final yes = await confirmAction(
       context,
       title: 'アカウントを削除しますか？',
-      note: 'このスマホの記録と設定をすべて消します。元に戻せません。',
+      note: '記録と設定をすべて消します。\n元に戻せません。',
       yes: '削除する',
+      destructive: true,
     );
     if (yes) await _run(widget.onDelete, '削除できませんでした');
   }
@@ -112,11 +113,13 @@ class _AccountScreenState extends State<AccountScreen> {
             ListRow(
               key: const ValueKey('sign-out'),
               label: 'ログアウト',
+              trailing: const ValueChevron(null),
               onTap: _signOut,
             ),
             ListRow(
               key: const ValueKey('delete-account'),
               label: 'アカウントを削除',
+              trailing: const ValueChevron(null),
               onTap: _delete,
             ),
           ]),

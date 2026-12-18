@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
           icon: const Icon(Icons.phone_iphone),
           onPressed: locked ? null : () => _contact(ContactKind.phone),
         ),
-        const FootNote('続けると、利用規約とプライバシーポリシーに同意したことになります。'),
+        const FootNote('続けると、利用規約と\nプライバシーポリシーに同意します。'),
       ],
       children: const [Heading('ログイン', lead: '記録を保存して、機種変更しても引き継げます。')],
     );

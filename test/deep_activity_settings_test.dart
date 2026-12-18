@@ -283,7 +283,8 @@ void main() {
           expect(r.right, lessThanOrEqualTo(w));
           await t.tap(find.text('終了する'));
           await t.pumpAndSettle();
-          expect(find.text('ランニング ・ 3:05:07'), findsOneWidget);
+          expect(find.text('ランニング'), findsOneWidget);
+          expect(find.text('3:05:07'), findsOneWidget);
         });
         await t.pumpWidget(const SizedBox());
       });
@@ -320,7 +321,8 @@ void main() {
       await t.pumpWidget(app(const WorkoutRecordingScreen(sport: 'ヨガ')));
       await t.tap(find.text('終了する'));
       await t.pumpAndSettle();
-      expect(find.text('ヨガ ・ 0:00'), findsOneWidget);
+      expect(find.text('ヨガ'), findsOneWidget);
+      expect(find.text('0:00'), findsOneWidget);
     });
 
     test('sport search: kana, spaces, case', () {
@@ -608,7 +610,7 @@ void main() {
         app(MetricDetailScreen(ring: ring, today: today, metric: Metric.bp)),
       );
       await t.pumpAndSettle();
-      expect(bigText(t), '$sys/$dia');
+      expect(bigText(t), '$sys/$dia mmHg');
       expect(find.text('推定した参考値です。医療機器ではありません。'), findsOneWidget);
     });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ring/ring_device.dart' show BluetoothOffException;
 import '../../theme/tokens.dart';
 import 'ring_steps.dart';
 import 'setup_services.dart';
@@ -38,6 +39,9 @@ class _SearchScreenState extends State<SearchScreen>
   Timer? _settle;
   bool _missing = false;
 
+  /// The scan failed because Bluetooth is off.
+  bool _off = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +55,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   void _animate() {
-    if (MediaQuery.disableAnimationsOf(context) || _missing) {
+    if (MediaQuery.disableAnimationsOf(context) || _missing || _off) {
       _pulse.stop();
     } else if (!_pulse.isAnimating) {
       _pulse.repeat();
@@ -70,12 +74,21 @@ class _SearchScreenState extends State<SearchScreen>
 
     // Rings answer one by one. Wait a moment after the first so that
     // the list is not just whichever ring answered fastest.
-    _sub = widget.flow.rings.scan().listen((list) {
-      if (list.isEmpty || !mounted) return;
-      final first = seen.isEmpty;
-      seen = list;
-      if (first) _settle = Timer(widget.settle, show);
-    }, onDone: show, onError: (Object _) {});
+    _sub = widget.flow.rings.scan().listen(
+      (list) {
+        if (list.isEmpty || !mounted) return;
+        final first = seen.isEmpty;
+        seen = list;
+        if (first) _settle = Timer(widget.settle, show);
+      },
+      onDone: show,
+      onError: (Object e) {
+        if (e is! BluetoothOffException || !mounted) return;
+        _stop();
+        setState(() => _off = true);
+        _animate();
+      },
+    );
     _timer = Timer(widget.timeout, () {
       // A ring answered just before the end: show it, do not say
       // that nothing was found.
@@ -94,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen>
   }
 
   void _retry() {
-    setState(() => _missing = false);
+    setState(() => _missing = _off = false);
     _animate();
     _scan();
   }
@@ -111,7 +124,7 @@ class _SearchScreenState extends State<SearchScreen>
     return SetupPage(
       top: widget.flow.top(context),
       actions: [
-        if (_missing) ...[
+        if (_missing || _off) ...[
           Pill('もう一度探す', onPressed: _retry),
           const SizedBox(height: 4),
           QuietButton('あとで', onPressed: () => widget.flow.skipRing(context)),
@@ -121,8 +134,14 @@ class _SearchScreenState extends State<SearchScreen>
       children: [
         widget.flow.heading(
           3,
-          _missing ? 'リングが\n見つかりません' : 'リングを\n探しています',
-          lead: '充電ケースから出して、スマホの近くに置いてください。',
+          _off
+              ? 'Bluetooth が\nオフです'
+              : _missing
+              ? 'リングが\n見つかりません'
+              : 'リングを\n探しています',
+          lead: _off
+              ? 'スマホの Bluetooth をオンにしてください。'
+              : '充電ケースから出して、スマホの近くに置いてください。',
         ),
         const Spacer(),
         Center(
@@ -132,7 +151,7 @@ class _SearchScreenState extends State<SearchScreen>
             child: AnimatedBuilder(
               animation: _pulse,
               builder: (_, _) => CustomPaint(
-                painter: _PulsePainter(_missing ? 0 : _pulse.value),
+                painter: _PulsePainter(_missing || _off ? 0 : _pulse.value),
                 child: const Center(child: RingMark(size: 88, fill: Tk.card)),
               ),
             ),

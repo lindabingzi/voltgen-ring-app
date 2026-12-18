@@ -346,13 +346,13 @@ void main() {
       await t.tap(find.text('ログアウト'));
       await _settle(t);
       expect(find.text('ログアウトしますか？'), findsOneWidget);
-      expect(find.text('リングとの接続を解除します。記録はこのスマホに残ります。'), findsOneWidget);
+      expect(find.text('リングとの接続を解除します。\n記録はこのスマホに残ります。'), findsOneWidget);
       await t.tap(find.text('キャンセル'));
       await _settle(t);
       await t.tap(find.text('アカウントを削除'));
       await _settle(t);
       expect(find.text('アカウントを削除しますか？'), findsOneWidget);
-      expect(find.text('このスマホの記録と設定をすべて消します。元に戻せません。'), findsOneWidget);
+      expect(find.text('記録と設定をすべて消します。\n元に戻せません。'), findsOneWidget);
       await t.tap(find.text('キャンセル'));
       await _settle(t);
       expect(find.byType(AccountScreen), findsOneWidget);

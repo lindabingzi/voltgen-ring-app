@@ -35,9 +35,13 @@ class TabDate extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 28),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text(text,
-                style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            child: Semantics(
+              container: true,
+              header: true,
+              child: Text(text,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600)),
+            ),
           ),
         ),
       );

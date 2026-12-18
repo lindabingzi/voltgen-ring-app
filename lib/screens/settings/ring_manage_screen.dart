@@ -221,10 +221,8 @@ class _RingManageScreenState extends State<RingManageScreen> {
             children: [
               if (known) ...[
                 _Card(
-                  name:
-                      widget.profile.ringName ??
-                      s?.name ??
-                      'VOLTGEN スマートリング',
+                  // Unnamed: 「リング」, as on マイページ and the done screen.
+                  name: widget.profile.ringName ?? 'リング',
                   state: s == null || s.link == RingLink.disconnected
                       ? '未接続'
                       : '接続中',
@@ -330,6 +328,7 @@ class _Card extends StatelessWidget {
           if (battery != null)
             Text(
               '$battery%',
+              semanticsLabel: 'バッテリー $battery%',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             ),
         ],

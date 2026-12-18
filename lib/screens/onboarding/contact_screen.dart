@@ -189,7 +189,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     border: InputBorder.none,
                     isCollapsed: true,
                     hintText: _mail ? 'name@example.com' : '090 1234 5678',
-                    hintStyle: const TextStyle(color: Tk.grey3),
+                    hintStyle: const TextStyle(color: Tk.grey2),
                   ),
                 ),
               ),

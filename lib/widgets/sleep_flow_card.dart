@@ -6,6 +6,15 @@ import 'common.dart';
 
 String _clock(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
+/// Segment [i] as a screen reader says it: 「深い睡眠 38 分、0:00 – 0:38」.
+String _say(SleepNight n, int i) {
+  final s = n.segments[i];
+  final from = n.bedtime.add(Duration(minutes: s.startMin));
+  final to = from.add(Duration(minutes: s.minutes));
+  return '${SleepFlowCard.names[s.stage.index]} ${s.minutes} 分、'
+      '${_clock(from)} – ${_clock(to)}';
+}
+
 /// 「ひと晩の流れ」: the same slim capsules as the home chart, on white,
 /// and scrubbable. Touching the chart selects the stage under the finger.
 class SleepFlowCard extends StatefulWidget {
@@ -50,7 +59,9 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
     final s = n.segments[sel];
     final from = n.bedtime.add(Duration(minutes: s.startMin));
     final to = from.add(Duration(minutes: s.minutes));
-    return CardBox(
+    return Semantics(
+      container: true,
+      child: CardBox(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         child: Column(
@@ -62,51 +73,64 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
                     fontWeight: FontWeight.w600,
                     color: Tk.grey1)),
             const SizedBox(height: 10),
-            Semantics(
-              liveRegion: true,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+            // Read as the chart's value below, not twice.
+            ExcludeSemantics(
+              // Large text: the time span moves to its own line instead
+              // of shrinking out of sight.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                        color: SleepFlowCard.colors[s.stage.index],
-                        shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(SleepFlowCard.names[s.stage.index],
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                  const SizedBox(width: 8),
-                  Text('${s.minutes}',
-                      style: const TextStyle(
-                          fontSize: 34,
-                          height: 40 / 34,
-                          fontWeight: FontWeight.w600)),
-                  const Text(' 分',
-                      style: TextStyle(fontSize: 14, color: Tk.grey2)),
-                  const SizedBox(width: 8),
-                  // A long segment and large text leave little room:
-                  // the time span shrinks before anything overflows.
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text('${_clock(from)} – ${_clock(to)}',
-                            style: const TextStyle(
-                                fontSize: 13, color: Tk.grey1)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                            color: SleepFlowCard.colors[s.stage.index],
+                            shape: BoxShape.circle),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(SleepFlowCard.names[s.stage.index],
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w600)),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('${s.minutes}',
+                          style: const TextStyle(
+                              fontSize: 34,
+                              height: 40 / 34,
+                              fontWeight: FontWeight.w600)),
+                      const Text(' 分',
+                          style: TextStyle(fontSize: 14, color: Tk.grey2)),
+                    ],
                   ),
+                  Text('${_clock(from)} – ${_clock(to)}',
+                      style: const TextStyle(fontSize: 13, color: Tk.grey1)),
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            SizedBox(
+            // Screen readers step through the stages with swipe up and
+            // down, as a finger scrubs the chart.
+            Semantics(
+              container: true,
+              label: 'ひと晩の流れのグラフ、'
+                  '${_clock(n.bedtime)} – ${_clock(n.wakeTime)}',
+              value: _say(n, sel),
+              increasedValue:
+                  sel < n.segments.length - 1 ? _say(n, sel + 1) : null,
+              decreasedValue: sel > 0 ? _say(n, sel - 1) : null,
+              onIncrease: sel < n.segments.length - 1
+                  ? () => setState(() => _sel = sel + 1)
+                  : null,
+              onDecrease: sel > 0 ? () => setState(() => _sel = sel - 1) : null,
+              child: SizedBox(
               height: 120,
               child: LayoutBuilder(builder: (context, box) {
                 return GestureDetector(
@@ -122,9 +146,11 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
                   ),
                 );
               }),
+              ),
             ),
             const SizedBox(height: 8),
-            Row(
+            ExcludeSemantics(
+              child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final t in [n.bedtime, n.wakeTime])
@@ -133,8 +159,10 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
                           const TextStyle(fontSize: 11, color: Tk.grey2)),
               ],
             ),
+            ),
           ],
         ),
+      ),
       ),
     );
   }

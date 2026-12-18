@@ -9,7 +9,8 @@ import 'setup_widgets.dart';
 /// Longest name a ring can have, in characters as she sees them.
 const maxRingName = 10;
 
-/// 5 / 6 名前をつける. あとで = VOLTGEN スマートリング.
+/// 5 / 6 名前をつける. あとで = 「リング」. Opened from リング to rename
+/// ([NameStep.nameOptional] false): 名前を変える, without the setup lead.
 class NameScreen extends StatefulWidget {
   const NameScreen({super.key, required this.flow});
   final NameStep flow;
@@ -30,6 +31,7 @@ class _NameScreenState extends State<NameScreen> {
   @override
   Widget build(BuildContext context) {
     final name = _text.text.trim();
+    final setup = widget.flow.nameOptional;
     return SetupPage(
       top: widget.flow.top(context),
       actions: [
@@ -39,7 +41,7 @@ class _NameScreenState extends State<NameScreen> {
               ? null
               : () => widget.flow.named(context, name),
         ),
-        if (widget.flow.nameOptional) ...[
+        if (setup) ...[
           const SizedBox(height: 4),
           QuietButton(
             'あとで',
@@ -48,7 +50,10 @@ class _NameScreenState extends State<NameScreen> {
         ],
       ],
       children: [
-        widget.flow.heading(5, 'リングに\n名前をつける', lead: '呼びやすい名前をつけてください。'),
+        setup
+            ? widget.flow.heading(5, 'リングに\n名前をつける',
+                lead: '呼びやすい名前をつけてください。')
+            : widget.flow.heading(5, '名前を変える'),
         const Spacer(),
         const Center(child: RingMark(size: 88, fill: Tk.card)),
         const SizedBox(height: 28),
@@ -75,7 +80,7 @@ class _NameScreenState extends State<NameScreen> {
                     border: InputBorder.none,
                     isCollapsed: true,
                     hintText: 'ルナ',
-                    hintStyle: TextStyle(color: Tk.grey3),
+                    hintStyle: TextStyle(color: Tk.grey2),
                   ),
                 ),
               ),
@@ -91,11 +96,12 @@ class _NameScreenState extends State<NameScreen> {
           ),
         ),
         const Spacer(),
-        const Text(
-          '名前はいつでも変更できます',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: Tk.grey1),
-        ),
+        if (setup)
+          const Text(
+            '名前はいつでも変更できます',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Tk.grey1),
+          ),
       ],
     );
   }

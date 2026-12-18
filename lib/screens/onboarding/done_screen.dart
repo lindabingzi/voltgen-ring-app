@@ -32,7 +32,7 @@ class DoneScreen extends StatelessWidget {
         Heading(
           paired ? '$nameの準備が\nできました' : '設定が\nできました',
           lead: paired
-              ? '今夜は$nameをつけたまま眠ってください。\n明日の朝、眠りをお伝えします。'
+              ? '今夜は$nameをつけて眠ってください。\n明日の朝、眠りをお伝えします。'
               : 'リングはマイページからつなげます。',
         ),
         if (paired) ...[

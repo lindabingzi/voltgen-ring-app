@@ -198,7 +198,7 @@ void main() {
     await pumpEventQueue();
     expect(calls.map((c) => c.method), ['scan', 'scan']);
 
-    sink.success({'type': 'scan', 'id': 'x', 'name': 'R1', 'rssi': -60});
+    sink.success({'type': 'scan', 'id': 'x', 'name': 'R1', 'rssi': -60, 'services': ['FEE7']});
     await pumpEventQueue();
     expect(lists.last.single.id, 'x');
     await second.cancel();

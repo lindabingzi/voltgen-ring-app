@@ -23,31 +23,18 @@ class SubPage extends StatelessWidget {
           SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
+              padding: const EdgeInsets.fromLTRB(0, 6, 0, 32),
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  child: Row(
-                    children: [
-                      const BackCircle(key: ValueKey('back')),
-                      Expanded(
-                        child: Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 44),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ...children,
+                for (final c in [
+                  _header(),
+                  const SizedBox(height: 10),
+                  ...children,
+                ])
+                  c is FullWidth
+                      ? c
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: c),
               ],
             ),
           ),
@@ -56,8 +43,10 @@ class SubPage extends StatelessWidget {
             top: 0,
             bottom: 0,
             width: 20,
+            // The back button does this for screen readers.
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
+              excludeFromSemantics: true,
               onHorizontalDragEnd: (d) {
                 if ((d.primaryVelocity ?? 0) > 300) {
                   Navigator.of(context).maybePop();
@@ -69,6 +58,43 @@ class SubPage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _header() => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          const BackCircle(key: ValueKey('back')),
+          Expanded(
+            child: Semantics(
+              container: true,
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 44),
+        ],
+      ),
+    );
+}
+
+/// A [SubPage] child that gets the whole width of the page and sets its
+/// own side margins, for a grid that needs more room than the page
+/// margins leave on a narrow phone.
+class FullWidth extends StatelessWidget {
+  const FullWidth({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// Grey label above a group.
@@ -193,7 +219,9 @@ class ListRow extends StatelessWidget {
         ),
       ),
     );
-    if (onTap == null) return row;
+    // A row without an action is still one node: its value is read
+    // right after its label, not with the next row's.
+    if (onTap == null) return Semantics(container: true, child: row);
     // One node: the label, the value and a switch's state are read
     // together, as one button.
     return MergeSemantics(
@@ -288,7 +316,7 @@ class Segmented<T> extends StatelessWidget {
                           padding: EdgeInsets.fromLTRB(
                               i == 0 ? 2 : 0, 6, i == last ? 2 : 0, 6),
                           child: AnimatedContainer(
-                            duration: Tk.tabFade,
+                            duration: Tk.motion(context, Tk.tabFade),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: values[i] == value

@@ -250,16 +250,28 @@ class _CycleScreenState extends State<CycleScreen>
           else
             const _Start(),
           const SizedBox(height: 12),
-          CardBox(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-              child: _Calendar(
-                month: _month,
-                today: today,
-                store: store,
-                onMonth: (m) => setState(() => _month = m),
-              ),
-            ),
+          // Seven 44 pt days need 308 pt: on a narrow phone the card
+          // gives up its inner and then its outer margins first.
+          FullWidth(
+            child: LayoutBuilder(builder: (context, c) {
+              final side = ((c.maxWidth - 7 * 44) / 2).clamp(0.0, 28.0);
+              final outer = side.clamp(0.0, 16.0);
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: outer),
+                child: CardBox(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                        side - outer, 12, side - outer, 16),
+                    child: _Calendar(
+                      month: _month,
+                      today: today,
+                      store: store,
+                      onMonth: (m) => setState(() => _month = m),
+                    ),
+                  ),
+                ),
+              );
+            }),
           ),
           const SizedBox(height: 12),
           PillButton(on ? '今日の記録を消す' : '今日、生理がきた',
@@ -511,6 +523,7 @@ class _Calendar extends StatelessWidget {
             onTap: () => onMonth(DateTime(month.year, month.month - 1))),
         Expanded(
           child: Text('${month.year}年${month.month}月',
+              semanticsLabel: '${month.year}年${month.month}月のカレンダー',
               textAlign: TextAlign.center,
               style:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
@@ -522,7 +535,10 @@ class _Calendar extends StatelessWidget {
             onTap: () => onMonth(DateTime(month.year, month.month + 1))),
       ]),
       const SizedBox(height: 6),
-      Row(children: [
+      // Each day says its date and state: the weekday row and the
+      // legend are not read.
+      ExcludeSemantics(
+          child: Row(children: [
         for (final w in _week)
           Expanded(
             child: Center(
@@ -530,7 +546,7 @@ class _Calendar extends StatelessWidget {
                   style: const TextStyle(fontSize: 11, color: Tk.grey2)),
             ),
           ),
-      ]),
+      ])),
       const SizedBox(height: 4),
       for (var r = 0; r < rows; r++)
         Row(children: [
@@ -538,11 +554,13 @@ class _Calendar extends StatelessWidget {
             Expanded(child: _cell(r * 7 + c - lead + 1, days)),
         ]),
       const SizedBox(height: 10),
-      const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        _Legend('生理', filled: true),
-        SizedBox(width: 18),
-        _Legend('予定', filled: false),
-      ]),
+      const ExcludeSemantics(
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _Legend('生理', filled: true),
+          SizedBox(width: 18),
+          _Legend('予定', filled: false),
+        ]),
+      ),
     ]);
   }
 
@@ -557,8 +575,8 @@ class _Calendar extends StatelessWidget {
       // One node per day, also for days ahead that cannot be tapped.
       container: true,
       button: !ahead,
-      label: '${month.month}月$d日'
-          '${recorded ? '、生理' : expected ? '、生理の予定' : ''}',
+      label: '${month.month}月$d日${isToday ? '、今日' : ''}'
+          '${recorded ? '、生理の記録あり' : expected ? '、生理の予定' : ''}',
       child: GestureDetector(
         key: ValueKey('cycle-day-${month.month}-$d'),
         behavior: HitTestBehavior.opaque,
@@ -588,8 +606,9 @@ class _Calendar extends StatelessWidget {
                         fontSize: 14,
                         fontWeight:
                             isToday || recorded ? FontWeight.w700 : null,
+                        // Ink on the rose fill: white reads at 2.8:1.
                         color: recorded
-                            ? Tk.card
+                            ? Tk.ink
                             : expected
                                 ? Tk.cycleDeep
                                 : ahead
@@ -664,7 +683,7 @@ class _StepRow extends StatelessWidget {
 
   Widget _btn(String key, IconData icon, String say, int to) => Semantics(
         button: true,
-        label: '$label を$say',
+        label: '$labelを$say',
         child: GestureDetector(
           key: ValueKey(key),
           behavior: HitTestBehavior.opaque,

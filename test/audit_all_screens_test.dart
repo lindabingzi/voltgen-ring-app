@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/rendering.dart';
@@ -670,6 +671,61 @@ void _expectNoClippedText(WidgetTester t) {
   expect(cut, isEmpty, reason: 'text cut off');
 }
 
+/// Walks the semantics tree as a screen reader reads it and fails on
+/// what reads badly: a button or switch without a name, a switch with
+/// no state, a scroll or tap action on a node with nothing to say, and
+/// one text read twice on the same screen.
+void _expectCleanSemantics(WidgetTester t) {
+  final bad = <String>[];
+  final seen = <String, int>{};
+  void visit(SemanticsNode n) {
+    final d = n.getSemanticsData();
+    final label = d.label.trim();
+    final named = label.isNotEmpty || d.value.isNotEmpty;
+    final hidden = d.flagsCollection.isHidden;
+    final tap = d.hasAction(SemanticsAction.tap);
+    if (!hidden) {
+      if ((d.flagsCollection.isButton || tap) && !named &&
+          !d.flagsCollection.isTextField) {
+        bad.add('unnamed button ${n.rect}');
+      }
+      if (d.flagsCollection.isToggled != Tristate.none && !named) {
+        bad.add('unnamed switch ${n.rect}');
+      }
+      if ((d.hasAction(SemanticsAction.scrollLeft) ||
+              d.hasAction(SemanticsAction.scrollRight)) &&
+          !named &&
+          !d.flagsCollection.hasImplicitScrolling) {
+        bad.add('unnamed swipe area ${n.rect}');
+      }
+      if (label.isNotEmpty) seen[label] = (seen[label] ?? 0) + 1;
+    }
+    n.visitChildren((c) {
+      if (!c.isMergedIntoParent) visit(c);
+      return true;
+    });
+  }
+
+  for (final v in t.binding.renderViews) {
+    final r = v.owner?.semanticsOwner?.rootSemanticsNode;
+    if (r != null) visit(r);
+  }
+  // A text that is a whole other label read again ("2 / 6" under
+  // "ステップ 2 / 6") or the same label on two nodes.
+  final labels = seen.keys.toList();
+  for (final e in seen.entries) {
+    if (e.value > 1) bad.add('read twice: "${e.key}"');
+  }
+  for (final a in labels) {
+    for (final b in labels) {
+      if (a != b && a.length >= 3 && b.endsWith(' $a')) {
+        bad.add('read twice: "$a" in "$b"');
+      }
+    }
+  }
+  expect(bad, isEmpty, reason: 'semantics');
+}
+
 void main() {
   final cases = _cases();
   for (final size in const [Size(320, 568), Size(390, 844)]) {
@@ -693,10 +749,11 @@ void main() {
           await _settle(t, 2);
           await e.value.drive?.call(t);
           _expectNoClippedText(t);
-          if (scale == 1.0 && size.width == 390) {
+          if (scale == 1.0 || (scale == 2.0 && size.width == 320)) {
             final h = t.ensureSemantics();
             await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
             await expectLater(t, meetsGuideline(iOSTapTargetGuideline));
+            if (size.width == 390) _expectCleanSemantics(t);
             h.dispose();
           }
           await t.pumpWidget(const SizedBox());

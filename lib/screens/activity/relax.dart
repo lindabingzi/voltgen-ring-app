@@ -62,7 +62,7 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
                             key: ValueKey('relax-$m'),
                             onTap: () => setState(() => _minutes = m),
                             child: AnimatedContainer(
-                              duration: Tk.tabFade,
+                              duration: Tk.motion(context, Tk.tabFade),
                               constraints:
                                   const BoxConstraints(minHeight: 48),
                               alignment: Alignment.center,
@@ -169,6 +169,9 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
         vsync: this,
         duration: breathIn,
         reverseDuration: breathOut,
+        // It sets the pace of 吸って / 吐いて: reduced motion must not
+        // run it 20 times faster, as it does by default.
+        animationBehavior: AnimationBehavior.preserve,
       )..addStatusListener((s) {
         if (s == AnimationStatus.completed) _breath.reverse();
         if (s == AnimationStatus.dismissed) _breath.forward();
@@ -229,21 +232,27 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
             const SizedBox(height: 20),
             Text(
               '$mm:${ss.toString().padLeft(2, '0')}',
-              style: const TextStyle(fontSize: 15, color: Tk.grey2),
+              style: const TextStyle(fontSize: 15, color: Tk.grey3),
             ),
             Expanded(
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  AnimatedBuilder(
-                    animation: _breath,
-                    builder: (_, _) => BreathRing(
-                      scale: Curves.easeInOut.transform(_breath.value),
-                      size: 300,
+                  // Reduced motion: the ring stays still and only the
+                  // words 吸って / 吐いて keep the pace.
+                  if (MediaQuery.disableAnimationsOf(context))
+                    const BreathRing(scale: .6, size: 300)
+                  else
+                    AnimatedBuilder(
+                      animation: _breath,
+                      builder: (_, _) => BreathRing(
+                        scale: Curves.easeInOut.transform(_breath.value),
+                        size: 300,
+                      ),
                     ),
-                  ),
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 600),
+                    duration:
+                        Tk.motion(context, const Duration(milliseconds: 600)),
                     child: Text(
                       inhale ? '吸って' : '吐いて',
                       key: ValueKey(inhale),

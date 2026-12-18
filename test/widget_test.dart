@@ -63,7 +63,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
-    expect(find.text('ルナ'), findsOneWidget);
+    // No name given: the card says リング, not the demo ring's own ルナ.
+    expect(find.text('ルナ'), findsNothing);
+    expect(find.text('リング'), findsNWidgets(2)); // card and row
     expect(find.text('78%'), findsOneWidget);
   });
 
@@ -84,7 +86,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('睡眠').last);
     await tester.pumpAndSettle();
-    expect(find.text('12月11日(金) の夜'), findsOneWidget);
+    // A night sits under its wake date, as on 週/月 and home.
+    expect(find.text('12月12日(土)'), findsOneWidget);
     // Default selection is the first deep block: 38 min from 0:00.
     expect(find.text('0:00 – 0:38'), findsOneWidget);
     final scrub = find.byKey(const ValueKey('sleep-flow-scrub'));
@@ -296,7 +299,8 @@ void main() {
     expect(find.text('1:05'), findsOneWidget);
     await tester.tap(find.text('終了する'));
     await tester.pumpAndSettle();
-    expect(find.text('ヨガ ・ 1:05'), findsOneWidget);
+    expect(find.text('ヨガ'), findsOneWidget);
+    expect(find.text('1:05'), findsOneWidget);
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
     expect(find.text('最近の運動'), findsOneWidget);
@@ -523,7 +527,7 @@ void main() {
       await tester.tap(find.text('マイページ'));
       await tester.pumpAndSettle();
       expect(find.text('準備中'), findsNothing); // リング opens its page
-      expect(find.text('リング'), findsOneWidget);
+      expect(find.text('リング'), findsNWidgets(2)); // card and row
       await tester.tap(find.text('アカウント'));
       await tester.pumpAndSettle();
       expect(find.text('ログイン方法'), findsOneWidget);

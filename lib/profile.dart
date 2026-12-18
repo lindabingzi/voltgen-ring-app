@@ -86,6 +86,16 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Takes every value of [other], e.g. back after a delete that failed.
+  void restore(Profile other) {
+    gender = other.gender;
+    signIn = other.signIn;
+    ringName = other.ringName;
+    setupDone = other.setupDone;
+    healthConsent = other.healthConsent;
+    notifyListeners();
+  }
+
   /// アカウントを削除: as on a first launch.
   void clear() {
     gender = null;

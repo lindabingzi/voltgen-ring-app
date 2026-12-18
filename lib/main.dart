@@ -138,7 +138,8 @@ class VoltgenApp extends StatefulWidget {
 }
 
 class _VoltgenAppState extends State<VoltgenApp> {
-  late final Profile _profile = widget.profile ??
+  late final Profile _profile =
+      widget.profile ??
       Profile(gender: widget.cycle != null ? Gender.female : null);
 
   @override
@@ -149,6 +150,19 @@ class _VoltgenAppState extends State<VoltgenApp> {
 
   final _nav = GlobalKey<NavigatorState>();
   late RingDevice _ring = widget.ring;
+
+  /// Follows [_ring], for the shell pages pushed on the navigator: they
+  /// are not built again with this widget.
+  late final _ringNow = ValueNotifier<RingDevice>(_ring);
+
+  Widget _liveShell() =>
+      ListenableBuilder(listenable: _ringNow, builder: (_, _) => _shell());
+
+  @override
+  void dispose() {
+    _ringNow.dispose();
+    super.dispose();
+  }
 
   /// A ring that can be paired is paired by the setup.
   RingSetup get _rings {
@@ -167,9 +181,14 @@ class _VoltgenAppState extends State<VoltgenApp> {
     auth: widget.auth ?? FakeAuthService(),
     rings: _rings,
     onDone: (context, result) {
-      _profile.signedIn(result.account.method, result.gender,
-          ringName: result.ringName, healthConsent: result.healthConsent);
-      Navigator.of(context).pushAndRemoveUntil(_fade(_shell()), (_) => false);
+      _profile.signedIn(
+        result.account.method,
+        result.gender,
+        ringName: result.ringName,
+        healthConsent: result.healthConsent,
+      );
+      Navigator.of(context)
+          .pushAndRemoveUntil(_fade(_liveShell()), (_) => false);
     },
   ).start();
 
@@ -184,23 +203,35 @@ class _VoltgenAppState extends State<VoltgenApp> {
       _nav.currentState?.pushAndRemoveUntil(_fade(_newSetup()), (_) => false);
 
   /// The ログアウト or 削除 that is running. The account page can be left
-  /// and opened again meanwhile: a second one waits for the first.
+  /// and opened again meanwhile: a second one waits for the first. A
+  /// 削除 asked during a ログアウト still runs once that has ended.
   Future<void>? _leaving;
+  bool _deleting = false;
 
-  Future<void> _once(Future<void> Function() run) {
+  Future<void> _once(Future<void> Function() run, {bool delete = false}) {
     final running = _leaving;
-    if (running != null) return running;
-    final next = run();
+    if (running != null && (_deleting || !delete)) return running;
+    final next = running == null
+        ? run()
+        : running.catchError((Object _) {}).then((_) => run());
     _leaving = next;
-    next.whenComplete(() => _leaving = null).ignore();
+    _deleting = delete;
+    next.whenComplete(() {
+      if (_leaving == next) _leaving = null;
+    }).ignore();
     return next;
   }
 
   Future<void> _signOut() => _once(_doSignOut);
 
+  /// Takes the notices back on ログアウト and 削除.
+  final _notices = NotifyControl();
+
   /// ログアウト: sign-in and pairing go, so the setup can pair again.
   /// Records, settings and cycle records stay on the phone.
   Future<void> _doSignOut() async {
+    // No summary of this account comes while signed out.
+    await _notices.forget(appNotifier);
     final ring = _ring;
     if (ring is RingPairing) {
       // A ring that could not be unpaired can still be skipped in setup.
@@ -216,22 +247,40 @@ class _VoltgenAppState extends State<VoltgenApp> {
 
   /// アカウントを削除: see [eraseEverything]. Throws, with the app as it
   /// was, when something could not be removed.
-  Future<void> _delete() => _once(_doDelete);
+  Future<void> _delete() => _once(_doDelete, delete: true);
 
   Future<void> _doDelete() async {
     final ring = _ring;
     final pairing = ring is RingPairing ? ring as RingPairing : null;
+    final reopen = widget.reopenRing;
+    // Put back when the delete stops after they were forgotten.
+    final profile = Profile.fromJson(_profile.toJson());
+    final settings = appSettings.toJson();
+    var forgot = false, records = false;
+    // First, so no run writes the notify state back after the erase.
+    await _notices.forget(appNotifier);
     try {
       await eraseEverything(
         saved: widget.saved,
         pairing: pairing,
-        deleteRecords: widget.deleteRecords,
+        deleteRecords: widget.deleteRecords == null
+            ? null
+            : () {
+                records = true;
+                return widget.deleteRecords!();
+              },
         forgetInMemory: () {
+          forgot = true;
           _profile.clear();
           appSettings.restore(const {});
         },
       );
     } catch (_) {
+      _notices.resume();
+      if (forgot) {
+        _profile.restore(profile);
+        appSettings.restore(settings);
+      }
       // Stopped after the ring was let go: its name must go with it.
       if (pairing != null) {
         try {
@@ -240,40 +289,62 @@ class _VoltgenAppState extends State<VoltgenApp> {
           debugPrint('delete: binding unknown ($e)');
         }
       }
+      // Its file may be gone already, which closed the ring's store.
+      if (records && reopen != null && !await _newRing(ring, reopen)) {
+        _reopenFailed(reopen, then: _showShell);
+      }
       rethrow;
     }
     // The ring wrote to a file that is gone now: it needs a new store.
-    final reopen = widget.reopenRing;
-    if (reopen != null) {
-      try {
-        // The old one lets go of the channel first; the new one then
-        // listens on it. Its streams may take longer to end, or never
-        // do while a page still listens: that is not waited for.
-        if (ring is QcRingDevice) {
-          unawaited(ring.dispose().catchError((Object e) {
-            debugPrint('delete: old ring not closed ($e)');
-          }));
-        }
-        final next = await reopen();
-        if (mounted) setState(() => _ring = next);
-      } catch (e) {
-        debugPrint('delete: ring not reopened ($e)');
-        // The old ring is closed: nothing may pair through it.
-        _reopenFailed(reopen);
-        return;
-      }
+    if (reopen != null && !await _newRing(ring, reopen)) {
+      // The old ring is closed: nothing may pair through it.
+      _reopenFailed(reopen, then: _showSetup);
+      return;
     }
     _showSetup();
   }
 
-  /// アプリを開始できませんでした until a ring opens; then the setup.
-  void _reopenFailed(Future<RingDevice> Function() reopen) {
+  /// Closes [ring] and opens it again on a new store. False when it did
+  /// not open.
+  Future<bool> _newRing(
+    RingDevice ring,
+    Future<RingDevice> Function() reopen,
+  ) async {
+    try {
+      // The old one lets go of the channel first; the new one then
+      // listens on it. Its streams may take longer to end, or never
+      // do while a page still listens: that is not waited for.
+      if (ring is QcRingDevice) {
+        unawaited(
+          ring.dispose().catchError((Object e) {
+            debugPrint('delete: old ring not closed ($e)');
+          }),
+        );
+      }
+      final next = await reopen();
+      if (mounted) setState(() => _ring = _ringNow.value = next);
+      return true;
+    } catch (e) {
+      debugPrint('delete: ring not reopened ($e)');
+      return false;
+    }
+  }
+
+  /// The app again, on the ring that is open now.
+  void _showShell() =>
+      _nav.currentState?.pushAndRemoveUntil(_fade(_liveShell()), (_) => false);
+
+  /// アプリを開始できませんでした until a ring opens; then [then].
+  void _reopenFailed(
+    Future<RingDevice> Function() reopen, {
+    required void Function() then,
+  }) {
     Future<Widget> retry() async {
       try {
         final next = await reopen();
         if (!mounted) return const SizedBox.shrink();
-        setState(() => _ring = next);
-        _showSetup();
+        setState(() => _ring = _ringNow.value = next);
+        then();
         return const SizedBox.shrink();
       } catch (e) {
         debugPrint('delete: ring not reopened ($e)');
@@ -282,13 +353,15 @@ class _VoltgenAppState extends State<VoltgenApp> {
     }
 
     _nav.currentState?.pushAndRemoveUntil(
-        _fade(StartFailed(retry: retry)), (_) => false);
+      _fade(StartFailed(retry: retry)),
+      (_) => false,
+    );
   }
 
   @override
   void didUpdateWidget(VoltgenApp old) {
     super.didUpdateWidget(old);
-    if (old.ring != widget.ring) _ring = widget.ring;
+    if (old.ring != widget.ring) _ring = _ringNow.value = widget.ring;
     if (old.cycle == null && widget.cycle != null && widget.profile == null) {
       _profile.setGender(Gender.female);
     }
@@ -313,6 +386,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
       settings: appSettings,
       notifier: appNotifier,
       saved: widget.saved,
+      control: _notices,
       child: widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell),
     );
   }
@@ -322,7 +396,8 @@ class _VoltgenAppState extends State<VoltgenApp> {
     return ListenableBuilder(
       listenable: _profile,
       builder: (context, _) => LookScope(
-        look: widget.look ??
+        look:
+            widget.look ??
             (_profile.gender == Gender.female ? Look.soft : Look.standard),
         child: MaterialApp(
           title: 'VOLTGEN',
@@ -363,7 +438,9 @@ class _LiveDayState extends State<_LiveDay> with WidgetsBindingObserver {
     final now = clock.now();
     final next = DateTime(now.year, now.month, now.day + 1);
     _midnight = Timer(
-        next.difference(now) + const Duration(seconds: 1), _check);
+      next.difference(now) + const Duration(seconds: 1),
+      _check,
+    );
   }
 
   void _check() {
@@ -441,8 +518,10 @@ class _ShellState extends State<Shell> {
     }
     return store;
   }
+
   late final Profile _profile =
-      widget.profile ?? Profile(gender: widget.cycle != null ? Gender.female : null);
+      widget.profile ??
+      Profile(gender: widget.cycle != null ? Gender.female : null);
 
   @override
   void initState() {
@@ -477,10 +556,11 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(
-          ring: widget.ring,
-          today: widget.today,
-          ringName: _profile.ringName,
-          cycle: _profile.gender == Gender.female ? _cycle : null),
+        ring: widget.ring,
+        today: widget.today,
+        ringName: _profile.ringName,
+        cycle: _profile.gender == Gender.female ? _cycle : null,
+      ),
       SleepScreen(ring: widget.ring, day: widget.today),
       // Workouts: demo rows for the mock ring only; saved sessions come
       // from the WorkoutStore that ActivityScreen opens itself.
@@ -512,7 +592,9 @@ class _ShellState extends State<Shell> {
                   enabled: i == _tab,
                   child: AnimatedOpacity(
                     opacity: i == _tab ? 1 : 0,
-                    duration: i == _tab ? Tk.tabFade : Duration.zero,
+                    duration: i == _tab
+                        ? Tk.motion(context, Tk.tabFade)
+                        : Duration.zero,
                     child: pages[i],
                   ),
                 ),
@@ -562,7 +644,9 @@ class _ShellState extends State<Shell> {
                                 fontWeight: i == _tab
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: i == _tab ? Look.of(context).accent : Tk.grey2,
+                                color: i == _tab
+                                    ? Look.of(context).accent
+                                    : Tk.grey2,
                               ),
                             ),
                           ],
@@ -622,10 +706,11 @@ class _StartFailedState extends State<StartFailed> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('アプリを開始できませんでした',
-                      textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const Text(
+                    'アプリを開始できませんでした',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 16),
                   Semantics(
                     button: true,
@@ -636,13 +721,17 @@ class _StartFailedState extends State<StartFailed> {
                         constraints: const BoxConstraints(minHeight: 48),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                            color: _busy ? Tk.grey2 : Tk.ink,
-                            borderRadius: BorderRadius.circular(24)),
-                        child: const Text('もう一度試す',
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white)),
+                          color: _busy ? Tk.grey2 : Tk.ink,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const Text(
+                          'もう一度試す',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),

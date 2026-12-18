@@ -168,9 +168,9 @@ void main() {
       final lists = <List<RingCandidate>>[];
       final sub = ring.scan().listen(lists.add);
       await pumpEventQueue();
-      sink.success({'type': 'scan', 'id': 'x', 'name': 'R1', 'rssi': -70});
-      sink.success({'type': 'scan', 'id': 'y', 'name': '', 'rssi': -40});
-      sink.success({'type': 'scan', 'id': 'z', 'name': 'R1', 'rssi': -50});
+      sink.success({'type': 'scan', 'id': 'x', 'name': 'R1', 'rssi': -70, 'services': ['FEE7']});
+      sink.success({'type': 'scan', 'id': 'y', 'name': '', 'rssi': -40, 'services': ['FEE7']});
+      sink.success({'type': 'scan', 'id': 'z', 'name': 'R1', 'rssi': -50, 'services': ['FEE7']});
       await pumpEventQueue();
       expect(lists.last.map((c) => c.id), ['z', 'x']);
       await sub.cancel();
