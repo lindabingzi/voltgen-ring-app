@@ -75,12 +75,13 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
                     ),
                   ),
                 ),
-                SizedBox(width: 36),
+                SizedBox(width: 44),
               ],
             ),
             const SizedBox(height: 16),
             Container(
-              height: 44,
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 color: Tk.card,

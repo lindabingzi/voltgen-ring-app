@@ -31,7 +31,7 @@ class WelcomeBackScreen extends StatelessWidget {
           ('記録', '${a.recordDays} 日分'),
           ('前回のリング', ring),
           ('性別', a.gender == Gender.female ? '女性' : '男性'),
-          ('健康データの同意', a.healthConsent ? '済み' : '未'),
+          ('健康データの利用', a.healthConsent ? '同意済み' : '未同意'),
         ]),
         const SizedBox(height: 14),
         const Padding(

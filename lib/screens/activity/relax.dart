@@ -63,7 +63,8 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
                             onTap: () => setState(() => _minutes = m),
                             child: AnimatedContainer(
                               duration: Tk.tabFade,
-                              height: 48,
+                              constraints:
+                                  const BoxConstraints(minHeight: 48),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: m == _minutes ? Tk.ink : Tk.card,
@@ -71,6 +72,7 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
                               ),
                               child: Text(
                                 '$m 分',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
@@ -122,10 +124,10 @@ class _BreathPainter extends CustomPainter {
     final r = size.width / 2 * (.56 + .38 * t);
     final shader = const SweepGradient(
       colors: [
-        Color(0xFF6E6AF0),
-        Color(0xFFC9A8FF),
-        Color(0xFF64D2FF),
-        Color(0xFF6E6AF0),
+        Tk.sleepDeep,
+        Tk.sleepLight,
+        Tk.sleepRem,
+        Tk.sleepDeep,
       ],
       transform: GradientRotation(-math.pi / 2),
     ).createShader(Rect.fromCircle(center: c, radius: r));
@@ -269,7 +271,7 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF3A3A3C)),
+                    border: Border.all(color: Tk.grey1),
                   ),
                   child: const Text(
                     'おわる',

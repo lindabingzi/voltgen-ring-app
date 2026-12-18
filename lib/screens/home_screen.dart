@@ -10,7 +10,6 @@ import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
 import '../widgets/sub_page.dart';
-import 'detail/all_data_screen.dart';
 import 'detail/metric_detail_screen.dart';
 import 'detail/metrics.dart';
 import 'cycle_screen.dart';
@@ -199,7 +198,7 @@ class _OfflineChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 28,
+        constraints: const BoxConstraints(minHeight: 28),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -312,7 +311,7 @@ class _BatteryChip extends StatelessWidget {
     final b = status?.batteryPercent;
     if (b == null) return const SizedBox(height: 28);
     return Container(
-      height: 28,
+      constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
       decoration: BoxDecoration(
@@ -460,8 +459,10 @@ class _StatsCard extends StatelessWidget {
                   MetricDetailScreen(
                       ring: ring, today: today, metric: Metric.rhr))),
           _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv,
-              onTap: () =>
-                  pushSub(context, AllDataScreen(ring: ring, today: today))),
+              onTap: () => pushSub(
+                  context,
+                  MetricDetailScreen(
+                      ring: ring, today: today, metric: Metric.hrv))),
           _Stat('歩数', stepsText, '歩', Tk.activity,
               onTap: () => pushSub(
                   context,
@@ -482,7 +483,10 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
+      child: MergeSemantics(
+        child: Semantics(
+        button: true,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Padding(
@@ -527,6 +531,8 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      ),
       ),
       ),
     );

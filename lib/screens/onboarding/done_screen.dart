@@ -13,7 +13,6 @@ class DoneScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final paired = flow.ring != null;
     final name = flow.ringLabel;
-    final ios = flow.iosOn(context);
     return SetupPage(
       actions: [Pill('ホームへ', onPressed: () => flow.finish(context))],
       children: [
@@ -38,10 +37,9 @@ class DoneScreen extends StatelessWidget {
         ),
         if (paired) ...[
           const SizedBox(height: 24),
-          InfoRows([
-            ('心拍・血中酸素の自動測定', 'オン'),
-            (ios ? 'Apple ヘルスケアに保存' : 'ヘルスコネクトに保存', 'オン'),
-          ]),
+          // Saving to the phone's health store is not there yet (see
+          // データと AI 連携): only what is really on is listed.
+          const InfoRows([('心拍・血中酸素の自動測定', 'オン')]),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
             child: Text(

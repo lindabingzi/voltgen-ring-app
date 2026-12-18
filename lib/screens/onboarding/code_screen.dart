@@ -143,7 +143,9 @@ class _CodeScreenState extends State<CodeScreen> {
               : '$shown に\nSMS で 6 桁のコードを送りました。',
         ),
         const SizedBox(height: 28),
-        GestureDetector(
+        Semantics(
+          label: '確認コード',
+          child: GestureDetector(
           onTap: _focus.requestFocus,
           child: Stack(
             children: [
@@ -187,6 +189,7 @@ class _CodeScreenState extends State<CodeScreen> {
             ],
           ),
         ),
+        ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -198,11 +201,12 @@ class _CodeScreenState extends State<CodeScreen> {
           ),
         const SizedBox(height: 8),
         _left > 0
-            ? SizedBox(
-                height: 44,
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
                 child: Center(
                   child: Text(
                     'コードを再送する（0:${_left.toString().padLeft(2, '0')}）',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 15, color: Tk.grey2),
                   ),
                 ),
@@ -228,8 +232,7 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     // Up to 48 wide; six of them still fit a 320 pt screen.
-    constraints: const BoxConstraints(maxWidth: 48),
-    height: 58,
+    constraints: const BoxConstraints(maxWidth: 48, minHeight: 58),
     decoration: BoxDecoration(
       color: Tk.card,
       borderRadius: BorderRadius.circular(14),

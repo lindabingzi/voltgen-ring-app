@@ -29,7 +29,7 @@ class GenderScreen extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         const Text(
-          'あとから、マイページで変更できます',
+          'あとからマイページで変更できます',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 13, color: Tk.grey1),
         ),

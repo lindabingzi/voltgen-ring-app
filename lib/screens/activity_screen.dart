@@ -225,7 +225,7 @@ class _Entry extends StatelessWidget {
               ),
               SizedBox(width: 64, height: 44, child: Center(child: graphic)),
               SizedBox(width: 8),
-              Chevron(color: Color(0xFF8E8E93)),
+              Chevron(color: look.onHeroSub),
             ],
           ),
         ),
@@ -272,10 +272,10 @@ class _RingPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final shader = const SweepGradient(
       colors: [
-        Color(0xFF6E6AF0),
-        Color(0xFFC9A8FF),
-        Color(0xFF64D2FF),
-        Color(0xFF6E6AF0),
+        Tk.sleepDeep,
+        Tk.sleepLight,
+        Tk.sleepRem,
+        Tk.sleepDeep,
       ],
       transform: GradientRotation(-math.pi / 2),
     ).createShader(rect);

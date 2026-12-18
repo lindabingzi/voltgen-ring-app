@@ -120,6 +120,8 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
             const SizedBox(height: 12),
             _TextCard('歩数と眠り', '8,000 歩を超えた日は、深い睡眠が平均 $ins 分長くなっています。'),
           ],
+          // A real ring gives neither yet: no rows of dashes.
+          if (hasSource(widget.ring, Metric.kcal)) ...[
           const SizedBox(height: 12),
           RowGroup([
             for (final m in [Metric.kcal, Metric.distance])
@@ -132,6 +134,7 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
                 ),
               ),
           ]),
+          ],
           const FootNote('歩数は、手の動きから数えた目安です。'),
         ];
       case Metric.kcal:
@@ -425,7 +428,8 @@ class BarChart extends StatelessWidget {
         if (hasLabels) ...[
           const SizedBox(height: 6),
           SizedBox(
-            height: 16,
+            // One line of 11 px labels, at the user's text size.
+            height: MediaQuery.textScalerOf(context).scale(16),
             child: Row(
               children: [
                 for (var i = 0; i < labels.length; i++) ...[
@@ -433,7 +437,7 @@ class BarChart extends StatelessWidget {
                   Expanded(
                     child: OverflowBox(
                       minWidth: 0,
-                      maxWidth: 48,
+                      maxWidth: MediaQuery.textScalerOf(context).scale(48),
                       child: Text(
                         labels[i],
                         textAlign: TextAlign.center,

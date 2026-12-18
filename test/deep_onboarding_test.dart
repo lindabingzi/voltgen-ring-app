@@ -982,7 +982,7 @@ void main() {
       expect(find.byType(WelcomeBackScreen), findsOneWidget);
       expect(find.text('—'), findsOneWidget);
       expect(find.text('女性'), findsOneWidget);
-      expect(find.text('未'), findsOneWidget);
+      expect(find.text('未同意'), findsOneWidget);
       await toSelect(t);
       await t.tap(find.text('A1F3'));
       await t.pumpAndSettle();
@@ -1265,7 +1265,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('次へ'));
     await t.pumpAndSettle();
-    expect(find.text('ヘルスコネクトに保存'), findsOneWidget);
+    // Not offered yet: the done page does not say it is on.
+    expect(find.text('ヘルスコネクトに保存'), findsNothing);
     await t.tap(find.text('ホームへ'));
     expect(done, 1);
     expect(lastResult!.ringSerial, 'A1F3');

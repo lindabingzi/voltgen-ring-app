@@ -126,9 +126,7 @@ class _ContactScreenState extends State<ContactScreen> {
         Heading(
           _mail ? 'メールアドレスを\n入力してください' : '電話番号を\n入力してください',
           eyebrow: _mail ? 'メールアドレスで続ける' : '電話番号で続ける',
-          lead: _mail
-              ? 'パスワードは不要です。\n届いた 6 桁のコードで確認します。'
-              : 'パスワードは不要です。\nSMS で 6 桁のコードを送ります。',
+          lead: 'パスワードは不要です。',
         ),
         const SizedBox(height: 28),
         Padding(
@@ -143,7 +141,7 @@ class _ContactScreenState extends State<ContactScreen> {
           ),
         ),
         Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: Tk.card,

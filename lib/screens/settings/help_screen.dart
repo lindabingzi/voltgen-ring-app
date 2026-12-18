@@ -31,18 +31,20 @@ class HelpScreen extends StatelessWidget {
                   color: Tk.ground,
                   shape: BoxShape.circle,
                 ),
-                child: Text(
-                  '${i + 1}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                child: FittedBox(
+                  child: Text(
+                    '${i + 1}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
               label: steps[i],
             ),
         ]),
-        const FootNote('リングは約 7 日分の記録を覚えています。その間につながれば、記録は失われません。'),
+        const FootNote('リングは数日分の記録を覚えています。その間につながれば、記録は失われません。'),
         const SizedBox(height: 28),
         PillButton('お問い合わせ', onTap: () => showToast(context, 'お問い合わせ窓口は準備中です')),
       ],
