@@ -4,15 +4,25 @@ import '../ring/models.dart';
 import '../ring/ring_device.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/sub_page.dart';
+import 'settings/data_ai_screen.dart';
+import 'settings/help_screen.dart';
+import 'settings/monitoring_screen.dart';
+import 'settings/notify_screen.dart';
+import 'settings/settings_state.dart';
 
 /// マイページ has no title: it starts with the ring card. Everything that
 /// is not a daily highlight lives one level below here.
 class MeScreen extends StatelessWidget {
-  const MeScreen({super.key, required this.ring});
+  const MeScreen({super.key, required this.ring, this.today, this.settings});
   final RingDevice ring;
+  final DateTime? today;
+  final AppSettings? settings;
 
   @override
   Widget build(BuildContext context) {
+    final st = settings ?? appSettings;
+    void go(Widget page) => pushSub(context, page);
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -23,19 +33,26 @@ class MeScreen extends StatelessWidget {
             builder: (_, s) => _RingCard(s.data),
           ),
           const SizedBox(height: 12),
-          const _Group([
-            _Item(Icons.favorite_border, '健康モニタリング'),
-            _Item(Icons.notifications_none, '通知'),
-            _Item(Icons.touch_app_outlined, 'リングの操作'),
+          _Group([
+            _Item(Icons.favorite_border, '健康モニタリング',
+                onTap: () => go(MonitoringScreen(settings: st))),
+            _Item(Icons.notifications_none, '通知',
+                onTap: () => go(NotifyScreen(settings: st))),
+            const _Item(Icons.touch_app_outlined, 'リングの操作'),
           ]),
           const SizedBox(height: 12),
-          const _Group([
-            _Item(Icons.auto_awesome_outlined, 'データと AI 連携'),
-            _Item(Icons.person_outline, 'アカウント', value: '未ログイン'),
-            _Item(Icons.badge_outlined, '性別'),
+          _Group([
+            _Item(Icons.auto_awesome_outlined, 'データと AI 連携',
+                onTap: () => go(DataAiScreen(
+                    ring: ring, today: today ?? DateTime.now()))),
+            const _Item(Icons.person_outline, 'アカウント', value: '未ログイン'),
+            const _Item(Icons.badge_outlined, '性別'),
           ]),
           const SizedBox(height: 12),
-          const _Group([_Item(Icons.info_outline, 'ヘルプ・お問い合わせ')]),
+          _Group([
+            _Item(Icons.info_outline, 'ヘルプ・お問い合わせ',
+                onTap: () => go(const HelpScreen())),
+          ]),
         ],
       ),
     );
@@ -118,13 +135,23 @@ class _Group extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item(this.icon, this.label, {this.value});
+  const _Item(this.icon, this.label, {this.value, this.onTap});
   final IconData icon;
   final String label;
   final String? value;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => Semantics(
+        button: onTap != null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: _row(),
+        ),
+      );
+
+  Widget _row() => SizedBox(
         height: 54,
         child: Row(children: [
           const SizedBox(width: 18),

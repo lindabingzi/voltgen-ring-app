@@ -59,7 +59,7 @@ class _ShellState extends State<Shell> {
       HomeScreen(ring: widget.ring, today: widget.today, cycle: widget.cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
-      MeScreen(ring: widget.ring),
+      MeScreen(ring: widget.ring, today: widget.today),
     ];
     return Scaffold(
       // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is
