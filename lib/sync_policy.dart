@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 
 import 'ring/models.dart';
@@ -13,7 +15,12 @@ import 'ring/ring_device.dart';
 class SyncPolicy {
   SyncPolicy(this.ring, {Clock? clock}) : _fixed = clock {
     _last = _now;
+    // Heard as it happens, also in the background where nothing is
+    // rebuilt: a sync that ended there is not running on return.
+    _sub = ring.status.listen((s) => saw(s.link), onError: (_) {});
   }
+
+  late final StreamSubscription<RingStatus> _sub;
 
   final RingDevice ring;
   final Clock? _fixed;
@@ -37,6 +44,8 @@ class SyncPolicy {
     if (_link == RingLink.syncing && link == RingLink.connected) _last = _now;
     _link = link;
   }
+
+  void dispose() => _sub.cancel();
 
   bool get _idle => !_running && _link == RingLink.connected;
 

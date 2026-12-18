@@ -94,6 +94,21 @@ class QcRingDevice implements RingDevice, RingPairing {
   Map<String, Object> get lastVitalsErrors => Map.unmodifiable(_vitalsErrors);
   final _vitalsErrors = <String, Object>{};
 
+  /// Counts links. A battery read answered after the link it went out
+  /// on ended, or after [forget], says nothing about the ring now.
+  int _link = 0;
+
+  /// Set by [forget] until the next [connect]: what the old ring still
+  /// sends must not bring it back.
+  bool _forgotten = false;
+
+  static bool _live(RingLink l) =>
+      l == RingLink.connected || l == RingLink.syncing;
+
+  /// Whether the last sync read none of steps, heart rate and HRV.
+  bool get vitalsAllFailed =>
+      const ['steps', 'heartRate', 'hrv'].every(_vitalsErrors.containsKey);
+
   void _emit(RingStatus s) {
     _status = s;
     if (!_statusCtl.isClosed) _statusCtl.add(s);
@@ -108,12 +123,17 @@ class QcRingDevice implements RingDevice, RingPairing {
           'connecting' => RingLink.connecting,
           _ => RingLink.disconnected,
         };
+        if (_forgotten && link == RingLink.disconnected) return;
+        // The battery was read on the link that ended; the next one
+        // shows it once read again.
+        if (!_live(link)) _link++;
         _emit(RingStatus(
           link: _syncing && link == RingLink.connected ? RingLink.syncing : link,
-          batteryPercent: _status.batteryPercent,
+          batteryPercent: _live(link) ? _status.batteryPercent : null,
           name: (e['name'] as String?) ?? _status.name,
         ));
       case 'battery':
+        if (!_live(_status.link)) return;
         _emit(RingStatus(
           link: _status.link,
           batteryPercent: (e['value'] as num?)?.toInt(),
@@ -185,14 +205,17 @@ class QcRingDevice implements RingDevice, RingPairing {
   @override
   Future<void> connect(String id) async {
     final before = _status;
-    _emit(RingStatus(
-        link: RingLink.connecting,
-        batteryPercent: before.batteryPercent,
-        name: before.name));
+    final wasForgotten = _forgotten;
+    _forgotten = false;
+    _link++;
+    _emit(RingStatus(link: RingLink.connecting, name: before.name));
     try {
       await _methods.invokeMethod<void>('connect', {'id': id});
     } catch (_) {
-      if (_status.link == RingLink.connecting) _emit(before);
+      if (_status.link == RingLink.connecting) {
+        _forgotten = wasForgotten;
+        _emit(before);
+      }
       rethrow;
     }
   }
@@ -201,6 +224,8 @@ class QcRingDevice implements RingDevice, RingPairing {
   Future<void> forget() async {
     await _methods.invokeMethod<void>('forget');
     // Name and battery belonged to the ring that is gone.
+    _forgotten = true;
+    _link++;
     _emit(const RingStatus(link: RingLink.disconnected));
   }
 
@@ -246,13 +271,16 @@ class QcRingDevice implements RingDevice, RingPairing {
 
   /// The reads of one sync, in order.
   Future<void> _read() async {
+    final link = _link;
     final battery =
         await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
     // The link is kept as it is now: the ring may have gone while the
     // battery was read, and calling it syncing here would end the sync
-    // as connected.
-    _status = RingStatus(
-        link: _status.link, batteryPercent: battery, name: _status.name);
+    // as connected. A link that ended since keeps no battery.
+    if (link == _link) {
+      _status = RingStatus(
+          link: _status.link, batteryPercent: battery, name: _status.name);
+    }
     for (var i = 0; i < historyDays; i++) {
       final raw = await _methods
           .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})

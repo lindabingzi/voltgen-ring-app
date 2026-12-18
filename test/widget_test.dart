@@ -209,7 +209,9 @@ void main() {
     expect(find.text('リラックスの時間 ・ 1 分'), findsOneWidget);
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
-    expect(find.text('はじめる'), findsOneWidget);
+    // Back on the tab, as after 運動を記録.
+    expect(find.text('はじめる'), findsNothing);
+    expect(find.text('最近の運動'), findsOneWidget);
   });
 
   test('interval summary counts brisk rounds walked', () {

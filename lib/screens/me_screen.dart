@@ -32,6 +32,7 @@ class MeScreen extends StatelessWidget {
     this.onDelete,
     this.ringSetup,
     this.onForget,
+    this.boundId,
   });
   final Profile? profile;
 
@@ -40,6 +41,9 @@ class MeScreen extends StatelessWidget {
 
   /// Unpairs the ring at the device level.
   final Future<void> Function()? onForget;
+
+  /// The bound ring's id, asked by リング; null where there is no binding.
+  final Future<String?> Function()? boundId;
 
   /// ログアウト and アカウントを削除, done by the app.
   final Future<void> Function()? onSignOut, onDelete;
@@ -73,7 +77,8 @@ class MeScreen extends StatelessWidget {
                     ring: ring,
                     profile: who,
                     setup: ringSetup,
-                    onForget: onForget))),
+                    onForget: onForget,
+                    boundId: boundId))),
           ]),
           const SizedBox(height: 12),
           _Group([

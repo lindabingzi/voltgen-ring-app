@@ -31,6 +31,19 @@ Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(
       FadeTransition(opacity: a, child: child),
 );
 
+/// Opens a session (walk, breathing) from its start page. A session
+/// that ends replaces itself with its result; the start page then goes
+/// too, so 閉じる on the result leaves the flow, as after 運動を記録.
+/// Left early with back, the start page stays.
+Future<void> openSession(BuildContext context, Widget session) async {
+  final nav = Navigator.of(context);
+  final start = ModalRoute.of(context);
+  await nav.push<void>(fadeRoute<void>(session));
+  if (start != null && start.isActive && !start.isCurrent && !start.isFirst) {
+    nav.removeRoute(start);
+  }
+}
+
 class BackCircle extends StatelessWidget {
   const BackCircle({super.key});
 

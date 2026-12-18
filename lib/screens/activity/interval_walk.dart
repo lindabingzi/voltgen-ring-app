@@ -86,10 +86,9 @@ class IntervalIntroScreen extends StatelessWidget {
                 const Spacer(),
                 PillButton(
                   'はじめる',
-                  onTap: () => Navigator.of(context).push(
-                    fadeRoute<void>(
-                      IntervalSessionScreen(plan: plan, store: store),
-                    ),
+                  onTap: () => openSession(
+                    context,
+                    IntervalSessionScreen(plan: plan, store: store),
                   ),
                 ),
               ],

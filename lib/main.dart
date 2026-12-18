@@ -59,10 +59,12 @@ Future<Widget> startApp({
   // The monitoring settings follow whichever ring is open.
   MonitorSync? monitors;
   Future<QcRingDevice> open() async {
-    final ring = await openRing();
-    // Not awaited: the old ring's stream may never close (see _delete).
+    // Stopped first: the old ring may be gone even when no new one
+    // opens. Not awaited: its stream may never close (see _delete).
     final old = monitors;
+    monitors = null;
     if (old != null) unawaited(old.stop());
+    final ring = await openRing();
     monitors = MonitorSync(ring: ring, settings: appSettings)..start();
     return ring;
   }
@@ -252,9 +254,31 @@ class _VoltgenAppState extends State<VoltgenApp> {
         if (mounted) setState(() => _ring = next);
       } catch (e) {
         debugPrint('delete: ring not reopened ($e)');
+        // The old ring is closed: nothing may pair through it.
+        _reopenFailed(reopen);
+        return;
       }
     }
     _showSetup();
+  }
+
+  /// アプリを開始できませんでした until a ring opens; then the setup.
+  void _reopenFailed(Future<RingDevice> Function() reopen) {
+    Future<Widget> retry() async {
+      try {
+        final next = await reopen();
+        if (!mounted) return const SizedBox.shrink();
+        setState(() => _ring = next);
+        _showSetup();
+        return const SizedBox.shrink();
+      } catch (e) {
+        debugPrint('delete: ring not reopened ($e)');
+        return StartFailed(retry: retry);
+      }
+    }
+
+    _nav.currentState?.pushAndRemoveUntil(
+        _fade(StartFailed(retry: retry)), (_) => false);
   }
 
   @override
@@ -277,6 +301,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
       onDelete: _delete,
       ringSetup: _ring is RingPairing ? _rings : null,
       onForget: _ring is RingPairing ? (_ring as RingPairing).forget : null,
+      boundId: _ring is RingPairing ? (_ring as RingPairing).boundId : null,
     );
     return widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell);
   }
@@ -364,6 +389,7 @@ class Shell extends StatefulWidget {
     this.onDelete,
     this.ringSetup,
     this.onForget,
+    this.boundId,
   });
   final RingDevice ring;
   final DateTime today;
@@ -371,6 +397,7 @@ class Shell extends StatefulWidget {
   /// Pairing and unpairing from マイページ.
   final RingSetup? ringSetup;
   final Future<void> Function()? onForget;
+  final Future<String?> Function()? boundId;
 
   /// ログアウト and アカウントを削除 on マイページ.
   final Future<void> Function()? onSignOut, onDelete;
@@ -458,6 +485,7 @@ class _ShellState extends State<Shell> {
         onDelete: widget.onDelete,
         ringSetup: widget.ringSetup,
         onForget: widget.onForget,
+        boundId: widget.boundId,
       ),
     ];
     return Scaffold(
