@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/models.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// Four hairline lanes with slim glowing capsules, joined by thin
@@ -40,11 +41,11 @@ class SleepStageChart extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(l,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 11,
                                 height: 1,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF8E8E93))),
+                                color: Look.of(context).onHeroSub)),
                       ),
                     ),
                 ],
@@ -56,7 +57,7 @@ class SleepStageChart extends StatelessWidget {
                 duration: const Duration(milliseconds: 1100),
                 curve: const Cubic(.4, 0, .2, 1),
                 builder: (_, t, _) => CustomPaint(
-                  painter: _StagePainter(night, t),
+                  painter: _StagePainter(night, t, Look.of(context)),
                 ),
               ),
             ),
@@ -68,7 +69,8 @@ class SleepStageChart extends StatelessWidget {
 }
 
 class _StagePainter extends CustomPainter {
-  _StagePainter(this.night, this.reveal);
+  _StagePainter(this.night, this.reveal, this.look);
+  final Look look;
   final SleepNight night;
   final double reveal;
 
@@ -80,7 +82,7 @@ class _StagePainter extends CustomPainter {
     double x(int m) => m / span * size.width;
 
     final hair = Paint()
-      ..color = Colors.white.withValues(alpha: .06)
+      ..color = look.heroHair
       ..strokeWidth = 1;
     for (final s in SleepStage.values) {
       canvas.drawLine(Offset(0, laneY(s)), Offset(size.width, laneY(s)), hair);
@@ -90,7 +92,7 @@ class _StagePainter extends CustomPainter {
     canvas.clipRect(Rect.fromLTRB(-20, -20, size.width * reveal, size.height + 20));
 
     final link = Paint()
-      ..color = Colors.white.withValues(alpha: .28)
+      ..color = look.heroLink
       ..strokeWidth = 1;
     for (var i = 1; i < night.segments.length; i++) {
       final a = night.segments[i - 1], b = night.segments[i];
@@ -106,7 +108,7 @@ class _StagePainter extends CustomPainter {
             Rect.fromLTWH(x(s.startMin), laneY(s.stage) - 5, w, 10),
             const Radius.circular(5));
         final c = SleepStageChart.colors[s.stage.index];
-        final p = Paint()..color = pass ? c.withValues(alpha: .7) : c;
+        final p = Paint()..color = pass ? c.withValues(alpha: look.heroGlow) : c;
         if (pass) p.maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
         canvas.drawRRect(r, p);
       }
@@ -116,5 +118,5 @@ class _StagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StagePainter old) =>
-      old.reveal != reveal || old.night != night;
+      old.reveal != reveal || old.night != night || old.look != look;
 }

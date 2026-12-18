@@ -8,26 +8,29 @@ enum TabGlyph { home, sleep, activity, me }
 /// one wave and a figure. Thin and grey when idle, heavier and black when
 /// selected.
 class TabIcon extends StatelessWidget {
-  const TabIcon(this.glyph, {super.key, required this.selected});
+  const TabIcon(this.glyph,
+      {super.key, required this.selected, this.color = Tk.ink});
+  final Color color;
   final TabGlyph glyph;
   final bool selected;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: const Size.square(24),
-    painter: _TabPainter(glyph, selected),
+    painter: _TabPainter(glyph, selected, color),
   );
 }
 
 class _TabPainter extends CustomPainter {
-  _TabPainter(this.glyph, this.selected);
+  _TabPainter(this.glyph, this.selected, this.on);
+  final Color on;
   final TabGlyph glyph;
   final bool selected;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 24);
-    final color = selected ? Tk.ink : Tk.grey2;
+    final color = selected ? on : Tk.grey2;
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -74,5 +77,5 @@ class _TabPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TabPainter old) =>
-      old.glyph != glyph || old.selected != selected;
+      old.glyph != glyph || old.selected != selected || old.on != on;
 }

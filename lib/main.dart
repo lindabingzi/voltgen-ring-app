@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
+import 'ring/cycle_store.dart';
 import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
@@ -9,6 +10,7 @@ import 'screens/me_screen.dart';
 import 'screens/onboarding/setup_flow.dart';
 import 'screens/onboarding/setup_services.dart';
 import 'screens/sleep_screen.dart';
+import 'theme/look.dart';
 import 'theme/tokens.dart';
 import 'widgets/tab_icon.dart';
 
@@ -20,6 +22,7 @@ class VoltgenApp extends StatelessWidget {
     required this.ring,
     this.now,
     this.cycle,
+    this.look,
     this.showSetup = false,
     this.auth,
     this.ringSetup,
@@ -31,6 +34,9 @@ class VoltgenApp extends StatelessWidget {
   /// cycle-related.
   final CycleInfo? cycle;
 
+  /// Overrides the look; by default it follows [cycle].
+  final Look? look;
+
   /// Start with the first-run setup (login, pairing, consent).
   final bool showSetup;
   final AuthService? auth;
@@ -38,7 +44,11 @@ class VoltgenApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // The soft look goes with cycle tracking until the setup result
+    // carries the gender choice here.
+    return LookScope(
+      look: look ?? (cycle != null ? Look.soft : Look.standard),
+      child: MaterialApp(
       title: 'VOLTGEN',
       debugShowCheckedModeBanner: false,
       locale: const Locale('ja'),
@@ -62,6 +72,7 @@ class VoltgenApp extends StatelessWidget {
               ),
             ).start()
           : Shell(ring: ring, today: now ?? DateTime.now(), cycle: cycle),
+    ),
     );
   }
 }
@@ -79,12 +90,32 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
   final _seen = {0};
+  late CycleStore? _cycle = _storeFor(widget.cycle);
+
+  CycleStore? _storeFor(CycleInfo? c) =>
+      c == null ? null : CycleStore(c, today: widget.today);
+
+  @override
+  void didUpdateWidget(Shell old) {
+    super.didUpdateWidget(old);
+    if (old.cycle != widget.cycle) {
+      _cycle?.dispose();
+      _cycle = _storeFor(widget.cycle);
+    }
+  }
+
+  @override
+  void dispose() {
+    _cycle?.dispose();
+    super.dispose();
+  }
+
   static const _tabs = ['ホーム', '睡眠', '運動＆休息', 'マイページ'];
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(ring: widget.ring, today: widget.today, cycle: widget.cycle),
+      HomeScreen(ring: widget.ring, today: widget.today, cycle: _cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
       MeScreen(ring: widget.ring, today: widget.today),
@@ -134,7 +165,11 @@ class _ShellState extends State<Shell> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            TabIcon(TabGlyph.values[i], selected: i == _tab),
+                            TabIcon(
+                              TabGlyph.values[i],
+                              selected: i == _tab,
+                              color: Look.of(context).accent,
+                            ),
                             const SizedBox(height: 4),
                             Text(
                               _tabs[i],
@@ -143,7 +178,7 @@ class _ShellState extends State<Shell> {
                                 fontWeight: i == _tab
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: i == _tab ? Tk.ink : Tk.grey2,
+                                color: i == _tab ? Look.of(context).accent : Tk.grey2,
                               ),
                             ),
                           ],

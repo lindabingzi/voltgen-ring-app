@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ring/cycle.dart';
+import '../ring/cycle_store.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
 import '../widgets/sub_page.dart';
@@ -26,7 +27,7 @@ class HomeScreen extends StatefulWidget {
   final DateTime today;
 
   /// Set for users who track their cycle; shows the cycle card.
-  final CycleInfo? cycle;
+  final CycleStore? cycle;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -39,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   RingDevice get ring => widget.ring;
   DateTime get today => widget.today;
-  CycleInfo? get cycle => widget.cycle;
+  CycleStore? get cycle => widget.cycle;
 
   @override
   void didUpdateWidget(HomeScreen old) {
@@ -106,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 top,
                 const SizedBox(height: 12),
                 if (cycle != null) ...[
-                  CycleCard(cycle: cycle!, today: today),
+                  CycleCard(store: cycle!, today: today),
                   const SizedBox(height: 12),
                 ],
                 Opacity(
@@ -221,23 +222,21 @@ class _NoNightHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+      padding: EdgeInsets.fromLTRB(24, 26, 24, 26),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.rHero),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        gradient: look.hero,
+        boxShadow: look.heroShadow,
       ),
-      child: const Text('昨夜の記録は\nありません',
+      child: Text('昨夜の記録は\nありません',
           style: TextStyle(
               fontSize: 22,
               height: 30 / 22,
               fontWeight: FontWeight.w700,
-              color: Colors.white)),
+              color: look.onHero)),
     );
   }
 }
@@ -313,53 +312,51 @@ class _SleepHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     final m = night.asleepMinutes;
-    const unit = TextStyle(
-        fontSize: 19, fontWeight: FontWeight.w500, color: Tk.grey3);
-    const num = TextStyle(
+    final unit = TextStyle(
+        fontSize: 19, fontWeight: FontWeight.w500, color: look.onHeroSub);
+    final num = TextStyle(
         fontSize: 60, height: 64 / 60, fontWeight: FontWeight.w600,
-        color: Colors.white);
+        color: look.onHero);
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+      padding: EdgeInsets.fromLTRB(24, 26, 24, 22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.rHero),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        gradient: look.hero,
+        boxShadow: look.heroShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('昨夜の眠り',
+          Text('昨夜の眠り',
               style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w600, color: Tk.grey3)),
-          const SizedBox(height: 12),
+                  fontSize: 13, fontWeight: FontWeight.w600, color: look.onHeroSub)),
+          SizedBox(height: 12),
           Text.rich(TextSpan(style: num, children: [
             TextSpan(text: '${m ~/ 60}'),
-            const TextSpan(text: ' 時間 ', style: unit),
+            TextSpan(text: ' 時間 ', style: unit),
             TextSpan(text: '${m % 60}'),
-            const TextSpan(text: ' 分', style: unit),
+            TextSpan(text: ' 分', style: unit),
           ])),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Text(nightSentence(m),
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 19,
                   height: 27 / 19,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white)),
-          const SizedBox(height: 26),
+                  color: look.onHero)),
+          SizedBox(height: 26),
           SleepStageChart(night: night, height: 124),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsets.only(left: 42),
+            padding: EdgeInsets.only(left: 42),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final t in [night.bedtime, night.wakeTime])
                   Text(hm(t),
-                      style: const TextStyle(fontSize: 12, color: Tk.grey3)),
+                      style: TextStyle(fontSize: 12, color: look.onHeroSub)),
               ],
             ),
           ),
