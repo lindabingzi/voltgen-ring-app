@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
-import 'setup_flow.dart';
+import 'ring_steps.dart';
 import 'setup_widgets.dart';
 
 /// 2 / 6 Bluetooth. あとで skips pairing; the ring can be added later from
 /// マイページ, and ホーム shows 未接続 until then.
 class BluetoothScreen extends StatefulWidget {
   const BluetoothScreen({super.key, required this.flow});
-  final SetupFlow flow;
+  final RingSteps flow;
 
   @override
   State<BluetoothScreen> createState() => _BluetoothScreenState();
@@ -38,6 +38,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
   @override
   Widget build(BuildContext context) {
     return SetupPage(
+      top: widget.flow.top(context),
       actions: [
         if (_denied)
           const Padding(
@@ -53,7 +54,7 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
         QuietButton('あとで', onPressed: () => widget.flow.skipRing(context)),
       ],
       children: [
-        const StepHeading(
+        widget.flow.heading(
           2,
           'Bluetooth を\nオンにする',
           lead: 'リングとの接続だけに使います。位置情報や連絡先は使いません。',

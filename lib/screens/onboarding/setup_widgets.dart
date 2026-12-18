@@ -163,8 +163,15 @@ class Heading extends StatelessWidget {
 }
 
 class StepHeading extends StatelessWidget {
-  const StepHeading(this.step, this.title, {super.key, this.lead});
+  const StepHeading(
+    this.step,
+    this.title, {
+    super.key,
+    this.lead,
+    this.total = 6,
+  });
   final int step;
+  final int total;
   final String title;
   final String? lead;
 
@@ -172,8 +179,8 @@ class StepHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      StepBar(step),
-      Heading(title, lead: lead, eyebrow: '$step / 6'),
+      StepBar(step, total: total),
+      Heading(title, lead: lead, eyebrow: '$step / $total'),
     ],
   );
 }
