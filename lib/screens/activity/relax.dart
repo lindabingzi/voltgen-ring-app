@@ -1,0 +1,317 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/tokens.dart';
+import '../../widgets/nav.dart';
+
+/// One breath: 4 s in, 6 s out.
+const breathIn = Duration(seconds: 4);
+const breathOut = Duration(seconds: 6);
+
+class RelaxStartScreen extends StatefulWidget {
+  const RelaxStartScreen({super.key});
+
+  @override
+  State<RelaxStartScreen> createState() => _RelaxStartScreenState();
+}
+
+class _RelaxStartScreenState extends State<RelaxStartScreen> {
+  int _minutes = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const BackCircle(),
+              const SizedBox(height: 20),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'リラックスの時間',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Tk.ink,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Center(child: BreathRing(scale: .8, size: 110)),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  for (final m in const [1, 3, 5])
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Semantics(
+                          button: true,
+                          selected: m == _minutes,
+                          child: GestureDetector(
+                            key: ValueKey('relax-$m'),
+                            onTap: () => setState(() => _minutes = m),
+                            child: AnimatedContainer(
+                              duration: Tk.tabFade,
+                              height: 48,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: m == _minutes ? Tk.ink : Tk.card,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: Text(
+                                '$m 分',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: m == _minutes ? Colors.white : Tk.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const Spacer(),
+              PillButton(
+                'はじめる',
+                onTap: () => Navigator.of(context).push(
+                  fadeRoute<void>(
+                    RelaxSessionScreen(total: Duration(minutes: _minutes)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A thin gradient ring with a soft halo. [scale] 0..1 follows the breath.
+class BreathRing extends StatelessWidget {
+  const BreathRing({super.key, required this.scale, this.size = 220});
+  final double scale;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _BreathPainter(scale));
+}
+
+class _BreathPainter extends CustomPainter {
+  _BreathPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 * (.56 + .38 * t);
+    final shader = const SweepGradient(
+      colors: [
+        Color(0xFF6E6AF0),
+        Color(0xFFC9A8FF),
+        Color(0xFF64D2FF),
+        Color(0xFF6E6AF0),
+      ],
+      transform: GradientRotation(-math.pi / 2),
+    ).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14)
+        ..color = Colors.white.withValues(alpha: .5 + .3 * t),
+    );
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BreathPainter old) => old.t != t;
+}
+
+class RelaxSessionScreen extends StatefulWidget {
+  const RelaxSessionScreen({super.key, required this.total});
+  final Duration total;
+
+  @override
+  State<RelaxSessionScreen> createState() => _RelaxSessionScreenState();
+}
+
+class _RelaxSessionScreenState extends State<RelaxSessionScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breath =
+      AnimationController(
+        vsync: this,
+        duration: breathIn,
+        reverseDuration: breathOut,
+      )..addStatusListener((s) {
+        if (s == AnimationStatus.completed) _breath.reverse();
+        if (s == AnimationStatus.dismissed) _breath.forward();
+        if (mounted) setState(() {});
+      });
+  late Duration _left = widget.total;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _breath.forward();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_left.inSeconds <= 1) {
+        _finish();
+      } else {
+        setState(() => _left -= const Duration(seconds: 1));
+      }
+    });
+  }
+
+  void _finish() {
+    _tick?.cancel();
+    Navigator.of(context).pushReplacement(
+      fadeRoute<void>(
+        RelaxResultScreen(
+          done: widget.total - _left + const Duration(seconds: 1),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _breath.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inhale =
+        _breath.status == AnimationStatus.forward ||
+        _breath.status == AnimationStatus.completed;
+    final mm = _left.inMinutes, ss = _left.inSeconds % 60;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            Text(
+              '$mm:${ss.toString().padLeft(2, '0')}',
+              style: const TextStyle(fontSize: 15, color: Tk.grey2),
+            ),
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  AnimatedBuilder(
+                    animation: _breath,
+                    builder: (_, _) => BreathRing(
+                      scale: Curves.easeInOut.transform(_breath.value),
+                      size: 300,
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 600),
+                    child: Text(
+                      inhale ? '吸って' : '吐いて',
+                      key: ValueKey(inhale),
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Semantics(
+              button: true,
+              child: GestureDetector(
+                onTap: () {
+                  _tick?.cancel();
+                  Navigator.of(context).pop();
+                },
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFF3A3A3C)),
+                  ),
+                  child: const Text(
+                    'おわる',
+                    style: TextStyle(fontSize: 15, color: Tk.grey3),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RelaxResultScreen extends StatelessWidget {
+  const RelaxResultScreen({super.key, required this.done});
+  final Duration done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'リラックスの時間 ・ ${done.inMinutes} 分',
+                  style: const TextStyle(fontSize: 13, color: Tk.grey1),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'おつかれさまでした',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const Spacer(),
+              PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

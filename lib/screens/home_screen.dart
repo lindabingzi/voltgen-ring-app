@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ring/cycle.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
+import 'cycle_screen.dart';
 
 String jpDate(DateTime d) {
   const w = ['月', '火', '水', '木', '金', '土', '日'];
@@ -13,43 +15,186 @@ String jpDate(DateTime d) {
 String hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.ring, required this.today});
+  const HomeScreen(
+      {super.key, required this.ring, required this.today, this.cycle});
   final RingDevice ring;
   final DateTime today;
+
+  /// Set for users who track their cycle; shows the cycle card.
+  final CycleInfo? cycle;
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: FutureBuilder<DailySummary>(
-        future: ring.summaryFor(today),
-        builder: (context, snap) {
-          final s = snap.data;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 0, 0, 12),
-                child: Row(
-                  children: [
-                    Text(jpDate(today),
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
-                    const Spacer(),
-                    StreamBuilder<RingStatus>(
-                      stream: ring.status,
-                      builder: (_, st) => _BatteryChip(st.data),
-                    ),
-                  ],
+      child: StreamBuilder<RingStatus>(
+        stream: ring.status,
+        builder: (context, st) => FutureBuilder<DailySummary>(
+          future: ring.summaryFor(today),
+          builder: (context, snap) {
+            final status = st.data;
+            final link = status?.link;
+            final s = snap.data;
+            final loaded = snap.connectionState == ConnectionState.done;
+            // Only abnormal states are announced. A healthy link shows
+            // nothing but the battery.
+            final Widget top = switch (link) {
+              RingLink.disconnected =>
+                _OfflineCard(name: status?.name, onRetry: ring.sync),
+              RingLink.syncing || RingLink.connecting => const _SyncingCard(),
+              _ => s?.night != null
+                  ? _SleepHero(s!.night!)
+                  : loaded
+                      ? const _NoNightHero()
+                      : const SizedBox.shrink(),
+            };
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 0, 12),
+                  child: Row(
+                    children: [
+                      Text(jpDate(today),
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      const Spacer(),
+                      if (link == RingLink.disconnected)
+                        const _OfflineChip()
+                      else
+                        _BatteryChip(status),
+                    ],
+                  ),
                 ),
-              ),
-              if (s?.night != null) _SleepHero(s!.night!),
-              const SizedBox(height: 12),
-              _StatsCard(s),
-            ],
-          );
-        },
+                top,
+                const SizedBox(height: 12),
+                if (cycle != null) ...[
+                  CycleCard(cycle: cycle!, today: today),
+                  const SizedBox(height: 12),
+                ],
+                Opacity(
+                  opacity: link == RingLink.disconnected ? .45 : 1,
+                  child: _StatsCard(
+                      link == RingLink.syncing || link == RingLink.connecting
+                          ? null
+                          : s),
+                ),
+              ],
+            );
+          },
+        ),
       ),
+    );
+  }
+}
+
+class _OfflineChip extends StatelessWidget {
+  const _OfflineChip();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: Tk.heart.withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(14)),
+        child: const Text('未接続',
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w600, color: Tk.heart)),
+      );
+}
+
+class _OfflineCard extends StatelessWidget {
+  const _OfflineCard({required this.name, required this.onRetry});
+  final String? name;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
+      decoration: BoxDecoration(
+          color: Tk.card, borderRadius: BorderRadius.circular(Tk.rHero)),
+      child: Column(children: [
+        Text('${name ?? 'リング'}とつながっていません',
+            style:
+                const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 16),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: onRetry,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  color: Tk.ink, borderRadius: BorderRadius.circular(24)),
+              child: const Text('もう一度つなぐ',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white)),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _SyncingCard extends StatelessWidget {
+  const _SyncingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      decoration: BoxDecoration(
+          color: Tk.card, borderRadius: BorderRadius.circular(Tk.rHero)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('昨夜の記録を\n同期しています',
+              style: TextStyle(
+                  fontSize: 19, height: 27 / 19, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: const LinearProgressIndicator(
+              minHeight: 3,
+              color: Tk.ink,
+              backgroundColor: Tk.line,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoNightHero extends StatelessWidget {
+  const _NoNightHero();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Tk.rHero),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Tk.heroTop, Tk.ink],
+        ),
+      ),
+      child: const Text('昨夜の記録は\nありません',
+          style: TextStyle(
+              fontSize: 22,
+              height: 30 / 22,
+              fontWeight: FontWeight.w700,
+              color: Colors.white)),
     );
   }
 }
