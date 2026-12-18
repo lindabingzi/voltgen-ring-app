@@ -227,7 +227,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   private func sleep(dayIndex: Int, _ result: @escaping FlutterResult) {
     #if canImport(QCBandSDK)
-    QCSDKCmdCreator.getFulldaySleepDetailDataByDay(dayIndex, sleepDatas: { sleeps, _ in
+    QCSDKCmdCreator.getFulldaySleepDetailData(byDay: dayIndex, sleepDatas: { sleeps, _ in
       // Naps are left out for now; the app shows the main night only.
       let rows: [[String: Int]] = (sleeps ?? []).compactMap { m in
         guard let start = Self.parse(m.realBeginTime() ?? m.happenDate),
