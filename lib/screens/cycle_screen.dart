@@ -119,9 +119,22 @@ class _CycleScreenState extends State<CycleScreen>
     final now = clock.now();
     final next = DateTime(now.year, now.month, now.day + 1);
     _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
-      if (mounted) setState(() {});
+      if (mounted) setState(_follow);
       _arm();
     });
+  }
+
+  /// Month of the day the page last showed as today.
+  late DateTime _todayMonth =
+      DateTime(widget.today.year, widget.today.month);
+
+  /// A calendar on today's month moves on with today; a month she went
+  /// to herself stays.
+  void _follow() {
+    final m = DateTime(today.year, today.month);
+    if (m == _todayMonth) return;
+    if (_month == _todayMonth) _month = m;
+    _todayMonth = m;
   }
 
   @override
@@ -162,7 +175,10 @@ class _CycleScreenState extends State<CycleScreen>
     }
     if (state == AppLifecycleState.resumed) {
       // The day may have changed while the app was away.
-      setState(_arm);
+      setState(() {
+        _arm();
+        _follow();
+      });
       if (_noPasscode) _recheck();
     }
   }

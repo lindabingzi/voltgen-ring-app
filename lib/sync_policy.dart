@@ -42,7 +42,10 @@ class SyncPolicy {
 
   /// The app is in the foreground again. True when a sync was started.
   Future<bool> resumed() async {
-    if (!_idle || _now.difference(_last) < staleAfter) return false;
+    final age = _now.difference(_last);
+    // A clock set back makes the age negative: how old the data is, is
+    // not known, so it counts as old.
+    if (!_idle || (!age.isNegative && age < staleAfter)) return false;
     return _sync();
   }
 
