@@ -262,7 +262,7 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
     return Scaffold(
       backgroundColor: brisk ? Colors.black : Colors.white,
       body: AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
+        duration: Tk.motion(context, const Duration(milliseconds: 500)),
         decoration: BoxDecoration(
           // Brisk phases carry a low orange glow; easy phases stay plain.
           gradient: LinearGradient(
@@ -429,7 +429,8 @@ class IntervalSummaryScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
+                      _Fig('$m:${s.toString().padLeft(2, '0')}', '時間',
+                          spoken: '$m 分 $s 秒'),
                       _Fig('$briskRounds 回', '早歩き'),
                     ],
                   ),
@@ -448,12 +449,20 @@ class IntervalSummaryScreen extends StatelessWidget {
 }
 
 class _Fig extends StatelessWidget {
-  const _Fig(this.value, this.label);
+  const _Fig(this.value, this.label, {this.spoken});
   final String value, label;
 
+  /// [value] as said aloud, when the shown form reads badly.
+  final String? spoken;
+
+  // Read label first: 「時間 30 分 0 秒」.
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Column(
+    child: Semantics(
+      container: true,
+      label: '$label ${spoken ?? value}',
+      excludeSemantics: true,
+      child: Column(
       children: [
         Text(
           value,
@@ -462,6 +471,7 @@ class _Fig extends StatelessWidget {
         const SizedBox(height: 4),
         Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
       ],
+      ),
     ),
   );
 }

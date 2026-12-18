@@ -128,10 +128,19 @@ class StepBar extends StatelessWidget {
 
 /// Title block. [eyebrow] is the small grey line above (step or method).
 class Heading extends StatelessWidget {
-  const Heading(this.title, {super.key, this.lead, this.eyebrow});
+  const Heading(
+    this.title, {
+    super.key,
+    this.lead,
+    this.eyebrow,
+    this.readEyebrow = true,
+  });
   final String title;
   final String? lead;
   final String? eyebrow;
+
+  /// False when the eyebrow repeats what is read already (the step).
+  final bool readEyebrow;
 
   @override
   Widget build(BuildContext context) {
@@ -141,12 +150,15 @@ class Heading extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (eyebrow != null) ...[
-            Text(
-              eyebrow!,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Tk.grey2,
+            ExcludeSemantics(
+              excluding: !readEyebrow,
+              child: Text(
+                eyebrow!,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Tk.grey2,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -180,7 +192,8 @@ class StepHeading extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       StepBar(step, total: total),
-      Heading(title, lead: lead, eyebrow: '$step / $total'),
+      // The bar says 「ステップ 2 / 6」; the grey 「2 / 6」 is not read again.
+      Heading(title, lead: lead, eyebrow: '$step / $total', readEyebrow: false),
     ],
   );
 }
@@ -220,7 +233,7 @@ class Pill extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onPressed : null,
         child: AnimatedOpacity(
-          duration: Tk.tabFade,
+          duration: Tk.motion(context, Tk.tabFade),
           opacity: onPressed == null ? .3 : 1,
           child: Container(
             height: 52,
@@ -402,7 +415,9 @@ class InfoRows extends StatelessWidget {
                     : const Border(top: BorderSide(color: Tk.line, width: .5)),
               ),
               // The value moves under the label when both do not fit.
-              child: SizedBox(
+              // Read as one: 「記録 289 日分」.
+              child: MergeSemantics(
+                child: SizedBox(
                 width: double.infinity,
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -420,6 +435,7 @@ class InfoRows extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
         ],

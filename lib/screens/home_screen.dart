@@ -143,6 +143,9 @@ class _HomeScreenState extends State<HomeScreen>
                       // Large text: the date shrinks before the row
                       // runs out of room.
                       Expanded(
+                        child: Semantics(
+                        container: true,
+                        header: true,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: FittedBox(
@@ -152,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600)),
                           ),
+                        ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -200,17 +204,22 @@ class _HomeScreenState extends State<HomeScreen>
 class _OfflineChip extends StatelessWidget {
   const _OfflineChip();
 
+  // Its own node, read after the date.
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 28),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-            color: Tk.heart.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(14)),
-        child: const Text('未接続',
-            style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w600, color: Tk.heart)),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              color: Tk.heart.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(14)),
+          // The darker red reads at 4.6:1 on the tint (Tk.heart: 3.2).
+          child: const Text('未接続',
+              style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w600, color: Tk.alert)),
+        ),
       );
 }
 
@@ -314,7 +323,9 @@ class _BatteryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = status?.batteryPercent;
     if (b == null) return const SizedBox(height: 28);
-    return Container(
+    return Semantics(
+      container: true,
+      child: Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
@@ -324,9 +335,11 @@ class _BatteryChip extends StatelessWidget {
         CustomPaint(size: const Size(20, 10), painter: _BatteryPainter(b)),
         const SizedBox(width: 6),
         Text('$b%',
+            semanticsLabel: 'バッテリー $b%',
             style: const TextStyle(
                 fontSize: 13, fontWeight: FontWeight.w500, color: Tk.grey1)),
       ]),
+      ),
     );
   }
 }
@@ -414,7 +427,9 @@ class _SleepHero extends StatelessWidget {
           SizedBox(height: 26),
           SleepStageChart(night: night, height: 124),
           SizedBox(height: 10),
-          Padding(
+          // Said by the chart's label.
+          ExcludeSemantics(
+            child: Padding(
             padding: EdgeInsets.only(left: 42),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -430,6 +445,7 @@ class _SleepHero extends StatelessWidget {
                   ),
               ],
             ),
+          ),
           ),
         ],
       ),
@@ -451,48 +467,66 @@ class _StatsCard extends StatelessWidget {
         ? '—'
         : steps.toString().replaceAllMapped(
             RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
+    // Large text: the three numbers stack, one per line, so each keeps
+    // its size instead of shrinking to a third of the card.
+    final stack = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final stats = [
+      _Stat('安静時心拍数', v(s?.restingHeartRate), 'bpm', Tk.heart,
+          expand: !stack,
+          onTap: () => pushSub(
+              context,
+              MetricDetailScreen(
+                  ring: ring, today: today, metric: Metric.rhr))),
+      _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv,
+          expand: !stack,
+          onTap: () => pushSub(
+              context,
+              MetricDetailScreen(
+                  ring: ring, today: today, metric: Metric.hrv))),
+      _Stat('歩数', stepsText, '歩', Tk.activity,
+          expand: !stack,
+          onTap: () => pushSub(
+              context,
+              MetricDetailScreen(
+                  ring: ring, today: today, metric: Metric.steps))),
+    ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 4),
       decoration: BoxDecoration(
           color: Tk.card, borderRadius: BorderRadius.circular(Tk.rCard)),
-      child: Row(
-        children: [
-          _Stat('安静時心拍数', v(s?.restingHeartRate), 'bpm', Tk.heart,
-              onTap: () => pushSub(
-                  context,
-                  MetricDetailScreen(
-                      ring: ring, today: today, metric: Metric.rhr))),
-          _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv,
-              onTap: () => pushSub(
-                  context,
-                  MetricDetailScreen(
-                      ring: ring, today: today, metric: Metric.hrv))),
-          _Stat('歩数', stepsText, '歩', Tk.activity,
-              onTap: () => pushSub(
-                  context,
-                  MetricDetailScreen(
-                      ring: ring, today: today, metric: Metric.steps))),
-        ],
-      ),
+      child: stack
+          ? Column(children: [
+              for (var i = 0; i < stats.length; i++) ...[
+                if (i > 0) const SizedBox(height: 14),
+                stats[i],
+              ],
+            ])
+          : Row(children: stats),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, this.unit, this.color, {this.onTap});
+  const _Stat(this.label, this.value, this.unit, this.color,
+      {this.onTap, this.expand = true});
   final String label, value, unit;
   final Color color;
   final VoidCallback? onTap;
 
+  /// A third of the row; false when the stats stack.
+  final bool expand;
+
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: MergeSemantics(
+    final body = MergeSemantics(
         child: Semantics(
         button: true,
         child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
+        // Large text shrinks the number; the target stays 44 pt tall.
+        child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Column(
@@ -540,5 +574,6 @@ class _Stat extends StatelessWidget {
       ),
       ),
     );
+    return expand ? Expanded(child: body) : body;
   }
 }

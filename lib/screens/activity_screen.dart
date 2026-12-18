@@ -110,11 +110,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
           const SizedBox(height: 12),
           _Entry('${allSports.length} 種目', '運動を記録', const _Streaks(),
               onTap: () => _open((s) => SportPickerScreen(store: s))),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
-            child: Text(
-              '最近の運動',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+            child: Semantics(
+              container: true,
+              header: true,
+              child: const Text(
+                '最近の運動',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
             ),
           ),
           ListenableBuilder(
@@ -150,12 +154,16 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ],
                 ),
         ),
+        // Its own node, read after the rows.
         if (kcal)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
-            child: Text(
-              '消費カロリーは推定値です。',
-              style: TextStyle(fontSize: 12, color: Tk.grey1),
+          Semantics(
+            container: true,
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
+              child: Text(
+                '消費カロリーは推定値です。',
+                style: TextStyle(fontSize: 12, color: Tk.grey1),
+              ),
             ),
           ),
       ],
@@ -184,9 +192,16 @@ class _Entry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
+    // The name first, then the small line above it: 「メリハリウォーク、
+    // おすすめ ・ 30 分」.
     return Semantics(
+      container: true,
       button: true,
+      label: '$title、$label',
+      onTap: onTap,
+      excludeSemantics: true,
       child: GestureDetector(
+        excludeFromSemantics: true,
         onTap: onTap,
         child: Container(
           constraints: BoxConstraints(minHeight: 92),
@@ -416,10 +431,10 @@ class _WorkoutRow extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 2),
+                          // Wraps with large text, so the minutes at the
+                          // end are not cut off.
                           Text(
                             '${jpDate(w.start)} ${hm(w.start)} ・ ${w.minutes} 分',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13,
                               color: Tk.grey1,

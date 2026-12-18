@@ -22,8 +22,19 @@ class SleepStageChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduce = MediaQuery.of(context).disableAnimations;
+    var deep = 0;
+    for (final s in night.segments) {
+      if (s.stage == SleepStage.deep) deep += s.minutes;
+    }
+    String clock(DateTime t) =>
+        '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+    // One short line with the key number; the lane names are not read.
     return Semantics(
-      label: 'ひと晩の眠りの流れ。上から 覚醒・レム・浅い・深い',
+      container: true,
+      label: '眠りの流れのグラフ、${clock(night.bedtime)} – '
+          '${clock(night.wakeTime)}、深い睡眠 '
+          '${deep >= 60 ? '${deep ~/ 60} 時間 ${deep % 60} 分' : '$deep 分'}',
+      excludeSemantics: true,
       child: SizedBox(
         height: height,
         child: Row(

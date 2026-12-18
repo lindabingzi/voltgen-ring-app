@@ -100,7 +100,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
               child: Row(
                 children: [
                   AnimatedContainer(
-                    duration: Tk.tabFade,
+                    duration: Tk.motion(context, Tk.tabFade),
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
@@ -166,7 +166,12 @@ class _ConsentScreenState extends State<ConsentScreen> {
         ),
         const Spacer(),
         Center(
-          child: SizedBox(
+          child: Semantics(
+            container: true,
+            label: '同期の進み具合',
+            value: '$pct%',
+            excludeSemantics: true,
+            child: SizedBox(
             width: 168,
             height: 168,
             child: Stack(
@@ -193,6 +198,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                 ),
               ],
             ),
+          ),
           ),
         ),
         const Spacer(),

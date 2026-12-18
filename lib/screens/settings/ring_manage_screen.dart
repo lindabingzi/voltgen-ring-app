@@ -330,6 +330,7 @@ class _Card extends StatelessWidget {
           if (battery != null)
             Text(
               '$battery%',
+              semanticsLabel: 'バッテリー $battery%',
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             ),
         ],

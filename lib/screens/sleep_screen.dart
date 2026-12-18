@@ -11,6 +11,9 @@ import 'detail/all_data_screen.dart';
 import 'home_screen.dart' show jpDate, hm;
 import 'sleep_range_views.dart';
 
+/// 「1 時間 28 分」, or 「38 分」 under an hour.
+String stageDuration(int m) => m >= 60 ? hoursMinutes(m) : '$m 分';
+
 /// 睡眠 tab, day view. The title names the night that ended on [day]'s
 /// 睡眠 tab. The day title names the night that ended on that morning,
 /// so it shows the previous calendar day.
@@ -110,8 +113,8 @@ class _DayView extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Center(
                 child: Text('この夜の記録はありません',
-                    style:
-                        TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w700)),
               ),
             ),
           );
@@ -122,10 +125,15 @@ class _DayView extends StatelessWidget {
             _Hero(night),
             const SizedBox(height: 12),
             SleepFlowCard(night: night),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
-              child: Text('睡眠ステージ',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+              child: Semantics(
+                container: true,
+                header: true,
+                child: const Text('睡眠ステージ',
+                    style: TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w700)),
+              ),
             ),
             _StageGrid(night),
           ],
@@ -175,6 +183,16 @@ class _Hero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Read as 「睡眠時間 6 時間 54 分、23:40 – 6:52」: the value
+          // right after its name.
+          Semantics(
+            container: true,
+            label: '睡眠時間 ${hoursMinutes(m)}、'
+                '${hm(night.bedtime)} – ${hm(night.wakeTime)}',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
           Row(children: [
             Text('睡眠時間',
                 style: TextStyle(
@@ -201,9 +219,15 @@ class _Hero extends StatelessWidget {
                 TextSpan(text: '${m % 60}'),
                 TextSpan(text: ' 分', style: unit),
               ])),
+              ],
+            ),
+          ),
           SizedBox(height: 18),
           Semantics(
-            label: '睡眠ステージの割合',
+            container: true,
+            label: '睡眠ステージの割合のグラフ、深い睡眠 '
+                '${night.spanMinutes == 0 ? 0 : (by[SleepStage.deep]! * 100 / night.spanMinutes).round()}%',
+            excludeSemantics: true,
             child: Row(children: [
               for (final s in order)
                 if (by[s]! > 0)
@@ -244,7 +268,11 @@ class _StageGrid extends StatelessWidget {
       final m = by[it.$1]!;
       final pct = span == 0 ? 0 : (m * 100 / span).round();
       return Expanded(
-        child: CardBox(
+        child: Semantics(
+          container: true,
+          label: '${it.$2} ${stageDuration(m)}、$pct%',
+          excludeSemantics: true,
+          child: CardBox(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -279,6 +307,7 @@ class _StageGrid extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       );
     }

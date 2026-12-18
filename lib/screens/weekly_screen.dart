@@ -76,8 +76,7 @@ class _WeeklyRowState extends State<WeeklyRow> {
                     snap.hasData
                         ? weekSentence(snap.data!.$1, snap.data!.$2)
                         : '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    // Wraps with large text, so the number stays.
                     style: const TextStyle(fontSize: 14, color: Tk.grey1),
                   ),
                 ),

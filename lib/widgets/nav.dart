@@ -7,7 +7,9 @@ Route<T> pushRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: Tk.push,
   reverseTransitionDuration: Tk.push,
   pageBuilder: (_, _, _) => page,
-  transitionsBuilder: (_, a, _, child) {
+  transitionsBuilder: (context, a, _, child) {
+    // Reduced motion: the page is simply there, no slide or fade.
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     final c = CurvedAnimation(parent: a, curve: Tk.pushCurve);
     return FadeTransition(
       opacity: c,
@@ -27,8 +29,10 @@ Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: const Duration(milliseconds: 300),
   reverseTransitionDuration: const Duration(milliseconds: 300),
   pageBuilder: (_, _, _) => page,
-  transitionsBuilder: (_, a, _, child) =>
-      FadeTransition(opacity: a, child: child),
+  transitionsBuilder: (context, a, _, child) =>
+      MediaQuery.disableAnimationsOf(context)
+          ? child
+          : FadeTransition(opacity: a, child: child),
 );
 
 /// Opens a session (walk, breathing) from its start page. A session
@@ -49,6 +53,7 @@ class BackCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: '戻る',
     child: GestureDetector(

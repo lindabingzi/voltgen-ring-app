@@ -80,7 +80,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         const Text(
           'リングをつけて眠るだけ。\n毎朝、昨夜の眠りをお伝えします。',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, height: 24 / 15, color: Tk.grey2),
+          style: TextStyle(fontSize: 15, height: 24 / 15, color: Tk.grey3),
         ),
         const SizedBox(height: 36),
       ],

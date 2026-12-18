@@ -274,6 +274,20 @@ enum Metric {
   }
 }
 
+extension MetricSpeech on Metric {
+  /// Value as a screen reader says it, with the unit: 「6 時間 21 分」,
+  /// not 「6:21」, which reads as a clock time.
+  String spoken(num? v, {DayMetrics? day}) {
+    if (v == null) return '記録なし';
+    if (this == Metric.sleep) {
+      final m = v.round();
+      return '${m ~/ 60} 時間 ${m % 60} 分';
+    }
+    final s = format(v, day: day);
+    return unit.isEmpty ? s : '$s $unit';
+  }
+}
+
 String grouped(int n) => n.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+$)'),
   (m) => '${m[1]},',

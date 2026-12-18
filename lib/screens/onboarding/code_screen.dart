@@ -143,13 +143,15 @@ class _CodeScreenState extends State<CodeScreen> {
               : '$shown に\nSMS で 6 桁のコードを送りました。',
         ),
         const SizedBox(height: 28),
-        Semantics(
-          label: '確認コード',
-          child: GestureDetector(
+        GestureDetector(
           onTap: _focus.requestFocus,
+          // The text field below is what screen readers focus and type
+          // into; the boxes only draw its digits.
+          excludeFromSemantics: true,
           child: Stack(
             children: [
-              Row(
+              ExcludeSemantics(
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (var i = 0; i < 6; i++)
@@ -164,10 +166,16 @@ class _CodeScreenState extends State<CodeScreen> {
                     ),
                 ],
               ),
+              ),
               Positioned.fill(
+                // Invisible, but still in the semantics tree: VoiceOver
+                // and TalkBack can focus it and type the code.
                 child: Opacity(
                   opacity: 0,
-                  child: TextField(
+                  alwaysIncludeSemantics: true,
+                  child: Semantics(
+                    label: '確認コード 6 桁',
+                    child: TextField(
                     key: const Key('code-field'),
                     controller: _code,
                     focusNode: _focus,
@@ -184,11 +192,11 @@ class _CodeScreenState extends State<CodeScreen> {
                     onChanged: (_) => setState(() => _error = null),
                     decoration: const InputDecoration(border: InputBorder.none),
                   ),
+                  ),
                 ),
               ),
             ],
           ),
-        ),
         ),
         if (_error != null)
           Padding(

@@ -282,6 +282,10 @@ class _ChartCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text.rich(
               key: const ValueKey('detail-big'),
+              semanticsLabel: k.spoken(
+                big,
+                day: DayMetrics(day: today.day, bpDia: dia),
+              ),
               TextSpan(
                 children: [
                   TextSpan(
@@ -309,6 +313,7 @@ class _ChartCard extends StatelessWidget {
             if (hourly || range != DetailRange.day) ...[
               const SizedBox(height: 16),
               BarChart(
+                semanticsLabel: _chartLabel(k, bars),
                 values: bars,
                 labels: labels,
                 color: k.color,
@@ -320,6 +325,15 @@ class _ChartCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One short line for the chart: its highest bar.
+String _chartLabel(Metric k, List<num?> bars) {
+  final v = bars.whereType<num>();
+  if (v.isEmpty) return '${k.label}のグラフ、記録なし';
+  final hi = v.reduce(math.max);
+  return '${k.label}のグラフ、${k == Metric.sleep ? '最長' : '最高'} '
+      '${k.spoken(hi)}';
 }
 
 /// A value the ring gives nothing for yet.
@@ -376,7 +390,12 @@ class BarChart extends StatelessWidget {
     required this.color,
     this.zeroBased = true,
     this.height = 140,
+    this.semanticsLabel,
   });
+
+  /// The whole chart as one short line for screen readers. The bars
+  /// and axis labels are not read one by one.
+  final String? semanticsLabel;
   final List<num?> values;
   final List<String> labels;
   final Color color;
@@ -397,7 +416,11 @@ class BarChart extends StatelessWidget {
     final gap = values.length > 12 ? 3.0 : 12.0;
     final radius = values.length > 12 ? 2.0 : 6.0;
     final hasLabels = labels.any((l) => l.isNotEmpty);
-    return Column(
+    return Semantics(
+      container: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: Column(
       children: [
         SizedBox(
           height: height,
@@ -451,6 +474,7 @@ class BarChart extends StatelessWidget {
           ),
         ],
       ],
+      ),
     );
   }
 }
