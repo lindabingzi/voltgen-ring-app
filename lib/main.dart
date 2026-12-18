@@ -177,9 +177,24 @@ class _VoltgenAppState extends State<VoltgenApp> {
   void _showSetup() =>
       _nav.currentState?.pushAndRemoveUntil(_fade(_newSetup()), (_) => false);
 
+  /// The ログアウト or 削除 that is running. The account page can be left
+  /// and opened again meanwhile: a second one waits for the first.
+  Future<void>? _leaving;
+
+  Future<void> _once(Future<void> Function() run) {
+    final running = _leaving;
+    if (running != null) return running;
+    final next = run();
+    _leaving = next;
+    next.whenComplete(() => _leaving = null).ignore();
+    return next;
+  }
+
+  Future<void> _signOut() => _once(_doSignOut);
+
   /// ログアウト: sign-in and pairing go, so the setup can pair again.
   /// Records, settings and cycle records stay on the phone.
-  Future<void> _signOut() async {
+  Future<void> _doSignOut() async {
     final ring = _ring;
     if (ring is RingPairing) {
       // A ring that could not be unpaired can still be skipped in setup.
@@ -195,17 +210,32 @@ class _VoltgenAppState extends State<VoltgenApp> {
 
   /// アカウントを削除: see [eraseEverything]. Throws, with the app as it
   /// was, when something could not be removed.
-  Future<void> _delete() async {
+  Future<void> _delete() => _once(_doDelete);
+
+  Future<void> _doDelete() async {
     final ring = _ring;
-    await eraseEverything(
-      saved: widget.saved,
-      pairing: ring is RingPairing ? ring as RingPairing : null,
-      deleteRecords: widget.deleteRecords,
-      forgetInMemory: () {
-        _profile.clear();
-        appSettings.restore(const {});
-      },
-    );
+    final pairing = ring is RingPairing ? ring as RingPairing : null;
+    try {
+      await eraseEverything(
+        saved: widget.saved,
+        pairing: pairing,
+        deleteRecords: widget.deleteRecords,
+        forgetInMemory: () {
+          _profile.clear();
+          appSettings.restore(const {});
+        },
+      );
+    } catch (_) {
+      // Stopped after the ring was let go: its name must go with it.
+      if (pairing != null) {
+        try {
+          if (await pairing.boundId() == null) _profile.setRingName(null);
+        } catch (e) {
+          debugPrint('delete: binding unknown ($e)');
+        }
+      }
+      rethrow;
+    }
     // The ring wrote to a file that is gone now: it needs a new store.
     final reopen = widget.reopenRing;
     if (reopen != null) {
