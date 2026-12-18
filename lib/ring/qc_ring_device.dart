@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +8,7 @@ import 'models.dart';
 import 'ring_device.dart';
 import 'ring_store.dart';
 import 'sleep_codec.dart';
+import 'vitals_codec.dart';
 
 /// A ring found by a scan.
 class RingCandidate {
@@ -44,6 +46,7 @@ class QcRingDevice implements RingDevice, RingPairing {
   QcRingDevice({
     required this.store,
     required this.platform,
+    this.commandTimeout = const Duration(seconds: 20),
     MethodChannel? methods,
     EventChannel? events,
   })  : _methods = methods ?? const MethodChannel(channelName),
@@ -58,6 +61,11 @@ class QcRingDevice implements RingDevice, RingPairing {
 
   final RingStore store;
   final RingPlatform platform;
+
+  /// How long one read may take. The Android bridge gives up after 15 s;
+  /// the iOS SDK has no limit of its own, and a read that never answers
+  /// would leave the status on syncing for good.
+  final Duration commandTimeout;
   final MethodChannel _methods;
   final EventChannel _events;
   late final StreamSubscription<Object?> _sub;
@@ -66,10 +74,17 @@ class QcRingDevice implements RingDevice, RingPairing {
   final _scanCtl = StreamController<RingCandidate>.broadcast();
   RingStatus _status = const RingStatus(link: RingLink.disconnected);
   bool _syncing = false;
+  Future<void>? _syncRun;
+  int _scanRun = 0;
+
+  /// What went wrong with steps, heart rate or HRV in the last sync, by
+  /// channel method. Empty when all three were read.
+  Map<String, Object> get lastVitalsErrors => Map.unmodifiable(_vitalsErrors);
+  final _vitalsErrors = <String, Object>{};
 
   void _emit(RingStatus s) {
     _status = s;
-    _statusCtl.add(s);
+    if (!_statusCtl.isClosed) _statusCtl.add(s);
   }
 
   void _onEvent(Object? e) {
@@ -118,15 +133,22 @@ class QcRingDevice implements RingDevice, RingPairing {
     late StreamController<List<RingCandidate>> out;
     StreamSubscription<RingCandidate>? sub;
     Timer? stop;
+    var run = 0;
     Future<void> end() async {
       stop?.cancel();
       await sub?.cancel();
-      await _methods.invokeMethod<void>('stopScan');
+      // A newer scan owns the radio now; stopping here would end it.
+      if (run == _scanRun) {
+        try {
+          await _methods.invokeMethod<void>('stopScan');
+        } catch (_) {}
+      }
       if (!out.isClosed) await out.close();
     }
 
     out = StreamController<List<RingCandidate>>(
       onListen: () async {
+        run = ++_scanRun;
         sub = _scanCtl.stream.listen((c) {
           if (c.name.isEmpty) return;
           found[c.id] = c;
@@ -135,19 +157,40 @@ class QcRingDevice implements RingDevice, RingPairing {
           out.add(list);
         });
         stop = Timer(timeout, end);
-        await _methods.invokeMethod<void>('scan');
+        try {
+          await _methods.invokeMethod<void>('scan');
+        } catch (e, st) {
+          if (!out.isClosed) out.addError(e, st);
+        }
       },
       onCancel: end,
     );
     return out.stream;
   }
 
+  /// The status leaves connected as soon as this is called, so a listener
+  /// waiting for connected gets the new link, not the one before it.
   @override
-  Future<void> connect(String id) =>
-      _methods.invokeMethod<void>('connect', {'id': id});
+  Future<void> connect(String id) async {
+    final before = _status;
+    _emit(RingStatus(
+        link: RingLink.connecting,
+        batteryPercent: before.batteryPercent,
+        name: before.name));
+    try {
+      await _methods.invokeMethod<void>('connect', {'id': id});
+    } catch (_) {
+      if (_status.link == RingLink.connecting) _emit(before);
+      rethrow;
+    }
+  }
 
   @override
-  Future<void> forget() => _methods.invokeMethod<void>('forget');
+  Future<void> forget() async {
+    await _methods.invokeMethod<void>('forget');
+    // Name and battery belonged to the ring that is gone.
+    _emit(const RingStatus(link: RingLink.disconnected));
+  }
 
   @override
   Future<String?> boundId() => _methods.invokeMethod<String>('boundId');
@@ -158,11 +201,16 @@ class QcRingDevice implements RingDevice, RingPairing {
     if (id != null && id.isNotEmpty) await connect(id);
   }
 
-  /// Pulls battery and the ring's sleep history into [store].
-  /// Throws if the ring is not connected or a read fails.
+  /// Pulls battery, the ring's sleep history and its steps, heart rate
+  /// and HRV into [store]. Throws if the ring is not connected or the
+  /// battery or a sleep read fails; steps, heart rate and HRV are read on
+  /// a best effort (see [lastVitalsErrors]). A call made while a sync
+  /// runs joins that sync and gets its result.
   @override
-  Future<void> sync() async {
-    if (_syncing) return;
+  Future<void> sync() =>
+      _syncRun ??= _sync().whenComplete(() => _syncRun = null);
+
+  Future<void> _sync() async {
     if (_status.link != RingLink.connected) {
       throw StateError('ring not connected');
     }
@@ -172,18 +220,21 @@ class QcRingDevice implements RingDevice, RingPairing {
         batteryPercent: _status.batteryPercent,
         name: _status.name));
     try {
-      final battery = await _methods.invokeMethod<int>('battery');
+      final battery =
+          await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
       _status = RingStatus(
           link: RingLink.syncing, batteryPercent: battery, name: _status.name);
       // The SDK wants one request at a time.
       for (var i = 0; i < historyDays; i++) {
         final raw = await _methods
-            .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i});
+            .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})
+            .timeout(commandTimeout);
         final night = decodeNight(
             platform, [for (final m in raw ?? const []) RawSleepSegment.fromWire(m)]);
         if (night != null) await store.putNight(nightDay(night), night);
       }
       await store.setMeta('last_sync', DateTime.now().toIso8601String());
+      await _syncVitals();
     } finally {
       _syncing = false;
       _emit(RingStatus(
@@ -195,11 +246,96 @@ class QcRingDevice implements RingDevice, RingPairing {
     }
   }
 
-  /// Sleep comes from the local store. Heart rate, HRV and steps are not
-  /// bridged yet.
+  static DateTime _today() => dateOnly(clock.now());
+
+  /// Reads one metric for each day the ring holds, one request at a time.
+  /// The first failure ends this metric for this sync: a ring that does
+  /// not answer would otherwise cost a timeout per day. What was read
+  /// before it is kept.
+  Future<void> _eachDay<T>(
+    String method,
+    void Function(T raw, DateTime day) keep,
+  ) async {
+    for (var i = 0; i < historyDays; i++) {
+      final today = _today();
+      try {
+        final raw = await _methods
+            .invokeMethod<Object?>(method, {'dayIndex': i})
+            .timeout(commandTimeout) as T;
+        // Past midnight the same index means another day.
+        if (_today() != today) throw StateError('day changed during read');
+        keep(raw, DateTime(today.year, today.month, today.day - i));
+      } catch (e) {
+        _vitalsErrors[method] = e;
+        debugPrint('ring $method read failed (day $i): $e');
+        return;
+      }
+    }
+  }
+
+  /// Steps, heart rate and HRV, after sleep so the nights are in the
+  /// store. Never throws: one metric failing must not lose the others or
+  /// the sleep already saved.
+  Future<void> _syncVitals() async {
+    _vitalsErrors.clear();
+    final steps = <DateTime, StepsDay>{};
+    final hr = <VitalSample>[], hrv = <VitalSample>[];
+    final hrDays = <DateTime>{}, hrvDays = <DateTime>{};
+
+    await _eachDay<List<Object?>?>('steps', (raw, day) {
+      final s = decodeSteps(
+          platform, [for (final m in raw ?? const []) if (m is Map) m], day);
+      if (s != null) steps[s.day] = s;
+    });
+    await _eachDay<Map<Object?, Object?>?>('heartRate', (raw, day) {
+      final d = decodeHeartRate(platform, raw, day);
+      if (d.samples.isEmpty) return;
+      hrDays.add(d.day);
+      hr.addAll(d.samples);
+    });
+    await _eachDay<Map<Object?, Object?>?>('hrv', (raw, day) {
+      final d = decodeHrv(platform, raw, day);
+      if (d.samples.isEmpty) return;
+      hrvDays.add(d.day);
+      hrv.addAll(d.samples);
+    });
+
+    try {
+      for (final day in {...steps.keys, ...hrDays, ...hrvDays}) {
+        final night = await store.night(day);
+        final s = steps[day];
+        await store.putVitals(DayVitals(
+          day: day,
+          steps: s?.steps,
+          caloriesRaw: s?.caloriesRaw,
+          distanceMeters: s?.distanceMeters,
+          restingHeartRate: hrDays.contains(day)
+              ? restingHeartRate(hr, day: day, night: night)
+              : null,
+          hrvMs: hrvDays.contains(day)
+              ? hrvFor(hrv, day: day, night: night)
+              : null,
+        ));
+      }
+    } catch (e) {
+      _vitalsErrors['store'] = e;
+      debugPrint('ring vitals save failed: $e');
+    }
+  }
+
+  /// Everything comes from the local store. Resting heart rate, HRV and
+  /// steps are null for a day the ring gave nothing for.
   @override
-  Future<DailySummary> summaryFor(DateTime day) async =>
-      DailySummary(day: day, night: await store.night(day));
+  Future<DailySummary> summaryFor(DateTime day) async {
+    final v = await store.vitals(day);
+    return DailySummary(
+      day: day,
+      night: await store.night(day),
+      restingHeartRate: v?.restingHeartRate,
+      hrvMs: v?.hrvMs,
+      steps: v?.steps,
+    );
+  }
 
   Future<void> dispose() async {
     await _sub.cancel();
@@ -229,8 +365,13 @@ Future<QcRingDevice> openQcRing() async {
     }
   });
   final bound = await ring.boundId();
-  if (bound != null && bound.isNotEmpty && await ring.requestPermission()) {
-    await ring.resume();
+  // A failed reconnect must not keep the app from starting.
+  try {
+    if (bound != null && bound.isNotEmpty && await ring.requestPermission()) {
+      await ring.resume();
+    }
+  } catch (e) {
+    debugPrint('ring resume failed: $e');
   }
   return ring;
 }

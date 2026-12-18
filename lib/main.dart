@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'device_auth.dart';
 import 'profile.dart';
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
@@ -8,11 +12,14 @@ import 'ring/qc_ring_device.dart';
 import 'ring/qc_ring_setup.dart';
 import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
+import 'screens/cycle_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/me_screen.dart';
 import 'screens/onboarding/setup_flow.dart';
 import 'screens/onboarding/setup_services.dart';
+import 'screens/settings/settings_state.dart';
 import 'screens/sleep_screen.dart';
+import 'store/app_state.dart';
 import 'theme/look.dart';
 import 'theme/tokens.dart';
 import 'widgets/tab_icon.dart';
@@ -22,16 +29,27 @@ import 'widgets/tab_icon.dart';
 Future<void> main() async {
   const real = bool.fromEnvironment('REAL_RING');
   WidgetsFlutterBinding.ensureInitialized();
+  final saved = await AppState.open();
+  final profile = Profile.fromJson(saved[AppState.profileKey]);
+  appSettings.restore(saved[AppState.settingsKey]);
+  saved.follow(AppState.settingsKey, appSettings, appSettings.toJson);
   if (!real) {
-    runApp(VoltgenApp(ring: MockRingDevice(), showSetup: true));
+    runApp(VoltgenApp(
+      ring: MockRingDevice(),
+      showSetup: !profile.setupDone,
+      profile: profile,
+      saved: saved,
+    ));
     return;
   }
   final ring = await openQcRing();
   final bound = await ring.boundId();
   runApp(VoltgenApp(
     ring: ring,
-    showSetup: bound == null || bound.isEmpty,
+    showSetup: !profile.setupDone || bound == null || bound.isEmpty,
     ringSetup: QcRingSetup(pairing: ring, device: ring),
+    profile: profile,
+    saved: saved,
   ));
 }
 
@@ -46,9 +64,13 @@ class VoltgenApp extends StatefulWidget {
     this.auth,
     this.ringSetup,
     this.profile,
+    this.saved,
   });
   final RingDevice ring;
   final DateTime? now;
+
+  /// What was kept from earlier launches, and where changes are written.
+  final AppState? saved;
 
   /// A known last period start. Implies a woman's profile.
   final CycleInfo? cycle;
@@ -69,6 +91,12 @@ class VoltgenApp extends StatefulWidget {
 class _VoltgenAppState extends State<VoltgenApp> {
   late final Profile _profile = widget.profile ??
       Profile(gender: widget.cycle != null ? Gender.female : null);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.saved?.follow(AppState.profileKey, _profile, _profile.toJson);
+  }
 
   // Built once: the setup keeps its answers while the app rebuilds.
   late final Widget _setup = SetupFlow(
@@ -96,12 +124,23 @@ class _VoltgenAppState extends State<VoltgenApp> {
     }
   }
 
-  Widget _shell() => Shell(
-        ring: widget.ring,
-        today: widget.now ?? DateTime.now(),
-        cycle: widget.cycle,
-        profile: _profile,
-      );
+  Widget _shell() => widget.now != null
+      ? Shell(
+          ring: widget.ring,
+          today: widget.now!,
+          cycle: widget.cycle,
+          profile: _profile,
+          saved: widget.saved,
+        )
+      : _LiveDay(
+          builder: (today) => Shell(
+            ring: widget.ring,
+            today: today,
+            cycle: widget.cycle,
+            profile: _profile,
+            saved: widget.saved,
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +161,57 @@ class _VoltgenAppState extends State<VoltgenApp> {
   }
 }
 
+/// Follows the calendar: the day moves on at midnight and when the app
+/// comes back from the background, so the morning never shows yesterday.
+class _LiveDay extends StatefulWidget {
+  const _LiveDay({required this.builder});
+  final Widget Function(DateTime today) builder;
+
+  @override
+  State<_LiveDay> createState() => _LiveDayState();
+}
+
+class _LiveDayState extends State<_LiveDay> with WidgetsBindingObserver {
+  DateTime _today = clock.now();
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _arm();
+  }
+
+  void _arm() {
+    _midnight?.cancel();
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+        next.difference(now) + const Duration(seconds: 1), _check);
+  }
+
+  void _check() {
+    final now = clock.now();
+    if (!DateUtils.isSameDay(now, _today)) setState(() => _today = now);
+    _arm();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_today);
+}
+
 class Shell extends StatefulWidget {
   const Shell({
     super.key,
@@ -129,11 +219,13 @@ class Shell extends StatefulWidget {
     required this.today,
     this.cycle,
     this.profile,
+    this.saved,
   });
   final RingDevice ring;
   final DateTime today;
   final CycleInfo? cycle;
   final Profile? profile;
+  final AppState? saved;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -144,7 +236,22 @@ class _ShellState extends State<Shell> {
   final _seen = {0};
   // Always there, so what she recorded survives a change of 性別; shown
   // only for a woman's profile.
-  late CycleStore _cycle = CycleStore(widget.cycle, today: widget.today);
+  late CycleStore _cycle = _openCycle();
+
+  /// What she recorded earlier comes back; every change is written.
+  CycleStore _openCycle() {
+    final store = CycleStore(
+      widget.cycle,
+      today: widget.today,
+      authenticate: () => deviceAuthenticate(reason: cycleUnlockReason),
+    );
+    final saved = widget.saved;
+    if (saved != null) {
+      store.restore(saved[AppState.cycleKey]);
+      saved.follow(AppState.cycleKey, store, store.toJson);
+    }
+    return store;
+  }
   late final Profile _profile =
       widget.profile ?? Profile(gender: widget.cycle != null ? Gender.female : null);
 
@@ -161,7 +268,7 @@ class _ShellState extends State<Shell> {
     super.didUpdateWidget(old);
     if (old.cycle != widget.cycle) {
       _cycle.dispose();
-      _cycle = CycleStore(widget.cycle, today: widget.today);
+      _cycle = _openCycle();
       if (widget.profile == null && widget.cycle != null) {
         _profile.setGender(Gender.female);
       }
@@ -185,7 +292,12 @@ class _ShellState extends State<Shell> {
           today: widget.today,
           cycle: _profile.gender == Gender.female ? _cycle : null),
       SleepScreen(ring: widget.ring, day: widget.today),
-      ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
+      // Workouts: demo rows for the mock ring only; saved sessions come
+      // from the WorkoutStore that ActivityScreen opens itself.
+      ActivityScreen(
+        today: widget.today,
+        recent: widget.ring is MockRingDevice ? fixtureWorkouts() : const [],
+      ),
       MeScreen(ring: widget.ring, today: widget.today, profile: _profile),
     ];
     return Scaffold(
@@ -241,6 +353,11 @@ class _ShellState extends State<Shell> {
                             const SizedBox(height: 4),
                             Text(
                               _tabs[i],
+                              maxLines: 1,
+                              // The bar has a fixed height: labels grow
+                              // only as far as it has room.
+                              textScaler: MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.3),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: i == _tab

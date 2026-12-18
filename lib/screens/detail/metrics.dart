@@ -232,9 +232,12 @@ enum Metric {
   /// Value as shown, without the unit.
   String format(num? v, {DayMetrics? day}) {
     if (v == null) return '—';
+    final min = v.round();
+    // Rounded first, so −0.04 is +0.0 and not −0.0.
+    final tenths = (v * 10).round();
     return switch (this) {
-      sleep => '${v ~/ 60}:${(v.round() % 60).toString().padLeft(2, '0')}',
-      temp => '${v >= 0 ? '+' : '−'}${v.abs().toStringAsFixed(1)}',
+      sleep => '${min ~/ 60}:${(min % 60).toString().padLeft(2, '0')}',
+      temp => '${tenths >= 0 ? '+' : '−'}${(tenths.abs() / 10).toStringAsFixed(1)}',
       stress => v < 40 ? '低め' : (v < 60 ? 'ふつう' : '高め'),
       distance => v.toStringAsFixed(1),
       bp => day?.bpDia == null ? '${v.round()}' : '${v.round()}/${day!.bpDia}',
@@ -247,6 +250,11 @@ String grouped(int n) => n.toString().replaceAllMapped(
   RegExp(r'(\d)(?=(\d{3})+$)'),
   (m) => '${m[1]},',
 );
+
+num? total(Iterable<num?> xs) {
+  final v = xs.whereType<num>();
+  return v.isEmpty ? null : v.reduce((a, b) => a + b);
+}
 
 double? average(Iterable<num?> xs) {
   final v = xs.whereType<num>().toList();

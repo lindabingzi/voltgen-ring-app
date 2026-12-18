@@ -1,10 +1,11 @@
 package jp.voltgen.voltgen_ring
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import jp.voltgen.voltgen_ring.ring.RingBridge
 
-class MainActivity : FlutterActivity() {
+// A FragmentActivity: the device unlock prompt (local_auth) needs one.
+class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         RingBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)

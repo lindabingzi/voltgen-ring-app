@@ -34,7 +34,16 @@ class WeeklyRow extends StatefulWidget {
 }
 
 class _WeeklyRowState extends State<WeeklyRow> {
-  late final Future<(int, int)> _avg = weekAverages(widget.ring, widget.today);
+  late Future<(int, int)> _avg = weekAverages(widget.ring, widget.today);
+
+  @override
+  void didUpdateWidget(WeeklyRow old) {
+    super.didUpdateWidget(old);
+    if (old.ring != widget.ring ||
+        !DateUtils.isSameDay(old.today, widget.today)) {
+      _avg = weekAverages(widget.ring, widget.today);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

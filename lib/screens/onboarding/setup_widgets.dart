@@ -13,6 +13,10 @@ const _h1 = TextStyle(
 );
 const _lead = TextStyle(fontSize: 15, height: 23 / 15, color: Tk.grey1);
 
+/// False once another page covers [context]'s page. Checked before a push
+/// so that a second tap, or a slow answer, cannot open a page twice.
+bool onTop(BuildContext context) => ModalRoute.of(context)?.isCurrent ?? true;
+
 /// Push for sub-pages (login, code entry): slide in from the right.
 Route<T> pushRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: Tk.push,
@@ -237,12 +241,19 @@ class Pill extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                   ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
+                  // Shrinks instead of overflowing with large text on a
+                  // narrow phone.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: fg,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -341,7 +352,9 @@ class FootNote extends StatelessWidget {
   );
 }
 
-/// White card holding label / value rows of equal height.
+/// White card holding label / value rows of equal height. A row grows
+/// only when its text does not fit one line (narrow phone, large text):
+/// nothing is cut off.
 class InfoRows extends StatelessWidget {
   const InfoRows(this.rows, {super.key});
   final List<(String, String)> rows;
@@ -358,28 +371,34 @@ class InfoRows extends StatelessWidget {
         children: [
           for (var i = 0; i < rows.length; i++)
             Container(
-              height: 50,
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 50),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 border: i == 0
                     ? null
                     : const Border(top: BorderSide(color: Tk.line, width: .5)),
               ),
-              child: Row(
-                children: [
-                  Text(
-                    rows[i].$1,
-                    style: const TextStyle(fontSize: 15, color: Tk.ink),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
+              // The value moves under the label when both do not fit.
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      rows[i].$1,
+                      style: const TextStyle(fontSize: 15, color: Tk.ink),
+                    ),
+                    Text(
                       rows[i].$2,
-                      textAlign: TextAlign.right,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 15, color: Tk.grey1),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
         ],

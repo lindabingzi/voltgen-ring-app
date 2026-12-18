@@ -11,13 +11,35 @@ enum ContactKind { email, phone }
 final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 final _mobile = RegExp(r'^0[789]0\d{8}$');
 
+/// Full-width letters, digits and signs (０ ＠ ． －) as typed with a
+/// Japanese keyboard, turned into the plain ones.
+String toHalfWidth(String s) => String.fromCharCodes([
+  for (final c in s.runes) c >= 0xFF01 && c <= 0xFF5E ? c - 0xFEE0 : c,
+]);
+
+/// Applies [toHalfWidth] while typing. One character stays one character,
+/// so the cursor does not move.
+class HalfWidthFormatter extends TextInputFormatter {
+  const HalfWidthFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(text: toHalfWidth(newValue.text));
+}
+
 /// Normalised value, or null when it is not a valid address / number.
+/// A phone number may come as 090-1234-5678, +81 90 1234 5678 or, after
+/// the +81 shown in the field, without its leading 0.
 String? parseContact(ContactKind k, String raw) {
   if (k == ContactKind.email) {
-    final v = raw.trim();
+    final v = toHalfWidth(raw).trim();
     return _email.hasMatch(v) ? v : null;
   }
-  final d = raw.replaceAll(RegExp(r'\D'), '');
+  var d = toHalfWidth(raw).replaceAll(RegExp(r'\D'), '');
+  if (d.length > 11 && d.startsWith('81')) d = d.substring(2);
+  if (d.length == 10 && !d.startsWith('0')) d = '0$d';
   return _mobile.hasMatch(d) ? d : null;
 }
 
@@ -36,6 +58,7 @@ class _ContactScreenState extends State<ContactScreen> {
   final _focus = FocusNode();
   bool _touched = false;
   bool _sending = false;
+  bool _failed = false;
 
   bool get _mail => widget.kind == ContactKind.email;
   String? get _value => parseContact(widget.kind, _text.text);
@@ -44,9 +67,10 @@ class _ContactScreenState extends State<ContactScreen> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus && _text.text.isNotEmpty) {
-        setState(() => _touched = true);
-      }
+      // Also redraws the outline, which follows the focus.
+      setState(() {
+        if (!_focus.hasFocus && _text.text.isNotEmpty) _touched = true;
+      });
     });
   }
 
@@ -59,12 +83,24 @@ class _ContactScreenState extends State<ContactScreen> {
 
   Future<void> _send() async {
     final v = _value;
-    if (v == null) return;
-    setState(() => _sending = true);
+    if (v == null || _sending) return;
+    setState(() {
+      _sending = true;
+      _failed = false;
+    });
     final auth = widget.flow.auth;
-    await (_mail ? auth.sendEmailCode(v) : auth.sendSmsCode(v));
+    var sent = true;
+    try {
+      await (_mail ? auth.sendEmailCode(v) : auth.sendSmsCode(v));
+    } catch (_) {
+      sent = false;
+    }
     if (!mounted) return;
-    setState(() => _sending = false);
+    setState(() {
+      _sending = false;
+      _failed = !sent;
+    });
+    if (!sent || !onTop(context)) return;
     Navigator.of(context).push(
       pushRoute<void>(
         CodeScreen(flow: widget.flow, kind: widget.kind, target: v),
@@ -142,11 +178,13 @@ class _ContactScreenState extends State<ContactScreen> {
                   inputFormatters: _mail
                       ? null
                       : [
-                          FilteringTextInputFormatter.allow(RegExp(r'[\d -]')),
-                          LengthLimitingTextInputFormatter(13),
+                          const HalfWidthFormatter(),
+                          FilteringTextInputFormatter.allow(RegExp(r'[\d +-]')),
+                          // +81 090-1234-5678
+                          LengthLimitingTextInputFormatter(17),
                         ],
                   autocorrect: false,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _failed = false),
                   onSubmitted: (_) => _send(),
                   style: const TextStyle(fontSize: 17, color: Tk.ink),
                   decoration: InputDecoration(
@@ -160,11 +198,15 @@ class _ContactScreenState extends State<ContactScreen> {
             ],
           ),
         ),
-        if (showErr)
+        if (showErr || _failed)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
-              _mail ? 'メールアドレスの形式をご確認ください' : '070・080・090 から始まる 11 桁をご確認ください',
+              _failed
+                  ? '送信できませんでした。もう一度お試しください'
+                  : _mail
+                  ? 'メールアドレスの形式をご確認ください'
+                  : '070・080・090 から始まる 11 桁をご確認ください',
               style: const TextStyle(fontSize: 13, color: Tk.alert),
             ),
           ),

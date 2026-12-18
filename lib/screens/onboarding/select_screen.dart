@@ -27,7 +27,11 @@ class _SelectScreenState extends State<SelectScreen> {
     });
     try {
       await widget.flow.rings.connect(r);
-      if (mounted) widget.flow.connected(context, r);
+      if (!mounted) return;
+      // Free the rows again: coming back from 名前 must not show a
+      // spinner that never ends.
+      setState(() => _connecting = null);
+      widget.flow.connected(context, r);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -92,8 +96,9 @@ class _RingRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onConnect,
       child: Container(
-        height: 76,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        // 76 high; taller only when large text needs more lines.
+        constraints: const BoxConstraints(minHeight: 76),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
           color: Tk.card,
           borderRadius: BorderRadius.circular(Tk.rCard),

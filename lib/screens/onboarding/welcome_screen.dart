@@ -39,9 +39,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
-  void _login() =>
-      Navigator.of(context)
-          .push(pushRoute<void>(LoginScreen(flow: widget.flow)));
+  void _login() {
+    if (!onTop(context)) return;
+    Navigator.of(context).push(pushRoute<void>(LoginScreen(flow: widget.flow)));
+  }
 
   @override
   Widget build(BuildContext context) {

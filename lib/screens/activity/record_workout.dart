@@ -1,30 +1,43 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../store/workout_store.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../../widgets/confirm.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/run_clock.dart';
+import 'sports.dart';
 
-/// Sport types the ring can label a workout with. The full vendor list has
-/// 176 entries; it is loaded from the SDK once the bridge lands. These are
-/// the ones shown first.
-const frequentSports = ['ウォーキング', 'ランニング', 'サイクリング', '筋力トレーニング', 'ヨガ', '水泳'];
+export 'sports.dart' show frequentSports;
+
+/// Hiragana and lower case match too, so a name is found while it is
+/// still being typed.
+String _fold(String s) => String.fromCharCodes([
+  for (final c in s.toUpperCase().runes)
+    c >= 0x3041 && c <= 0x3096 ? c + 0x60 : c,
+]);
 
 List<String> filterSports(List<String> all, String query) {
-  final q = query.trim();
+  final q = _fold(query.trim());
   return q.isEmpty
       ? all
       : [
           for (final s in all)
-            if (s.contains(q)) s,
+            if (_fold(s).contains(q)) s,
         ];
 }
 
 class SportPickerScreen extends StatefulWidget {
-  const SportPickerScreen({super.key, this.sports = frequentSports});
-  final List<String> sports;
+  const SportPickerScreen({super.key, this.sports, this.store});
+
+  /// Defaults to the ring's list ([allSports]).
+  final List<String>? sports;
+
+  /// Where a finished session is saved; null saves nothing.
+  final WorkoutStore? store;
 
   @override
   State<SportPickerScreen> createState() => _SportPickerScreenState();
@@ -35,7 +48,7 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final shown = filterSports(widget.sports, _query);
+    final shown = filterSports(widget.sports ?? allSports, _query);
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -79,7 +92,17 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (shown.isNotEmpty)
+            if (shown.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 28),
+                child: Center(
+                  child: Text(
+                    '見つかりませんでした',
+                    style: TextStyle(fontSize: 15, color: Tk.grey1),
+                  ),
+                ),
+              )
+            else
               CardBox(
                 child: Column(
                   children: [
@@ -90,7 +113,10 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Navigator.of(context).pushReplacement(
                             fadeRoute<void>(
-                              WorkoutRecordingScreen(sport: shown[i]),
+                              WorkoutRecordingScreen(
+                                sport: shown[i],
+                                store: widget.store,
+                              ),
                             ),
                           ),
                           child: Container(
@@ -130,12 +156,19 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
   }
 }
 
-String clockOf(Duration d) =>
-    '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+/// 0:07, 59:59, then 1:00:00.
+String clockOf(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final s = two(d.inSeconds % 60);
+  return d.inHours == 0
+      ? '${d.inMinutes}:$s'
+      : '${d.inHours}:${two(d.inMinutes % 60)}:$s';
+}
 
 class WorkoutRecordingScreen extends StatefulWidget {
-  const WorkoutRecordingScreen({super.key, required this.sport});
+  const WorkoutRecordingScreen({super.key, required this.sport, this.store});
   final String sport;
+  final WorkoutStore? store;
 
   @override
   State<WorkoutRecordingScreen> createState() => _WorkoutRecordingScreenState();
@@ -143,6 +176,7 @@ class WorkoutRecordingScreen extends StatefulWidget {
 
 class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
   final _clock = RunClock();
+  final _startedAt = clock.now();
   Timer? _tick;
 
   bool get _paused => !_clock.running;
@@ -165,15 +199,34 @@ class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
 
   void _finish() {
     _tick?.cancel();
-    Navigator.of(context).pushReplacement(
-      fadeRoute<void>(
-        WorkoutDoneScreen(sport: widget.sport, elapsed: _elapsed),
-      ),
+    final elapsed = _elapsed;
+    widget.store?.add(
+      kind: SessionKind.sport,
+      sport: widget.sport,
+      start: _startedAt,
+      duration: elapsed,
     );
+    Navigator.of(context).pushReplacement(
+      fadeRoute<void>(WorkoutDoneScreen(sport: widget.sport, elapsed: elapsed)),
+    );
+  }
+
+  Future<void> _leave() async {
+    if (await confirmDiscard(context) && mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    return PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: _body(),
+    );
+  }
+
+  Widget _body() {
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -208,12 +261,16 @@ class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
                 ],
               ),
               const Spacer(),
-              Text(
-                clockOf(_elapsed),
-                style: const TextStyle(
-                  fontSize: 84,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  clockOf(_elapsed),
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 84,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const Spacer(flex: 2),
@@ -273,6 +330,7 @@ class WorkoutDoneScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                 ),
               ),
+              if (!WorkoutStore.keeps(elapsed)) const TooShortNote(),
               const Spacer(),
               PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
             ],
@@ -281,4 +339,18 @@ class WorkoutDoneScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shown on a result screen when the session was too short to keep.
+class TooShortNote extends StatelessWidget {
+  const TooShortNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
+    child: Text(
+      '1 分未満は保存されません。',
+      style: TextStyle(fontSize: 13, color: Tk.grey1),
+    ),
+  );
 }

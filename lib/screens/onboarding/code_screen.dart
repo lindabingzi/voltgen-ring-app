@@ -37,6 +37,7 @@ class _CodeScreenState extends State<CodeScreen> {
   Timer? _timer;
   int _left = _wait;
   bool _checking = false;
+  bool _resending = false;
   String? _error;
 
   bool get _mail => widget.kind == ContactKind.email;
@@ -65,14 +66,28 @@ class _CodeScreenState extends State<CodeScreen> {
   }
 
   Future<void> _resend() async {
+    if (_resending) return;
+    _resending = true;
     final auth = widget.flow.auth;
-    await (_mail
-        ? auth.sendEmailCode(widget.target)
-        : auth.sendSmsCode(widget.target));
-    if (mounted) setState(_startTimer);
+    try {
+      await (_mail
+          ? auth.sendEmailCode(widget.target)
+          : auth.sendSmsCode(widget.target));
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _startTimer();
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = '送信できませんでした。もう一度お試しください');
+    } finally {
+      _resending = false;
+    }
   }
 
   Future<void> _verify() async {
+    if (_checking) return;
     setState(() {
       _checking = true;
       _error = null;
@@ -91,6 +106,13 @@ class _CodeScreenState extends State<CodeScreen> {
         _code.clear();
       });
       _focus.requestFocus();
+    } catch (_) {
+      // No network or a slow server: the code may well be right, keep it.
+      if (!mounted) return;
+      setState(() {
+        _checking = false;
+        _error = '確認できませんでした。もう一度お試しください';
+      });
     }
   }
 
@@ -129,12 +151,14 @@ class _CodeScreenState extends State<CodeScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (var i = 0; i < 6; i++)
-                    _Box(
-                      i < code.length ? code[i] : '',
-                      active:
-                          _focus.hasFocus &&
-                          (i == code.length || (i == 5 && code.length == 6)),
-                      error: _error != null,
+                    Flexible(
+                      child: _Box(
+                        i < code.length ? code[i] : '',
+                        active:
+                            _focus.hasFocus &&
+                            (i == code.length || (i == 5 && code.length == 6)),
+                        error: _error != null,
+                      ),
                     ),
                 ],
               ),
@@ -149,6 +173,7 @@ class _CodeScreenState extends State<CodeScreen> {
                     keyboardType: TextInputType.number,
                     autofillHints: const [AutofillHints.oneTimeCode],
                     inputFormatters: [
+                      const HalfWidthFormatter(),
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(6),
                     ],
@@ -202,7 +227,8 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 48,
+    // Up to 48 wide; six of them still fit a 320 pt screen.
+    constraints: const BoxConstraints(maxWidth: 48),
     height: 58,
     decoration: BoxDecoration(
       color: Tk.card,

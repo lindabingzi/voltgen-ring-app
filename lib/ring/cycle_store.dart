@@ -6,8 +6,7 @@ DateTime _d(DateTime t) => DateTime(t.year, t.month, t.day);
 
 /// What the user has told us about her cycle: the days a period was
 /// really there, the usual lengths the estimate is built on, and how
-/// private the page should be. Kept in memory until the local store
-/// lands.
+/// private the page should be.
 class CycleStore extends ChangeNotifier {
   /// [base] is a last period start already known (given at setup or
   /// restored). Without it the store is empty until she records a day.
@@ -24,7 +23,7 @@ class CycleStore extends ChangeNotifier {
     }
   }
 
-  final DateTime? _seed;
+  DateTime? _seed;
   int _cycleLen;
   int _periodLen;
   final _recorded = <DateTime>{};
@@ -34,11 +33,52 @@ class CycleStore extends ChangeNotifier {
   /// She set the lengths by hand; holds until the next period starts.
   bool _manual = false;
 
-  /// Device unlock (Face ID, fingerprint, passcode). Null until the
-  /// native side provides it; the lock then opens on a tap.
+  /// Device unlock (Face ID, fingerprint, passcode). Without it the
+  /// page asks the device itself.
   final Future<bool> Function()? authenticate;
 
-  static const minCycle = 21, maxCycle = 40, minPeriod = 2, maxPeriod = 10;
+  static const minCycle = CycleEstimate.minLength,
+      maxCycle = CycleEstimate.maxLength,
+      minPeriod = 2,
+      maxPeriod = 10;
+
+  static String _iso(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  static DateTime? _day(Object? v) {
+    final t = v is String ? DateTime.tryParse(v) : null;
+    return t == null ? null : _d(t);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'seed': _seed == null ? null : _iso(_seed!),
+        'cycleLength': _cycleLen,
+        'periodLength': _periodLen,
+        'manual': _manual,
+        'recorded': [for (final d in _recorded.toList()..sort()) _iso(d)],
+        'hideOnHome': _hideOnHome,
+        'lock': _lock,
+      };
+
+  /// Puts back what [toJson] wrote, replacing the current state. Values
+  /// that cannot be read are skipped.
+  void restore(Map<String, dynamic>? j) {
+    if (j == null) return;
+    _seed = _day(j['seed']);
+    final c = j['cycleLength'], p = j['periodLength'], r = j['recorded'];
+    if (c is int) _cycleLen = c.clamp(minCycle, maxCycle);
+    if (p is int) _periodLen = p.clamp(minPeriod, maxPeriod);
+    _manual = j['manual'] == true;
+    _recorded
+      ..clear()
+      ..addAll([
+        if (r is List)
+          for (final v in r) ?_day(v),
+      ]);
+    _hideOnHome = j['hideOnHome'] == true;
+    _lock = j['lock'] == true;
+    notifyListeners();
+  }
 
   bool get hideOnHome => _hideOnHome;
   bool get lock => _lock;

@@ -21,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error;
 
   Future<void> _social(SignInMethod m) async {
+    if (_busy != null) return;
     final auth = widget.flow.auth;
     setState(() {
       _busy = m;
@@ -33,7 +34,8 @@ class _LoginScreenState extends State<LoginScreen> {
         _ => auth.signInWithLine(),
       };
       if (mounted) widget.flow.signedIn(context, a);
-    } on AuthException {
+    } catch (_) {
+      // Wrong account, cancelled sheet or no network: all can be retried.
       if (mounted) {
         setState(() {
           _busy = null;
@@ -43,9 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _contact(ContactKind k) =>
-      Navigator.of(context)
-          .push(pushRoute<void>(ContactScreen(flow: widget.flow, kind: k)));
+  void _contact(ContactKind k) {
+    if (!onTop(context)) return;
+    Navigator.of(
+      context,
+    ).push(pushRoute<void>(ContactScreen(flow: widget.flow, kind: k)));
+  }
 
   @override
   Widget build(BuildContext context) {
