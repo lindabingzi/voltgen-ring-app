@@ -68,14 +68,15 @@ class AppState {
 
   static const profileKey = 'profile',
       cycleKey = 'cycle',
-      settingsKey = 'settings';
+      settingsKey = 'settings',
+      notifyKey = 'notify';
 
   /// Nothing remembered and nothing kept: tests and previews.
   factory AppState.empty() => AppState._(MemoryKeyValues(), {});
 
   static Future<AppState> load(KeyValues kv) async {
     final values = <String, Map<String, dynamic>>{};
-    for (final key in const [profileKey, cycleKey, settingsKey]) {
+    for (final key in const [profileKey, cycleKey, settingsKey, notifyKey]) {
       try {
         final raw = await kv.read(key);
         if (raw == null) continue;

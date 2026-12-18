@@ -4,6 +4,8 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'device_auth.dart';
+import 'notify/notifier.dart';
+import 'notify/notify_host.dart';
 import 'profile.dart';
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
@@ -32,6 +34,8 @@ import 'widgets/tab_icon.dart';
 /// screen says the ring is not connected.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Notifications (lib/notify): the phone's notifier; tests leave it null.
+  appNotifier = PluginNotifier();
   runApp(await startApp(real: const bool.fromEnvironment('REAL_RING')));
 }
 
@@ -303,7 +307,14 @@ class _VoltgenAppState extends State<VoltgenApp> {
       onForget: _ring is RingPairing ? (_ring as RingPairing).forget : null,
       boundId: _ring is RingPairing ? (_ring as RingPairing).boundId : null,
     );
-    return widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell);
+    // Notifications (lib/notify): schedules after syncs, opens 今週のまとめ.
+    return NotifyHost(
+      ring: _ring,
+      settings: appSettings,
+      notifier: appNotifier,
+      saved: widget.saved,
+      child: widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell),
+    );
   }
 
   @override

@@ -885,7 +885,11 @@ void main() {
     testWidgets('notices: the switch and the row each toggle once', (t) async {
       final st = AppSettings();
       await t.pumpWidget(app(NotifyScreen(settings: st)));
-      for (final n in Notice.values) {
+      final offered = [
+        for (final n in Notice.values)
+          if (n != Notice.line) n,
+      ];
+      for (final n in offered) {
         final row = find.byKey(ValueKey('notice-${n.name}'));
         final sw = find.descendant(of: row, matching: find.byType(Switch));
         await t.tap(sw);
@@ -900,7 +904,7 @@ void main() {
       await t.pumpWidget(app(NotifyScreen(key: UniqueKey(), settings: st)));
       expect(
         t.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
-        [for (final n in Notice.values) n.initial],
+        [for (final n in offered) n.initial],
       );
     });
   });
