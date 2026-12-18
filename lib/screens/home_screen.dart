@@ -22,9 +22,16 @@ String hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen(
-      {super.key, required this.ring, required this.today, this.cycle});
+      {super.key,
+      required this.ring,
+      required this.today,
+      this.cycle,
+      this.ringName});
   final RingDevice ring;
   final DateTime today;
+
+  /// The name given at setup; the ring's own name when null.
+  final String? ringName;
 
   /// Set for users who track their cycle; shows the cycle card.
   final CycleStore? cycle;
@@ -82,7 +89,8 @@ class _HomeScreenState extends State<HomeScreen> {
             // nothing but the battery.
             final Widget top = switch (link) {
               RingLink.disconnected =>
-                _OfflineCard(name: status?.name, onRetry: ring.sync),
+                _OfflineCard(
+                    name: widget.ringName ?? status?.name, onRetry: ring.sync),
               RingLink.syncing || RingLink.connecting => const _SyncingCard(),
               _ => s?.night != null
                   ? _SleepHero(s!.night!)

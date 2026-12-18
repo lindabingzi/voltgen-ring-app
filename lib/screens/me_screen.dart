@@ -42,7 +42,7 @@ class MeScreen extends StatelessWidget {
         children: [
           StreamBuilder<RingStatus>(
             stream: ring.status,
-            builder: (_, s) => _RingCard(s.data),
+            builder: (_, s) => _RingCard(s.data, name: who.ringName),
           ),
           const SizedBox(height: 12),
           _Group([
@@ -82,8 +82,11 @@ class MeScreen extends StatelessWidget {
 }
 
 class _RingCard extends StatelessWidget {
-  const _RingCard(this.status);
+  const _RingCard(this.status, {this.name});
   final RingStatus? status;
+
+  /// The name given at setup.
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +118,7 @@ class _RingCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s?.name ?? 'VOLTGEN スマートリング',
+                  Text(name ?? s?.name ?? 'VOLTGEN スマートリング',
                       style: const TextStyle(
                           fontSize: 17, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),

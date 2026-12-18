@@ -96,7 +96,7 @@ void main() {
         profile: p, saved: first));
     await t.pump();
     expect(find.text('ホーム'), findsNothing); // setup first
-    p.signedIn(SignInMethod.email, Gender.female);
+    p.signedIn(SignInMethod.email, Gender.female, ringName: 'Mochi');
     await t.pump();
 
     final second = await AppState.load(kv);
@@ -108,6 +108,11 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('ホーム'), findsOneWidget);
     expect(find.text('生理周期を記録する'), findsOneWidget);
+    expect(q.ringName, 'Mochi');
+    await t.tap(find.text('マイページ'));
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Mochi'), findsOneWidget);
+    expect(find.text('ルナ'), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   });

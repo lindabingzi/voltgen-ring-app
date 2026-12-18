@@ -103,7 +103,8 @@ class _VoltgenAppState extends State<VoltgenApp> {
     auth: widget.auth ?? FakeAuthService(),
     rings: widget.ringSetup ?? FakeRingSetup(),
     onDone: (context, result) {
-      _profile.signedIn(result.account.method, result.gender);
+      _profile.signedIn(result.account.method, result.gender,
+          ringName: result.ringName);
       Navigator.of(context).pushAndRemoveUntil(
         PageRouteBuilder<void>(
           transitionDuration: Tk.flowFade,
@@ -290,6 +291,7 @@ class _ShellState extends State<Shell> {
       HomeScreen(
           ring: widget.ring,
           today: widget.today,
+          ringName: _profile.ringName,
           cycle: _profile.gender == Gender.female ? _cycle : null),
       SleepScreen(ring: widget.ring, day: widget.today),
       // Workouts: demo rows for the mock ring only; saved sessions come

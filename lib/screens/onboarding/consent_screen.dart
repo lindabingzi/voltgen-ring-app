@@ -88,6 +88,8 @@ class _ConsentScreenState extends State<ConsentScreen> {
         const SizedBox(height: 16),
         Semantics(
           checked: _agreed,
+          enabled: true,
+          onTap: () => setState(() => _agreed = !_agreed),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _agreed = !_agreed),
