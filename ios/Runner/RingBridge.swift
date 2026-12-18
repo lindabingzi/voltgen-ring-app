@@ -8,7 +8,8 @@ import QCBandSDK
 
 /// Bridges the QC Wireless SDK (QCBandSDK) to Dart.
 ///
-/// Same channel contract as android/.../ring/RingBridge.kt and
+/// Same channel contract as android/.../ring/RingBridge.kt (scan events
+/// carry services, bluetooth events carry on, scan fails with bluetooth_off) and
 /// lib/ring/qc_ring_device.dart (setMonitor{kind, enabled, intervalMinutes?}
 /// included). The SDK does not own CoreBluetooth: this
 /// class scans and connects, then hands the peripheral to QCSDKManager.
@@ -49,6 +50,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   func onListen(withArguments arguments: Any?, eventSink: @escaping FlutterEventSink) -> FlutterError? {
     events = eventSink
+    if let c = central { emitBluetooth(c.state) }
     emitLink(ready ? "connected" : "disconnected")
     return nil
   }
@@ -66,6 +68,12 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     case "requestPermission":
       requestPermission(result)
     case "scan":
+      // Off now: say so. The scan still starts once Bluetooth is on.
+      if central?.state == .poweredOff {
+        pendingScan = true
+        result(FlutterError(code: "bluetooth_off", message: "Bluetooth is off", details: nil))
+        return
+      }
       scan()
       result(nil)
     case "stopScan":
@@ -148,7 +156,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     // Rings already connected at the system level do not advertise.
     let services = [QCBANDSDKSERVERUUID1, QCBANDSDKSERVERUUID2].map { CBUUID(string: $0) }
     for p in c.retrieveConnectedPeripherals(withServices: services) {
-      emitScan(p, rssi: nil)
+      // Found by a ring service, so it is listed as advertising it.
+      emitScan(p, rssi: nil, services: services.map { $0.uuidString })
     }
     #endif
     c.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
@@ -468,9 +477,19 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     emit(["type": "link", "link": link, "name": peripheral?.name as Any])
   }
 
-  private func emitScan(_ p: CBPeripheral, rssi: Int?) {
+  private func emitScan(_ p: CBPeripheral, rssi: Int?, services: [String]) {
     guard let name = p.name, !name.isEmpty else { return }
-    emit(["type": "scan", "id": p.identifier.uuidString, "name": name, "rssi": rssi as Any])
+    emit(["type": "scan", "id": p.identifier.uuidString, "name": name, "rssi": rssi as Any,
+          "services": services])
+  }
+
+  /// Only on and off are news; unknown, resetting and unauthorized are not.
+  private func emitBluetooth(_ state: CBManagerState) {
+    switch state {
+    case .poweredOn: emit(["type": "bluetooth", "on": true])
+    case .poweredOff: emit(["type": "bluetooth", "on": false])
+    default: break
+    }
   }
 
   private func emit(_ event: [String: Any]) {
@@ -480,6 +499,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
 extension RingBridge: CBCentralManagerDelegate {
   func centralManagerDidUpdateState(_ central: CBCentralManager) {
+    emitBluetooth(central.state)
     if let r = pendingPermission, CBManager.authorization != .notDetermined {
       pendingPermission = nil
       r(CBManager.authorization == .allowedAlways)
@@ -505,7 +525,9 @@ extension RingBridge: CBCentralManagerDelegate {
 
   func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
                       advertisementData: [String: Any], rssi RSSI: NSNumber) {
-    emitScan(peripheral, rssi: RSSI.intValue)
+    let uuids = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? [])
+      + (advertisementData[CBAdvertisementDataOverflowServiceUUIDsKey] as? [CBUUID] ?? [])
+    emitScan(peripheral, rssi: RSSI.intValue, services: uuids.map { $0.uuidString })
   }
 
   func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {

@@ -4,9 +4,14 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Application
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
 import android.bluetooth.le.ScanResult
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -53,7 +58,9 @@ import io.flutter.plugin.common.MethodChannel
  *                                    forget, boundId, battery, sleep{dayIndex},
  *                                    steps{dayIndex}, heartRate{dayIndex}, hrv{dayIndex},
  *                                    setMonitor{kind, enabled, intervalMinutes?}
- *   events   jp.voltgen/ring/events  {type: link|battery|scan, ...}
+ *   events   jp.voltgen/ring/events  {type: link|battery|scan|bluetooth, ...}
+ *            scan carries services: advertised service UUIDs (Dart keeps rings only);
+ *            bluetooth carries on: adapter on/off. scan fails with bluetooth_off.
  *
  * Sleep segments are sent raw ({start, end: unix seconds, type: SDK code});
  * Dart decodes the stage codes. Steps, heart rate and HRV are sent raw too
@@ -92,8 +99,24 @@ object RingBridge {
     private var handshakeRun = 0
     private var handshakeTimer: Runnable? = null
 
+    /**
+     * How long to wait for the SDK's service-discovered broadcast after its
+     * connected broadcast. The SDK sends connected from onServicesDiscovered
+     * and service_discovered 1 s later (BleOperateManager.bleServiceDiscovered),
+     * but skips it when the active address changed or an unbind started.
+     * Same bound as one handshake step.
+     */
+    private const val DISCOVERY_WAIT_MS = HANDSHAKE_STEP_MS
+
     /** Address of the ring the SDK reports as linked. */
     private var linkedId: String? = null
+
+    /**
+     * The ring this app wants: set by connect, or by the first link the SDK
+     * reports on its own (auto-reconnect of the bound ring). Link broadcasts
+     * of any other device are late news of a ring let go and are ignored.
+     */
+    private var targetId: String? = null
     private val scanStop = Runnable { BleScannerHelper.getInstance().stopScan(app) }
 
     fun init(application: Application) {
@@ -106,6 +129,32 @@ object RingBridge {
         )
         BleOperateManager.getInstance(application)
         BleOperateManager.getInstance().init()
+        // SDK default (BleBaseControl.DEFAULT_RECONNECT_FAILED_REMOVE_BOND) is
+        // true: after its automatic reconnects (4 by default) fail, e.g. the
+        // ring was out of range, it removes the system bond. Keep the bond;
+        // forget (unBindDevice) is the only way the app drops it.
+        BleOperateManager.getInstance().setReconnectFailedRemoveBond(false)
+        ContextCompat.registerReceiver(
+            application,
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
+                        BluetoothAdapter.STATE_ON -> emitBluetooth(true)
+                        BluetoothAdapter.STATE_OFF -> emitBluetooth(false)
+                    }
+                }
+            },
+            IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+            // System broadcasts still arrive at a receiver that is not exported.
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    private fun adapter(): BluetoothAdapter? =
+        (app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+
+    private fun emitBluetooth(on: Boolean) {
+        main.post { emit(mapOf("type" to "bluetooth", "on" to on)) }
     }
 
     fun attach(activity: Activity, messenger: BinaryMessenger) {
@@ -115,6 +164,7 @@ object RingBridge {
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
                     events = sink
+                    adapter()?.let { emit(mapOf("type" to "bluetooth", "on" to it.isEnabled)) }
                     emitLink(
                         when {
                             ready -> "connected"
@@ -137,13 +187,31 @@ object RingBridge {
 
     // region SDK callbacks
 
+    /**
+     * gatt_connected and gatt_disconnected carry the device (extra DEVICE,
+     * QCBluetoothCallbackCloneReceiver.onReceive). BLE_NO_CALLBACK also lands
+     * here as a disconnect with no device: a failure the SDK could not tie
+     * to a device (BleBaseControl.publishGattFailureIfNeeded), taken as news
+     * of the current link.
+     */
     fun onLink(device: BluetoothDevice?, connected: Boolean) {
         main.post {
+            val address = device?.address
+            val target = targetId
+            if (address != null && target != null && !address.equals(target, ignoreCase = true)) {
+                return@post
+            }
             if (connected && device != null) {
+                targetId = address
                 linkedId = device.address
                 deviceName = device.name ?: deviceName
                 saveBound(device.address)
-                // Commands wait for onServiceDiscovered.
+                // Commands wait for onServiceDiscovered; it may never come.
+                cancelHandshake()
+                val run = handshakeRun
+                val silent = Runnable { if (run == handshakeRun) giveUp() }
+                handshakeTimer = silent
+                main.postDelayed(silent, DISCOVERY_WAIT_MS)
                 emitLink("connecting")
             } else {
                 cancelHandshake()
@@ -161,6 +229,24 @@ object RingBridge {
             val run = handshakeRun
             main.postDelayed({ if (run == handshakeRun) handshake(retry = true) }, INIT_DELAY_MS)
         }
+    }
+
+    /**
+     * Lets a ring go that linked but never became ready, and reports
+     * disconnected so the status does not stay on connecting. Main thread.
+     *
+     * disconnect() is BleBaseControl.disconnectDeviceKeepBond: it clears
+     * isNeedReconnect, the reconnect and discovery timers and retry counts,
+     * stops the SDK's scan and keeps the system bond (only a bond still in
+     * progress is cancelled). The SDK does not retry on its own afterwards;
+     * the next connect from Dart starts a new request.
+     */
+    private fun giveUp() {
+        cancelHandshake()
+        ready = false
+        linkedId = null
+        BleOperateManager.getInstance().disconnect()
+        emitLink("disconnected")
     }
 
     /** Ends the wait of a handshake that is under way. Main thread. */
@@ -186,12 +272,7 @@ object RingBridge {
             if (retry) {
                 handshake(retry = false)
             } else {
-                cancelHandshake()
-                ready = false
-                linkedId = null
-                // Keeps the bond; a later connect starts from a clean link.
-                BleOperateManager.getInstance().disconnect()
-                emitLink("disconnected")
+                giveUp()
             }
         }
         handshakeTimer = silent
@@ -225,6 +306,10 @@ object RingBridge {
         when (call.method) {
             "requestPermission" -> requestPermission(result)
             "scan" -> {
+                if (adapter()?.isEnabled != true) {
+                    result.error("bluetooth_off", "Bluetooth is off", null)
+                    return
+                }
                 scan()
                 result.success(null)
             }
@@ -254,6 +339,7 @@ object RingBridge {
                     return
                 }
                 // Another ring may still be linked; its reads must not pass for this one.
+                targetId = id
                 cancelHandshake()
                 ready = false
                 emitLink("connecting")
@@ -264,6 +350,7 @@ object RingBridge {
                 cancelHandshake()
                 ready = false
                 linkedId = null
+                targetId = null
                 deviceName = null
                 BleOperateManager.getInstance().unBindDevice()
                 prefs().edit().remove(KEY_BOUND).apply()
@@ -471,8 +558,20 @@ object RingBridge {
             override fun onLeScan(device: BluetoothDevice?, rssi: Int, scanRecord: ByteArray?) {
                 val name = device?.name
                 if (device == null || name.isNullOrEmpty()) return
+                // Bonded devices the SDK adds to the results come without a record.
+                val services = scanRecord?.let {
+                    runCatching { ScanRecord.parseFromBytes(it)?.serviceUuids }.getOrNull()
+                }.orEmpty().map { it.toString() }
                 main.post {
-                    emit(mapOf("type" to "scan", "id" to device.address, "name" to name, "rssi" to rssi))
+                    emit(
+                        mapOf(
+                            "type" to "scan",
+                            "id" to device.address,
+                            "name" to name,
+                            "rssi" to rssi,
+                            "services" to services,
+                        )
+                    )
                 }
             }
         })
