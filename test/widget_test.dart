@@ -520,7 +520,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('マイページ'));
       await tester.pumpAndSettle();
-      expect(find.text('準備中'), findsOneWidget); // リングの操作
+      expect(find.text('準備中'), findsNothing); // リング opens its page
+      expect(find.text('リング'), findsOneWidget);
       await tester.tap(find.text('アカウント'));
       await tester.pumpAndSettle();
       expect(find.text('ログイン方法'), findsOneWidget);

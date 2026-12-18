@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../device_auth.dart';
+import '../privacy_cover.dart';
 import '../ring/cycle.dart';
 import '../ring/cycle_store.dart';
 import '../theme/look.dart';
@@ -128,7 +129,12 @@ class _CycleScreenState extends State<CycleScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _arm();
+    store.addListener(_secure);
+    _secure();
   }
+
+  /// Keeps a private page out of the app switcher and screenshots.
+  void _secure() => setSecureScreen(store.lock || store.hideOnHome);
 
   @override
   void didUpdateWidget(CycleScreen old) {
@@ -140,6 +146,8 @@ class _CycleScreenState extends State<CycleScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
+    store.removeListener(_secure);
+    setSecureScreen(false);
     super.dispose();
   }
 

@@ -48,6 +48,14 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A new name from マイページ; null or blank goes back to the ring's own.
+  void setRingName(String? name) {
+    final n = _name(name);
+    if (ringName == n) return;
+    ringName = n;
+    notifyListeners();
+  }
+
   void setHealthConsent(bool agreed) {
     if (healthConsent == agreed) return;
     healthConsent = agreed;

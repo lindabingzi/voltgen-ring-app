@@ -13,6 +13,8 @@ import 'settings/notify_screen.dart';
 import 'settings/settings_state.dart';
 import '../profile.dart';
 import 'settings/profile_screens.dart';
+import 'settings/ring_manage_screen.dart';
+import 'onboarding/setup_services.dart';
 
 /// マイページ has no title: it starts with the ring card. Everything that
 /// is not a daily highlight lives one level below here.
@@ -27,8 +29,16 @@ class MeScreen extends StatelessWidget {
     this.profile,
     this.onSignOut,
     this.onDelete,
+    this.ringSetup,
+    this.onForget,
   });
   final Profile? profile;
+
+  /// Pairing outside the first-run setup; null where it is not available.
+  final RingSetup? ringSetup;
+
+  /// Unpairs the ring at the device level.
+  final Future<void> Function()? onForget;
 
   /// ログアウト and アカウントを削除, done by the app.
   final Future<void> Function()? onSignOut, onDelete;
@@ -56,7 +66,12 @@ class MeScreen extends StatelessWidget {
                 onTap: () => go(MonitoringScreen(settings: st))),
             _Item(Icons.notifications_none, '通知',
                 onTap: () => go(NotifyScreen(settings: st))),
-            const _Item(Icons.touch_app_outlined, 'リングの操作', soon: true),
+            _Item(Icons.radio_button_unchecked, 'リング',
+                onTap: () => go(RingManageScreen(
+                    ring: ring,
+                    profile: who,
+                    setup: ringSetup,
+                    onForget: onForget))),
           ]),
           const SizedBox(height: 12),
           _Group([
@@ -176,11 +191,8 @@ class _Group extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item(this.icon, this.label,
-      {this.value, this.onTap, this.soon = false});
+  const _Item(this.icon, this.label, {this.value, this.onTap});
 
-  /// Not built yet: greyed, says 準備中, no chevron.
-  final bool soon;
   final IconData icon;
   final String label;
   final String? value;
@@ -227,21 +239,15 @@ class _Item extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
                 const SizedBox(width: 18),
-                Icon(icon, size: 22, color: soon ? Tk.grey2 : Tk.ink),
+                Icon(icon, size: 22, color: Tk.ink),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(label,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: soon
-                          ? _labelStyle.copyWith(color: Tk.grey2)
-                          : _labelStyle),
+                      style: _labelStyle),
                 ),
-                if (soon)
-                  const Text('準備中',
-                      style: TextStyle(fontSize: 13, color: Tk.grey2))
-                else ...[
-                  if (value != null)
+                if (value != null)
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: valueMax),
                       child: Text(value!,
@@ -250,10 +256,9 @@ class _Item extends StatelessWidget {
                           style:
                               const TextStyle(fontSize: 15, color: Tk.grey1)),
                     ),
-                  const SizedBox(width: 4),
-                  const Chevron(),
-                ],
-                SizedBox(width: soon ? 18 : 12),
+                const SizedBox(width: 4),
+                const Chevron(),
+                const SizedBox(width: 12),
               ]),
             ),
           );

@@ -7,6 +7,10 @@ import 'nav.dart';
 Future<bool> confirmDiscard(BuildContext context) =>
     confirmAction(context, title: '記録を破棄しますか？', yes: '破棄する', no: '続ける');
 
+/// Asks before the ring is unpaired. True means unpair.
+Future<bool> confirmForget(BuildContext context) =>
+    confirmAction(context, title: 'リングを外しますか？', yes: '外す', no: 'やめる');
+
 /// Asks before something that cannot be taken back. True means [yes].
 /// [note] is one short line on what happens.
 Future<bool> confirmAction(

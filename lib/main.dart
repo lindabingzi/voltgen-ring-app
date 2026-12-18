@@ -8,6 +8,7 @@ import 'profile.dart';
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
 import 'ring/cycle_store.dart';
+import 'ring/monitor_sync.dart';
 import 'ring/qc_ring_device.dart';
 import 'ring/qc_ring_setup.dart';
 import 'ring/ring_device.dart';
@@ -55,16 +56,27 @@ Future<Widget> startApp({
       deleteRecords: deleteRecords,
     );
   }
+  // The monitoring settings follow whichever ring is open.
+  MonitorSync? monitors;
+  Future<QcRingDevice> open() async {
+    final ring = await openRing();
+    // Not awaited: the old ring's stream may never close (see _delete).
+    final old = monitors;
+    if (old != null) unawaited(old.stop());
+    monitors = MonitorSync(ring: ring, settings: appSettings)..start();
+    return ring;
+  }
+
   // A ring that does not open must not leave the screen blank.
   Future<Widget> withRing() async {
     try {
       return VoltgenApp(
-        ring: await openRing(),
+        ring: await open(),
         showSetup: !profile.setupDone,
         profile: profile,
         saved: saved,
         deleteRecords: deleteRecords,
-        reopenRing: openRing,
+        reopenRing: open,
       );
     } catch (e) {
       debugPrint('start: ring unavailable ($e)');
@@ -233,6 +245,8 @@ class _VoltgenAppState extends State<VoltgenApp> {
       saved: widget.saved,
       onSignOut: _signOut,
       onDelete: _delete,
+      ringSetup: _ring is RingPairing ? _rings : null,
+      onForget: _ring is RingPairing ? (_ring as RingPairing).forget : null,
     );
     return widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell);
   }
@@ -318,9 +332,15 @@ class Shell extends StatefulWidget {
     this.saved,
     this.onSignOut,
     this.onDelete,
+    this.ringSetup,
+    this.onForget,
   });
   final RingDevice ring;
   final DateTime today;
+
+  /// Pairing and unpairing from マイページ.
+  final RingSetup? ringSetup;
+  final Future<void> Function()? onForget;
 
   /// ログアウト and アカウントを削除 on マイページ.
   final Future<void> Function()? onSignOut, onDelete;
@@ -406,6 +426,8 @@ class _ShellState extends State<Shell> {
         profile: _profile,
         onSignOut: widget.onSignOut,
         onDelete: widget.onDelete,
+        ringSetup: widget.ringSetup,
+        onForget: widget.onForget,
       ),
     ];
     return Scaffold(
