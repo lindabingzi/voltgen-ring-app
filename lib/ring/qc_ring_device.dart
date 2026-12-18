@@ -10,13 +10,16 @@ import 'ring_store.dart';
 import 'sleep_codec.dart';
 import 'vitals_codec.dart';
 
+export 'ring_device.dart' show BluetoothOffException;
+
 /// A ring found by a scan.
 class RingCandidate {
-  const RingCandidate(
-      {required this.id,
-      required this.name,
-      this.rssi,
-      this.services = const []});
+  const RingCandidate({
+    required this.id,
+    required this.name,
+    this.rssi,
+    this.services = const [],
+  });
 
   /// MAC address on Android, peripheral UUID on iOS.
   final String id;
@@ -25,14 +28,6 @@ class RingCandidate {
 
   /// Service UUIDs in the advertisement, as the platform spells them.
   final List<String> services;
-}
-
-/// Bluetooth is off: a scan finds nothing until it is on again.
-class BluetoothOffException implements Exception {
-  const BluetoothOffException();
-
-  @override
-  String toString() => 'BluetoothOffException';
 }
 
 /// Finding and binding a ring. Kept apart from [RingDevice] so screens that
@@ -65,8 +60,8 @@ class QcRingDevice implements RingDevice, RingPairing {
     this.commandTimeout = const Duration(seconds: 20),
     MethodChannel? methods,
     EventChannel? events,
-  })  : _methods = methods ?? const MethodChannel(channelName),
-        _events = events ?? const EventChannel('$channelName/events') {
+  }) : _methods = methods ?? const MethodChannel(channelName),
+       _events = events ?? const EventChannel('$channelName/events') {
     _sub = _events.receiveBroadcastStream().listen(_onEvent, onError: (_) {});
   }
 
@@ -129,6 +124,7 @@ class QcRingDevice implements RingDevice, RingPairing {
     _turn = done.future;
     return before.then((_) => run()).whenComplete(done.complete);
   }
+
   int _scanRun = 0;
 
   /// What went wrong with steps, heart rate or HRV in the last sync, by
@@ -169,28 +165,36 @@ class QcRingDevice implements RingDevice, RingPairing {
         // The battery was read on the link that ended; the next one
         // shows it once read again.
         if (!_live(link)) _link++;
-        _emit(RingStatus(
-          link: _syncing && link == RingLink.connected ? RingLink.syncing : link,
-          batteryPercent: _live(link) ? _status.batteryPercent : null,
-          name: (e['name'] as String?) ?? _status.name,
-        ));
+        _emit(
+          RingStatus(
+            link: _syncing && link == RingLink.connected
+                ? RingLink.syncing
+                : link,
+            batteryPercent: _live(link) ? _status.batteryPercent : null,
+            name: (e['name'] as String?) ?? _status.name,
+          ),
+        );
       case 'battery':
         if (!_live(_status.link)) return;
-        _emit(RingStatus(
-          link: _status.link,
-          batteryPercent: (e['value'] as num?)?.toInt(),
-          name: _status.name,
-        ));
+        _emit(
+          RingStatus(
+            link: _status.link,
+            batteryPercent: (e['value'] as num?)?.toInt(),
+            name: _status.name,
+          ),
+        );
       case 'scan':
-        _scanCtl.add(RingCandidate(
-          id: e['id'] as String,
-          name: (e['name'] as String?) ?? '',
-          rssi: (e['rssi'] as num?)?.toInt(),
-          services: [
-            for (final s in (e['services'] as List?) ?? const [])
-              if (s is String) s,
-          ],
-        ));
+        _scanCtl.add(
+          RingCandidate(
+            id: e['id'] as String,
+            name: (e['name'] as String?) ?? '',
+            rssi: (e['rssi'] as num?)?.toInt(),
+            services: [
+              for (final s in (e['services'] as List?) ?? const [])
+                if (s is String) s,
+            ],
+          ),
+        );
       case 'bluetooth':
         final on = e['on'];
         if (on is! bool) return;
@@ -222,9 +226,10 @@ class QcRingDevice implements RingDevice, RingPairing {
   /// listed too, rings first: a ring that advertises none of the known
   /// services can still be picked.
   @override
-  Stream<List<RingCandidate>> scan(
-      {Duration timeout = const Duration(seconds: 15),
-      Duration unknownAfter = const Duration(seconds: 10)}) {
+  Stream<List<RingCandidate>> scan({
+    Duration timeout = const Duration(seconds: 15),
+    Duration unknownAfter = const Duration(seconds: 10),
+  }) {
     final rings = <String, RingCandidate>{};
     final others = <String, RingCandidate>{};
     var showOthers = false;
@@ -288,8 +293,9 @@ class QcRingDevice implements RingDevice, RingPairing {
         } on PlatformException catch (e, st) {
           if (out.isClosed) return;
           out.addError(
-              e.code == 'bluetooth_off' ? const BluetoothOffException() : e,
-              st);
+            e.code == 'bluetooth_off' ? const BluetoothOffException() : e,
+            st,
+          );
         } catch (e, st) {
           if (!out.isClosed) out.addError(e, st);
         }
@@ -351,41 +357,52 @@ class QcRingDevice implements RingDevice, RingPairing {
       throw StateError('ring not connected');
     }
     _syncing = true;
-    _emit(RingStatus(
+    _emit(
+      RingStatus(
         link: RingLink.syncing,
         batteryPercent: _status.batteryPercent,
-        name: _status.name));
+        name: _status.name,
+      ),
+    );
     try {
       await _alone(_read);
     } finally {
       _syncing = false;
-      _emit(RingStatus(
+      _emit(
+        RingStatus(
           link: _status.link == RingLink.syncing
               ? RingLink.connected
               : _status.link,
           batteryPercent: _status.batteryPercent,
-          name: _status.name));
+          name: _status.name,
+        ),
+      );
     }
   }
 
   /// The reads of one sync, in order.
   Future<void> _read() async {
     final link = _link;
-    final battery =
-        await _methods.invokeMethod<int>('battery').timeout(commandTimeout);
+    final battery = await _methods
+        .invokeMethod<int>('battery')
+        .timeout(commandTimeout);
     // The link is kept as it is now: the ring may have gone while the
     // battery was read, and calling it syncing here would end the sync
     // as connected. A link that ended since keeps no battery.
     if (link == _link) {
       _status = RingStatus(
-          link: _status.link, batteryPercent: battery, name: _status.name);
+        link: _status.link,
+        batteryPercent: battery,
+        name: _status.name,
+      );
     }
     for (var i = 0; i < historyDays; i++) {
       final raw = await _methods
           .invokeListMethod<Map<Object?, Object?>>('sleep', {'dayIndex': i})
           .timeout(commandTimeout);
-      final night = decodeNight(
-          platform, [for (final m in raw ?? const []) RawSleepSegment.fromWire(m)]);
+      final night = decodeNight(platform, [
+        for (final m in raw ?? const []) RawSleepSegment.fromWire(m),
+      ]);
       if (night != null) await store.putNight(nightDay(night), night);
     }
     await store.setMeta('last_sync', DateTime.now().toIso8601String());
@@ -401,12 +418,15 @@ class QcRingDevice implements RingDevice, RingPairing {
     String kind, {
     required bool enabled,
     int? intervalMinutes,
-  }) =>
-      _alone(() => _methods.invokeMethod<void>('setMonitor', {
-            'kind': kind,
-            'enabled': enabled,
-            'intervalMinutes': ?intervalMinutes,
-          }).timeout(commandTimeout));
+  }) => _alone(
+    () => _methods
+        .invokeMethod<void>('setMonitor', {
+          'kind': kind,
+          'enabled': enabled,
+          'intervalMinutes': ?intervalMinutes,
+        })
+        .timeout(commandTimeout),
+  );
 
   static DateTime _today() => dateOnly(clock.now());
 
@@ -421,9 +441,11 @@ class QcRingDevice implements RingDevice, RingPairing {
     for (var i = 0; i < historyDays; i++) {
       final today = _today();
       try {
-        final raw = await _methods
-            .invokeMethod<Object?>(method, {'dayIndex': i})
-            .timeout(commandTimeout) as T;
+        final raw =
+            await _methods
+                    .invokeMethod<Object?>(method, {'dayIndex': i})
+                    .timeout(commandTimeout)
+                as T;
         // Past midnight the same index means another day.
         if (_today() != today) throw StateError('day changed during read');
         keep(raw, DateTime(today.year, today.month, today.day - i));
@@ -447,8 +469,10 @@ class QcRingDevice implements RingDevice, RingPairing {
     final hrRead = <DateTime>{}, hrvRead = <DateTime>{};
 
     await _eachDay<List<Object?>?>('steps', (raw, day) {
-      final s = decodeSteps(
-          platform, [for (final m in raw ?? const []) if (m is Map) m], day);
+      final s = decodeSteps(platform, [
+        for (final m in raw ?? const [])
+          if (m is Map) m,
+      ], day);
       if (s != null) steps[s.day] = s;
     });
     await _eachDay<Map<Object?, Object?>?>('heartRate', (raw, day) {
@@ -474,21 +498,23 @@ class QcRingDevice implements RingDevice, RingPairing {
         // value from the rest of the night must not replace the one an
         // earlier sync worked out from the whole night.
         final old = await store.vitals(day);
-        final keepHr = old?.restingHeartRate != null &&
-            !_nightRead(night, day, hrRead);
+        final keepHr =
+            old?.restingHeartRate != null && !_nightRead(night, day, hrRead);
         final keepHrv = old?.hrvMs != null && !_nightRead(night, day, hrvRead);
-        await store.putVitals(DayVitals(
-          day: day,
-          steps: s?.steps,
-          caloriesRaw: s?.caloriesRaw,
-          distanceMeters: s?.distanceMeters,
-          restingHeartRate: hrDays.contains(day) && !keepHr
-              ? restingHeartRate(hr, day: day, night: night)
-              : null,
-          hrvMs: hrvDays.contains(day) && !keepHrv
-              ? hrvFor(hrv, day: day, night: night)
-              : null,
-        ));
+        await store.putVitals(
+          DayVitals(
+            day: day,
+            steps: s?.steps,
+            caloriesRaw: s?.caloriesRaw,
+            distanceMeters: s?.distanceMeters,
+            restingHeartRate: hrDays.contains(day) && !keepHr
+                ? restingHeartRate(hr, day: day, night: night)
+                : null,
+            hrvMs: hrvDays.contains(day) && !keepHrv
+                ? hrvFor(hrv, day: day, night: night)
+                : null,
+          ),
+        );
       }
     } catch (e) {
       _vitalsErrors['store'] = e;
@@ -499,9 +525,11 @@ class QcRingDevice implements RingDevice, RingPairing {
   /// Whether every day the night touches before [day] is in [read].
   static bool _nightRead(SleepNight? night, DateTime day, Set<DateTime> read) {
     if (night == null) return true;
-    for (var d = dateOnly(night.bedtime);
-        d.isBefore(day);
-        d = DateTime(d.year, d.month, d.day + 1)) {
+    for (
+      var d = dateOnly(night.bedtime);
+      d.isBefore(day);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
       if (!read.contains(d)) return false;
     }
     return true;

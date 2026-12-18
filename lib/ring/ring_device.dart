@@ -26,8 +26,11 @@ class MockRingDevice implements RingDevice {
 
   final _status = StreamController<RingStatus>.broadcast();
 
-  static const _connected =
-      RingStatus(link: RingLink.connected, batteryPercent: 78, name: 'ルナ');
+  static const _connected = RingStatus(
+    link: RingLink.connected,
+    batteryPercent: 78,
+    name: 'ルナ',
+  );
 
   RingStatus? _latest;
 
@@ -45,8 +48,9 @@ class MockRingDevice implements RingDevice {
 
   @override
   Future<void> sync() async {
-    _emit(const RingStatus(
-        link: RingLink.syncing, batteryPercent: 78, name: 'ルナ'));
+    _emit(
+      const RingStatus(link: RingLink.syncing, batteryPercent: 78, name: 'ルナ'),
+    );
     await Future<void>.delayed(const Duration(milliseconds: 600));
     _emit(_connected);
   }
@@ -54,15 +58,30 @@ class MockRingDevice implements RingDevice {
   @override
   Future<DailySummary> summaryFor(DateTime day) async {
     const raw = [
-      [2, 0, 20], [3, 20, 38], [2, 58, 38], [1, 96, 16], [0, 112, 10],
-      [2, 122, 38], [3, 160, 30], [2, 190, 32], [1, 222, 40], [2, 262, 38],
-      [3, 300, 20], [2, 320, 34], [1, 354, 40], [2, 394, 30], [0, 424, 8],
+      [2, 0, 20],
+      [3, 20, 38],
+      [2, 58, 38],
+      [1, 96, 16],
+      [0, 112, 10],
+      [2, 122, 38],
+      [3, 160, 30],
+      [2, 190, 32],
+      [1, 222, 40],
+      [2, 262, 38],
+      [3, 300, 20],
+      [2, 320, 34],
+      [1, 354, 40],
+      [2, 394, 30],
+      [0, 424, 8],
     ];
     // The fixture night belongs to the 12th; other days stretch or shrink
     // it a little so week and month views have something to show.
     final f = 1 + (((day.day * 37) % 30) - 24) / 100;
-    final prev = DateTime(day.year, day.month, day.day)
-        .subtract(Duration(minutes: 20 + ((day.day * 13) % 50) - 6));
+    final prev = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).subtract(Duration(minutes: 20 + ((day.day * 13) % 50) - 6));
     final segments = <SleepSegment>[];
     var at = 0;
     for (final r in raw) {
@@ -72,12 +91,18 @@ class MockRingDevice implements RingDevice {
     }
     return DailySummary(
       day: day,
-      night: hasNight
-          ? SleepNight(bedtime: prev, segments: segments)
-          : null,
+      night: hasNight ? SleepNight(bedtime: prev, segments: segments) : null,
       restingHeartRate: 58,
       hrvMs: 42,
       steps: 6840,
     );
   }
+}
+
+/// Bluetooth is off: a scan finds nothing until it is on again.
+class BluetoothOffException implements Exception {
+  const BluetoothOffException();
+
+  @override
+  String toString() => 'BluetoothOffException';
 }

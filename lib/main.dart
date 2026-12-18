@@ -138,7 +138,8 @@ class VoltgenApp extends StatefulWidget {
 }
 
 class _VoltgenAppState extends State<VoltgenApp> {
-  late final Profile _profile = widget.profile ??
+  late final Profile _profile =
+      widget.profile ??
       Profile(gender: widget.cycle != null ? Gender.female : null);
 
   @override
@@ -167,8 +168,12 @@ class _VoltgenAppState extends State<VoltgenApp> {
     auth: widget.auth ?? FakeAuthService(),
     rings: _rings,
     onDone: (context, result) {
-      _profile.signedIn(result.account.method, result.gender,
-          ringName: result.ringName, healthConsent: result.healthConsent);
+      _profile.signedIn(
+        result.account.method,
+        result.gender,
+        ringName: result.ringName,
+        healthConsent: result.healthConsent,
+      );
       Navigator.of(context).pushAndRemoveUntil(_fade(_shell()), (_) => false);
     },
   ).start();
@@ -258,9 +263,11 @@ class _VoltgenAppState extends State<VoltgenApp> {
         // listens on it. Its streams may take longer to end, or never
         // do while a page still listens: that is not waited for.
         if (ring is QcRingDevice) {
-          unawaited(ring.dispose().catchError((Object e) {
-            debugPrint('delete: old ring not closed ($e)');
-          }));
+          unawaited(
+            ring.dispose().catchError((Object e) {
+              debugPrint('delete: old ring not closed ($e)');
+            }),
+          );
         }
         final next = await reopen();
         if (mounted) setState(() => _ring = next);
@@ -290,7 +297,9 @@ class _VoltgenAppState extends State<VoltgenApp> {
     }
 
     _nav.currentState?.pushAndRemoveUntil(
-        _fade(StartFailed(retry: retry)), (_) => false);
+      _fade(StartFailed(retry: retry)),
+      (_) => false,
+    );
   }
 
   @override
@@ -331,7 +340,8 @@ class _VoltgenAppState extends State<VoltgenApp> {
     return ListenableBuilder(
       listenable: _profile,
       builder: (context, _) => LookScope(
-        look: widget.look ??
+        look:
+            widget.look ??
             (_profile.gender == Gender.female ? Look.soft : Look.standard),
         child: MaterialApp(
           title: 'VOLTGEN',
@@ -372,7 +382,9 @@ class _LiveDayState extends State<_LiveDay> with WidgetsBindingObserver {
     final now = clock.now();
     final next = DateTime(now.year, now.month, now.day + 1);
     _midnight = Timer(
-        next.difference(now) + const Duration(seconds: 1), _check);
+      next.difference(now) + const Duration(seconds: 1),
+      _check,
+    );
   }
 
   void _check() {
@@ -450,8 +462,10 @@ class _ShellState extends State<Shell> {
     }
     return store;
   }
+
   late final Profile _profile =
-      widget.profile ?? Profile(gender: widget.cycle != null ? Gender.female : null);
+      widget.profile ??
+      Profile(gender: widget.cycle != null ? Gender.female : null);
 
   @override
   void initState() {
@@ -486,10 +500,11 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(
-          ring: widget.ring,
-          today: widget.today,
-          ringName: _profile.ringName,
-          cycle: _profile.gender == Gender.female ? _cycle : null),
+        ring: widget.ring,
+        today: widget.today,
+        ringName: _profile.ringName,
+        cycle: _profile.gender == Gender.female ? _cycle : null,
+      ),
       SleepScreen(ring: widget.ring, day: widget.today),
       // Workouts: demo rows for the mock ring only; saved sessions come
       // from the WorkoutStore that ActivityScreen opens itself.
@@ -521,7 +536,9 @@ class _ShellState extends State<Shell> {
                   enabled: i == _tab,
                   child: AnimatedOpacity(
                     opacity: i == _tab ? 1 : 0,
-                    duration: i == _tab ? Tk.tabFade : Duration.zero,
+                    duration: i == _tab
+                        ? Tk.motion(context, Tk.tabFade)
+                        : Duration.zero,
                     child: pages[i],
                   ),
                 ),
@@ -571,7 +588,9 @@ class _ShellState extends State<Shell> {
                                 fontWeight: i == _tab
                                     ? FontWeight.w700
                                     : FontWeight.w500,
-                                color: i == _tab ? Look.of(context).accent : Tk.grey2,
+                                color: i == _tab
+                                    ? Look.of(context).accent
+                                    : Tk.grey2,
                               ),
                             ),
                           ],
@@ -631,10 +650,11 @@ class _StartFailedState extends State<StartFailed> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('アプリを開始できませんでした',
-                      textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const Text(
+                    'アプリを開始できませんでした',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 16),
                   Semantics(
                     button: true,
@@ -645,13 +665,17 @@ class _StartFailedState extends State<StartFailed> {
                         constraints: const BoxConstraints(minHeight: 48),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                            color: _busy ? Tk.grey2 : Tk.ink,
-                            borderRadius: BorderRadius.circular(24)),
-                        child: const Text('もう一度試す',
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white)),
+                          color: _busy ? Tk.grey2 : Tk.ink,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: const Text(
+                          'もう一度試す',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),
