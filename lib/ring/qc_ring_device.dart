@@ -208,10 +208,9 @@ class QcRingDevice implements RingDevice, RingPairing {
   }
 }
 
-/// Opens the real ring for a test build (`--dart-define=REAL_RING=true`).
-///
-/// Until the pairing screen exists this binds the strongest ring in range,
-/// then syncs whenever the ring reports connected.
+/// Opens the real ring (`--dart-define=REAL_RING=true`) and reconnects
+/// the bound one, then syncs whenever the ring reports connected. With
+/// no ring bound yet, the setup flow does the pairing.
 Future<QcRingDevice> openQcRing() async {
   final ring = QcRingDevice(
     store: await RingStore.open(),
@@ -229,17 +228,9 @@ Future<QcRingDevice> openQcRing() async {
       ring.sync().catchError((Object e) => debugPrint('ring sync failed: $e'));
     }
   });
-  if (!await ring.requestPermission()) return ring;
-  if (await ring.boundId() != null) {
+  final bound = await ring.boundId();
+  if (bound != null && bound.isNotEmpty && await ring.requestPermission()) {
     await ring.resume();
-    return ring;
   }
-  final nearest = await ring
-      .scan(timeout: const Duration(seconds: 8))
-      .where((l) => l.isNotEmpty)
-      .map((l) => l.first)
-      .last
-      .catchError((Object _) => const RingCandidate(id: '', name: ''));
-  if (nearest.id.isNotEmpty) await ring.connect(nearest.id);
   return ring;
 }

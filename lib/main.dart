@@ -4,6 +4,7 @@ import 'ring/activity.dart';
 import 'ring/cycle.dart';
 import 'ring/cycle_store.dart';
 import 'ring/qc_ring_device.dart';
+import 'ring/qc_ring_setup.dart';
 import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
@@ -16,13 +17,21 @@ import 'theme/tokens.dart';
 import 'widgets/tab_icon.dart';
 
 /// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
-/// The real ring still binds itself until setup is wired to the bridge.
+/// Setup shows until a ring is bound (sign-in is still the fake one).
 Future<void> main() async {
   const real = bool.fromEnvironment('REAL_RING');
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(real
-      ? VoltgenApp(ring: await openQcRing())
-      : VoltgenApp(ring: MockRingDevice(), showSetup: true));
+  if (!real) {
+    runApp(VoltgenApp(ring: MockRingDevice(), showSetup: true));
+    return;
+  }
+  final ring = await openQcRing();
+  final bound = await ring.boundId();
+  runApp(VoltgenApp(
+    ring: ring,
+    showSetup: bound == null || bound.isEmpty,
+    ringSetup: QcRingSetup(pairing: ring, device: ring),
+  ));
 }
 
 class VoltgenApp extends StatelessWidget {
