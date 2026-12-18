@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
+import 'package:voltgen_ring/screens/cycle_screen.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
@@ -309,8 +310,12 @@ void main() {
       expect(cycle.daysUntilNext(today), 18);
       expect(cycle.phaseOn(DateTime(2026, 12, 2)), CyclePhase.period);
       expect(cycle.phaseOn(DateTime(2026, 12, 29)), CyclePhase.beforePeriod);
-      // The day after the cycle ends is day 1 again.
-      expect(cycle.dayOn(DateTime(2026, 12, 30)), 1);
+      // A late period is never assumed: the count goes on.
+      expect(cycle.dayOn(DateTime(2027, 1, 2)), 32);
+      expect(cycle.lateDays(DateTime(2027, 1, 2)), 3);
+      expect(cycle.phaseOn(DateTime(2027, 1, 2)), CyclePhase.beforePeriod);
+      expect(nextLine(cycle, DateTime(2027, 1, 2), 0), '予定から 3 日たっています');
+      expect(nextLine(cycle, today, 3), '次の生理は 12月27日〜1月2日ごろ');
       // Phases cover every day exactly once.
       var at = 1;
       for (final (_, a, b) in cycle.ranges) {
@@ -366,6 +371,33 @@ void main() {
       expect(s.periodLength, CycleStore.minPeriod);
     });
 
+    test('the estimate learns from her own records', () {
+      DateTime d(int n) => DateTime(2026, 1, 1 + n);
+      // Steady 30-day cycles beat the 28-day default.
+      var e = CycleEstimate.from([d(0), d(30), d(60), d(90)], usual: 28);
+      expect(e.cycleLength, 30);
+      expect(e.spread, 0);
+      // One cycle only: her setting still counts.
+      e = CycleEstimate.from([d(0), d(32)], usual: 28);
+      expect(e.cycleLength, 29);
+      // A missed record (about double) does not stretch the estimate.
+      e = CycleEstimate.from([d(0), d(29), d(58), d(116), d(145)], usual: 28);
+      expect(e.cycleLength, 29);
+      // An uneven cycle gives a span instead of one day.
+      e = CycleEstimate.from([d(0), d(26), d(60), d(87), d(121)], usual: 28);
+      expect(e.spread, greaterThanOrEqualTo(3));
+
+      // In the store: a one-day break is still the same period.
+      final s = CycleStore(cycle, today: DateTime(2027, 2, 1));
+      for (final day in [1, 2, 4]) {
+        s.toggle(DateTime(2027, 1, day), today: DateTime(2027, 2, 1));
+      }
+      expect(s.starts, [DateTime(2026, 12, 2), DateTime(2027, 1, 1)]);
+      expect(s.info.lastStart, DateTime(2027, 1, 1));
+      // 30 days once, blended with the 28 she set: (28*2 + 30) / 3.
+      expect(s.cycleLength, 29);
+    });
+
     testWidgets('page records today, adjusts the estimate and hides itself',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 1600));
@@ -393,6 +425,7 @@ void main() {
       expect(find.text('次の生理は 1月7日ごろ'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('cycle-day-12-10')));
       await tester.pumpAndSettle();
+      expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
 
       await tester
           .ensureVisible(find.byKey(const ValueKey('cycle-len-plus')));
