@@ -324,6 +324,38 @@ void main() {
       expect(sets(), hasLength(5));
       expect(sets()[2], {'kind': 'hrv', 'enabled': false});
     });
+
+    test('a setting still in flight when the ring drops and comes back is '
+        'sent again on the new link', () async {
+      final first = Completer<Object?>();
+      var held = false;
+      final base = answer;
+      answer = (call) {
+        if (call.method == 'setMonitor' &&
+            (call.arguments as Map)['kind'] == 'heartRate' &&
+            !held) {
+          held = true;
+          return first.future;
+        }
+        return base(call);
+      };
+      final (_, sync) = await open();
+      await link();
+      expect(sets(), hasLength(1), reason: 'heart rate is in flight');
+
+      sink.success({'type': 'link', 'link': 'disconnected'});
+      await pumpEventQueue();
+      await link();
+      // The old link's command ends with the bridge's timeout.
+      first.completeError(PlatformException(code: 'timeout'));
+      await pumpEventQueue();
+      await sync.idle;
+      await pumpEventQueue();
+
+      final hr = sets().where((m) => m['kind'] == 'heartRate').toList();
+      expect(hr, hasLength(2), reason: 'sent again on the new link');
+      expect(sync.results[Monitor.heartRate], MonitorPush.sent);
+    });
   });
 
   group('setSecureScreen', () {

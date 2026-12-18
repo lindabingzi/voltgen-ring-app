@@ -32,6 +32,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
   private var pendingScan = false
   private var scanStop: DispatchWorkItem?
   private var connectTimer: DispatchWorkItem?
+  /// Counts time syncs; a late answer of an older one is ignored.
+  private var timeSyncRun = 0
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let bridge = RingBridge()
@@ -220,7 +222,9 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     sdk.remove(p)
     sdk.add(p) { [weak self] ok in
       DispatchQueue.main.async {
-        guard let self else { return }
+        // A ring forgotten or replaced meanwhile must not be bound again,
+        // and the timer belongs to the newer connect.
+        guard let self, self.peripheral === p else { return }
         self.connectTimer?.cancel()
         guard ok else {
           self.central?.cancelPeripheralConnection(p)
@@ -228,18 +232,24 @@ final class RingBridge: NSObject, FlutterStreamHandler {
           return
         }
         UserDefaults.standard.set(p.identifier.uuidString, forKey: Self.boundKey)
-        QCSDKCmdCreator.setTime(Date(), success: { _ in
+        // Time sync failing is not fatal for reading history.
+        self.timeSyncRun += 1
+        let run = self.timeSyncRun
+        let done = {
           DispatchQueue.main.async {
+            // Once per time sync, and not for a ring that dropped, was
+            // forgotten or replaced meanwhile.
+            guard run == self.timeSyncRun else { return }
+            self.timeSyncRun += 1
+            guard self.peripheral === p, p.state == .connected else { return }
             self.ready = true
             self.emitLink("connected")
           }
-        }, failed: {
-          // Time sync failing is not fatal for reading history.
-          DispatchQueue.main.async {
-            self.ready = true
-            self.emitLink("connected")
-          }
-        })
+        }
+        QCSDKCmdCreator.setTime(Date(), success: { _ in done() }, failed: { done() })
+        // The SDK has no time limit of its own: silence counts as a failed
+        // time sync, so the status does not stay on connecting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { done() }
       }
     }
     #else
