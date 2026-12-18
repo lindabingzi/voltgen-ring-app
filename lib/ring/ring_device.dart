@@ -42,16 +42,23 @@ class MockRingDevice implements RingDevice {
       [2, 122, 38], [3, 160, 30], [2, 190, 32], [1, 222, 40], [2, 262, 38],
       [3, 300, 20], [2, 320, 34], [1, 354, 40], [2, 394, 30], [0, 424, 8],
     ];
+    // The fixture night belongs to the 12th; other days stretch or shrink
+    // it a little so week and month views have something to show.
+    final f = 1 + (((day.day * 37) % 30) - 24) / 100;
     final prev = DateTime(day.year, day.month, day.day)
-        .subtract(const Duration(minutes: 20));
+        .subtract(Duration(minutes: 20 + ((day.day * 13) % 50) - 6));
+    final segments = <SleepSegment>[];
+    var at = 0;
+    for (final r in raw) {
+      final m = (r[2] * f).round();
+      segments.add(SleepSegment(SleepStage.values[r[0]], at, m));
+      at += m;
+    }
     return DailySummary(
       day: day,
       night: SleepNight(
         bedtime: prev,
-        segments: [
-          for (final r in raw)
-            SleepSegment(SleepStage.values[r[0]], r[1], r[2]),
-        ],
+        segments: segments,
       ),
       restingHeartRate: 58,
       hrvMs: 42,

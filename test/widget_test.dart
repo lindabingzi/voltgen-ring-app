@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
+import 'package:voltgen_ring/screens/sleep_range_views.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,5 +85,42 @@ void main() {
     await g.up();
     await tester.pumpAndSettle();
     expect(find.text('3:22 – 4:02'), findsOneWidget);
+  });
+
+  test('other days get a different but valid night', () async {
+    final ring = MockRingDevice();
+    final days = await loadDays(ring, DateTime(2026, 12, 6), 7);
+    expect(days.length, 7);
+    for (final d in days) {
+      var at = 0;
+      for (final s in d.night!.segments) {
+        expect(s.startMin, at);
+        at += s.minutes;
+      }
+    }
+    expect(days.last.night!.asleepMinutes, 414);
+    expect(averageAsleep(days), inInclusiveRange(330, 440));
+  });
+
+  testWidgets('sleep tab switches between day, week and month',
+      (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('睡眠').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('range-week')));
+    await tester.pumpAndSettle();
+    expect(find.text('12月6日 – 12月12日'), findsOneWidget);
+    expect(find.text('今週の平均'), findsOneWidget);
+    expect(find.text('ひと晩の流れ'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('range-month')));
+    await tester.pumpAndSettle();
+    expect(find.text('2026年12月'), findsOneWidget);
+    expect(find.text('今月の平均'), findsOneWidget);
+    expect(find.text('31'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('range-day')));
+    await tester.pumpAndSettle();
+    expect(find.text('ひと晩の流れ'), findsOneWidget);
   });
 }
