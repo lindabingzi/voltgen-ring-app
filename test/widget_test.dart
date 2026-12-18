@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:voltgen_ring/device_auth.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
@@ -400,6 +401,10 @@ void main() {
 
     testWidgets('page records today, adjusts the estimate and hides itself',
         (tester) async {
+      // The device unlock is real now: the test stands in for it.
+      final real = deviceAuth;
+      deviceAuth = _AllowAuth();
+      addTearDown(() => deviceAuth = real);
       await tester.binding.setSurfaceSize(const Size(390, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
@@ -596,4 +601,13 @@ void main() {
       expect(find.text('今週の平均'), findsOneWidget);
     });
   });
+}
+
+/// A device with a passcode whose owner always gets through.
+class _AllowAuth implements DeviceAuth {
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<bool> authenticate(String reason) async => true;
 }

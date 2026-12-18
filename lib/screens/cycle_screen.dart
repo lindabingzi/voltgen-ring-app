@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../device_auth.dart';
 import '../ring/cycle.dart';
 import '../ring/cycle_store.dart';
 import '../theme/look.dart';
@@ -47,7 +48,8 @@ class CycleCard extends StatelessWidget {
                       child: cycle == null || phase == null
                           ? const Text('生理周期を記録する',
                               style: TextStyle(fontSize: 15))
-                          : store.hideOnHome
+                          // A locked page does not show on home either.
+                          : store.hideOnHome || store.lock
                           ? const Text('リズム', style: TextStyle(fontSize: 15))
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,16 +89,62 @@ class CycleScreen extends StatefulWidget {
   State<CycleScreen> createState() => _CycleScreenState();
 }
 
-class _CycleScreenState extends State<CycleScreen> {
+class _CycleScreenState extends State<CycleScreen>
+    with WidgetsBindingObserver {
   late bool _open = !widget.store.lock;
   late DateTime _month = DateTime(widget.today.year, widget.today.month);
+
+  /// The device has no passcode or biometrics, so nothing can lock.
+  bool _noPasscode = false;
 
   CycleStore get store => widget.store;
   DateTime get today => widget.today;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Leaving the app closes the page again. Only `paused` counts: the
+  /// unlock prompt makes the app inactive, and coming back from the
+  /// passcode screen passes through hidden and inactive after the
+  /// unlock has already succeeded.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && _open && store.lock) {
+      setState(() => _open = false);
+    }
+  }
+
+  /// Never opens on a plain tap: without a callback from the store the
+  /// device prompt is asked directly. An error counts as refused.
   Future<void> _unlock() async {
-    final ok = await (store.authenticate?.call() ?? Future.value(true));
-    if (ok && mounted) setState(() => _open = true);
+    var ok = false;
+    try {
+      ok = await (store.authenticate?.call() ??
+          deviceAuthenticate(reason: cycleUnlockReason));
+    } catch (_) {}
+    final none = !ok && !await deviceAuthAvailable();
+    if (!mounted) return;
+    setState(() {
+      if (ok) _open = true;
+      _noPasscode = none;
+    });
+  }
+
+  /// The switch only turns on when the device can really lock.
+  Future<void> _setLock(bool v) async {
+    final none = v && !await deviceAuthAvailable();
+    if (!mounted) return;
+    if (_noPasscode != none) setState(() => _noPasscode = none);
+    if (!none) store.lock = v;
   }
 
   @override
@@ -111,6 +159,7 @@ class _CycleScreenState extends State<CycleScreen> {
           child: PillButton('ロックを解除',
               key: const ValueKey('cycle-unlock'), onTap: _unlock),
         ),
+        if (_noPasscode) const Center(child: FootNote(_noPasscodeLine)),
       ]);
     }
     return ListenableBuilder(
@@ -170,15 +219,21 @@ class _CycleScreenState extends State<CycleScreen> {
               id: 'cycle-lock',
               label: '開くときにロック',
               value: store.lock,
-              onChanged: (v) => store.lock = v,
+              onChanged: _setLock,
             ),
           ]),
+          if (_noPasscode) const FootNote(_noPasscodeLine),
           const FootNote('日にちは目安です。'),
         ]);
       },
     );
   }
 }
+
+/// Shown by the system unlock prompt.
+const cycleUnlockReason = '生理周期を開きます';
+
+const _noPasscodeLine = '端末のパスコードを設定してください。';
 
 /// Nothing recorded yet: one line asking for the first day.
 class _Start extends StatelessWidget {
