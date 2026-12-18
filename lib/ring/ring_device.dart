@@ -29,18 +29,26 @@ class MockRingDevice implements RingDevice {
   static const _connected =
       RingStatus(link: RingLink.connected, batteryPercent: 78, name: 'ルナ');
 
+  RingStatus? _latest;
+
+  void _emit(RingStatus s) {
+    _latest = s;
+    _status.add(s);
+  }
+
+  /// A new listener gets the latest status, not the first one.
   @override
   Stream<RingStatus> get status async* {
-    yield initial;
+    yield _latest ?? initial;
     yield* _status.stream;
   }
 
   @override
   Future<void> sync() async {
-    _status.add(const RingStatus(
+    _emit(const RingStatus(
         link: RingLink.syncing, batteryPercent: 78, name: 'ルナ'));
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    _status.add(_connected);
+    _emit(_connected);
   }
 
   @override

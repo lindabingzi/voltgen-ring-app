@@ -39,8 +39,7 @@ class VoltgenApp extends StatelessWidget {
 }
 
 class Shell extends StatefulWidget {
-  const Shell(
-      {super.key, required this.ring, required this.today, this.cycle});
+  const Shell({super.key, required this.ring, required this.today, this.cycle});
   final RingDevice ring;
   final DateTime today;
   final CycleInfo? cycle;
@@ -51,6 +50,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _tab = 0;
+  final _seen = {0};
   static const _tabs = ['ホーム', '睡眠', '運動＆休息', 'マイページ'];
   static const _icons = [
     Icons.circle_outlined,
@@ -62,16 +62,30 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(
-          ring: widget.ring, today: widget.today, cycle: widget.cycle),
+      HomeScreen(ring: widget.ring, today: widget.today, cycle: widget.cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
       MeScreen(ring: widget.ring),
     ];
     return Scaffold(
-      body: AnimatedSwitcher(
-        duration: Tk.tabFade,
-        child: KeyedSubtree(key: ValueKey(_tab), child: pages[_tab]),
+      // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is
+      // built on first visit and fades in each time it is shown.
+      body: Stack(
+        children: [
+          for (var i = 0; i < pages.length; i++)
+            if (_seen.contains(i))
+              Offstage(
+                offstage: i != _tab,
+                child: TickerMode(
+                  enabled: i == _tab,
+                  child: AnimatedOpacity(
+                    opacity: i == _tab ? 1 : 0,
+                    duration: i == _tab ? Tk.tabFade : Duration.zero,
+                    child: pages[i],
+                  ),
+                ),
+              ),
+        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
@@ -91,21 +105,29 @@ class _ShellState extends State<Shell> {
                       button: true,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _tab = i),
+                        onTap: () => setState(() {
+                          _tab = i;
+                          _seen.add(i);
+                        }),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(_icons[i],
-                                size: 24,
-                                color: i == _tab ? Tk.ink : Tk.grey2),
+                            Icon(
+                              _icons[i],
+                              size: 24,
+                              color: i == _tab ? Tk.ink : Tk.grey2,
+                            ),
                             const SizedBox(height: 4),
-                            Text(_tabs[i],
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: i == _tab
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: i == _tab ? Tk.ink : Tk.grey2)),
+                            Text(
+                              _tabs[i],
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: i == _tab
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: i == _tab ? Tk.ink : Tk.grey2,
+                              ),
+                            ),
                           ],
                         ),
                       ),
