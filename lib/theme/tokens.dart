@@ -22,6 +22,7 @@ abstract final class Tk {
   static const spo2 = Color(0xFF3AA8D8);
   static const hrv = Color(0xFF5B57E8);
   static const cycle = Color(0xFFE5788F);
+  static const cycleDeep = Color(0xFFA63D55);
 
   // Functional colours outside the data palette.
   static const alert = Color(0xFFC4302B); // form errors

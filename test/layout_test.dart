@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
+import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
@@ -34,7 +35,8 @@ void main() {
     'iwSum': () => const MaterialApp(home: IntervalSummaryScreen(plan: IntervalPlan(), walked: Duration(minutes: 30))),
     'pick': () => const MaterialApp(home: SportPickerScreen()),
     'rec': () => const MaterialApp(home: WorkoutRecordingScreen(sport: '筋力トレーニング')),
-    'cycle': () => MaterialApp(home: CycleScreen(cycle: cycle, today: today)),
+    'cycle': () => MaterialApp(home: CycleScreen(store: CycleStore(cycle, today: today), today: today)),
+    'cycleLock': () => MaterialApp(home: CycleScreen(store: CycleStore(cycle, today: today)..lock = true, today: today)),
     'allData': () => MaterialApp(home: AllDataScreen(ring: MockRingDevice(), today: today)),
     for (final m in Metric.values)
       for (final r in DetailRange.values)

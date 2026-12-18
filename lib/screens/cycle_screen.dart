@@ -1,54 +1,401 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/cycle.dart';
+import '../ring/cycle_store.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/nav.dart';
-
-const _roseDeep = Color(0xFFA63D55);
+import '../widgets/sub_page.dart';
 
 /// The one coloured accent of the women's version lives here: rose, and
 /// only on cycle-related items.
 class CycleCard extends StatelessWidget {
-  const CycleCard({super.key, required this.cycle, required this.today});
-  final CycleInfo cycle;
+  const CycleCard({super.key, required this.store, required this.today});
+  final CycleStore store;
   final DateTime today;
 
   @override
   Widget build(BuildContext context) {
-    final phase = cycle.phaseOn(today);
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: () => Navigator.of(context)
-            .push(pushRoute<void>(CycleScreen(cycle: cycle, today: today))),
-        child: CardBox(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-            child: Row(children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                    color: Tk.cycle, shape: BoxShape.circle),
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final cycle = store.info;
+        final phase = cycle.phaseOn(today);
+        return Semantics(
+          button: true,
+          child: GestureDetector(
+            key: const ValueKey('cycle-card'),
+            onTap: () => Navigator.of(context)
+                .push(pushRoute<void>(CycleScreen(store: store, today: today))),
+            child: CardBox(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 72),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+                  child: Row(children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                          color: Tk.cycle, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: store.hideOnHome
+                          ? const Text('リズム', style: TextStyle(fontSize: 15))
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    '${phase.label} ・ ${cycle.dayOn(today)} 日目',
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: Tk.cycleDeep)),
+                                const SizedBox(height: 4),
+                                Text(phase.note,
+                                    style: const TextStyle(fontSize: 15)),
+                              ],
+                            ),
+                    ),
+                    const Chevron(),
+                  ]),
+                ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${phase.label} ・ ${cycle.dayOn(today)} 日目',
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One ring, one sentence, one calendar. Tapping a day records a real
+/// period day; the estimate follows what was recorded.
+class CycleScreen extends StatefulWidget {
+  const CycleScreen({super.key, required this.store, required this.today});
+  final CycleStore store;
+  final DateTime today;
+
+  @override
+  State<CycleScreen> createState() => _CycleScreenState();
+}
+
+class _CycleScreenState extends State<CycleScreen> {
+  late bool _open = !widget.store.lock;
+  late DateTime _month = DateTime(widget.today.year, widget.today.month);
+
+  CycleStore get store => widget.store;
+  DateTime get today => widget.today;
+
+  Future<void> _unlock() async {
+    final ok = await (store.authenticate?.call() ?? Future.value(true));
+    if (ok && mounted) setState(() => _open = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_open) {
+      return SubPage(title: '生理周期', children: [
+        const SizedBox(height: 120),
+        const Center(child: _LockMark()),
+        const SizedBox(height: 28),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: PillButton('ロックを解除',
+              key: const ValueKey('cycle-unlock'), onTap: _unlock),
+        ),
+      ]);
+    }
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final cycle = store.info;
+        final next = cycle.nextStart(today);
+        final on = store.isRecorded(today);
+        return SubPage(title: '生理周期', children: [
+          _Hero(cycle: cycle, today: today, next: next),
+          const SizedBox(height: 12),
+          CardBox(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+              child: _Calendar(
+                month: _month,
+                today: today,
+                store: store,
+                onMonth: (m) => setState(() => _month = m),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          PillButton(on ? '今日の記録を消す' : '今日、生理がきた',
+              key: const ValueKey('cycle-today'),
+              dark: !on,
+              onTap: () => store.toggle(today, today: today)),
+          const SizedBox(height: 20),
+          RowGroup([
+            _StepRow(
+              id: 'cycle-len',
+              label: '周期',
+              value: store.cycleLength,
+              onChanged: store.setCycleLength,
+            ),
+            _StepRow(
+              id: 'period-len',
+              label: '生理の日数',
+              value: store.periodLength,
+              onChanged: store.setPeriodLength,
+            ),
+          ]),
+          const SizedBox(height: 12),
+          RowGroup([
+            _SwitchRow(
+              id: 'cycle-hide',
+              label: 'ホームで内容を隠す',
+              value: store.hideOnHome,
+              onChanged: (v) => store.hideOnHome = v,
+            ),
+            _SwitchRow(
+              id: 'cycle-lock',
+              label: '開くときにロック',
+              value: store.lock,
+              onChanged: (v) => store.lock = v,
+            ),
+          ]),
+          const FootNote('日にちは目安です。'),
+        ]);
+      },
+    );
+  }
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.cycle, required this.today, required this.next});
+  final CycleInfo cycle;
+  final DateTime today;
+  final DateTime next;
+
+  @override
+  Widget build(BuildContext context) {
+    final day = cycle.dayOn(today);
+    final phase = cycle.phaseOn(today);
+    const look = Look.soft;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
+      decoration: BoxDecoration(
+        gradient: look.hero,
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        boxShadow: look.heroShadow,
+      ),
+      child: Column(children: [
+        Semantics(
+          label: '周期 $day 日目、${phase.label}',
+          child: SizedBox(
+            width: 196,
+            height: 196,
+            child: CustomPaint(
+              painter: _RingPainter(cycle, day),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(phase.label,
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: _roseDeep)),
-                    const SizedBox(height: 4),
-                    Text(phase.note, style: const TextStyle(fontSize: 15)),
-                  ],
+                            color: Tk.cycleDeep)),
+                    Text.rich(TextSpan(children: [
+                      TextSpan(
+                          text: '$day',
+                          style: const TextStyle(
+                              fontSize: 52,
+                              height: 60 / 52,
+                              fontWeight: FontWeight.w600)),
+                      const TextSpan(
+                          text: ' 日目',
+                          style: TextStyle(fontSize: 14, color: Tk.grey1)),
+                    ])),
+                  ]),
                 ),
               ),
-              const Chevron(),
-            ]),
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(phase.note,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 6),
+        Text('次の生理は ${next.month}月${next.day}日ごろ',
+            style: const TextStyle(fontSize: 13, color: Tk.grey1)),
+      ]),
+    );
+  }
+}
+
+/// The cycle as one circle, clockwise from the top. The period is the
+/// solid arc; today is the dot.
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.cycle, this.day);
+  final CycleInfo cycle;
+  final int day;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const w = 9.0;
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - w;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final n = cycle.cycleLength;
+    double at(num d) => -math.pi / 2 + 2 * math.pi * d / n;
+    const gap = .09;
+    for (final (p, a, b) in cycle.ranges) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeCap = StrokeCap.round
+        ..color = Tk.cycle.withValues(
+            alpha: switch (p) {
+          CyclePhase.period => 1,
+          CyclePhase.beforePeriod => .42,
+          _ => .2,
+        });
+      canvas.drawArc(
+          rect, at(a - 1) + gap, at(b) - at(a - 1) - 2 * gap, false, paint);
+    }
+    final t = at(day - .5);
+    final dot = c + Offset(math.cos(t), math.sin(t)) * r;
+    canvas.drawCircle(
+        dot,
+        w + 3,
+        Paint()
+          ..color = Tk.cycleDeep.withValues(alpha: .22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.drawCircle(dot, w, Paint()..color = Tk.card);
+    canvas.drawCircle(dot, w - 4, Paint()..color = Tk.cycleDeep);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.day != day ||
+      old.cycle.cycleLength != cycle.cycleLength ||
+      old.cycle.periodLength != cycle.periodLength;
+}
+
+class _Calendar extends StatelessWidget {
+  const _Calendar({
+    required this.month,
+    required this.today,
+    required this.store,
+    required this.onMonth,
+  });
+  final DateTime month;
+  final DateTime today;
+  final CycleStore store;
+  final ValueChanged<DateTime> onMonth;
+
+  static const _week = ['日', '月', '火', '水', '木', '金', '土'];
+
+  @override
+  Widget build(BuildContext context) {
+    final lead = DateTime(month.year, month.month, 1).weekday % 7;
+    final days = DateTime(month.year, month.month + 1, 0).day;
+    final rows = ((lead + days) / 7).ceil();
+    return Column(children: [
+      Row(children: [
+        _MonthArrow(
+            key: const ValueKey('cycle-prev'),
+            icon: Icons.chevron_left,
+            label: '前の月',
+            onTap: () => onMonth(DateTime(month.year, month.month - 1))),
+        Expanded(
+          child: Text('${month.year}年${month.month}月',
+              textAlign: TextAlign.center,
+              style:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
+        _MonthArrow(
+            key: const ValueKey('cycle-next'),
+            icon: Icons.chevron_right,
+            label: '次の月',
+            onTap: () => onMonth(DateTime(month.year, month.month + 1))),
+      ]),
+      const SizedBox(height: 6),
+      Row(children: [
+        for (final w in _week)
+          Expanded(
+            child: Center(
+              child: Text(w,
+                  style: const TextStyle(fontSize: 11, color: Tk.grey2)),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 4),
+      for (var r = 0; r < rows; r++)
+        Row(children: [
+          for (var c = 0; c < 7; c++)
+            Expanded(child: _cell(r * 7 + c - lead + 1, days)),
+        ]),
+      const SizedBox(height: 10),
+      const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        _Legend('生理', filled: true),
+        SizedBox(width: 18),
+        _Legend('予定', filled: false),
+      ]),
+    ]);
+  }
+
+  Widget _cell(int d, int days) {
+    if (d < 1 || d > days) return const SizedBox(height: 42);
+    final date = DateTime(month.year, month.month, d);
+    final isToday = date == DateTime(today.year, today.month, today.day);
+    final recorded = store.isRecorded(date);
+    final expected = store.isExpected(date);
+    final ahead = date.isAfter(today);
+    return Semantics(
+      button: !ahead,
+      label: '${month.month}月$d日'
+          '${recorded ? '、生理' : expected ? '、生理の予定' : ''}',
+      child: GestureDetector(
+        key: ValueKey('cycle-day-${month.month}-$d'),
+        behavior: HitTestBehavior.opaque,
+        onTap: ahead ? null : () => store.toggle(date, today: today),
+        child: SizedBox(
+          height: 42,
+          child: Center(
+            child: Container(
+              width: 34,
+              height: 34,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: recorded
+                    ? Tk.cycle
+                    : expected
+                        ? Tk.cycle.withValues(alpha: .16)
+                        : null,
+                border: isToday && !recorded
+                    ? Border.all(color: Tk.ink, width: 1.5)
+                    : null,
+              ),
+              child: ExcludeSemantics(
+                child: Text('$d',
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            isToday || recorded ? FontWeight.w700 : null,
+                        color: recorded
+                            ? Tk.card
+                            : expected
+                                ? Tk.cycleDeep
+                                : ahead
+                                    ? Tk.grey2
+                                    : Tk.ink)),
+              ),
+            ),
           ),
         ),
       ),
@@ -56,126 +403,145 @@ class CycleCard extends StatelessWidget {
   }
 }
 
-class CycleScreen extends StatelessWidget {
-  const CycleScreen({super.key, required this.cycle, required this.today});
-  final CycleInfo cycle;
-  final DateTime today;
+class _MonthArrow extends StatelessWidget {
+  const _MonthArrow(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final day = cycle.dayOn(today);
-    final now = cycle.phaseOn(today);
-    final next = cycle.nextStart(today);
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            const Row(children: [
-              BackCircle(),
-              Expanded(
-                child: Center(
-                  child: Text('生理周期',
-                      style: TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w700)),
-                ),
-              ),
-              SizedBox(width: 36),
-            ]),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
-              decoration: BoxDecoration(
-                color: Tk.cycle.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(Tk.rHero),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(now.label,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: _roseDeep)),
-                  const SizedBox(height: 6),
-                  Text.rich(TextSpan(children: [
-                    TextSpan(
-                        text: '$day',
-                        style: const TextStyle(
-                            fontSize: 48,
-                            height: 52 / 48,
-                            fontWeight: FontWeight.w600)),
-                    const TextSpan(
-                        text: ' 日目',
-                        style: TextStyle(fontSize: 17, color: Tk.grey1)),
-                  ])),
-                  const SizedBox(height: 16),
-                  Row(children: [
-                    for (final (p, a, b) in cycle.ranges)
-                      Expanded(
-                        flex: b - a + 1,
-                        child: Container(
-                          height: 5,
-                          margin: const EdgeInsets.only(right: 3),
-                          decoration: BoxDecoration(
-                            color: p == now
-                                ? Tk.cycle
-                                : Tk.cycle.withValues(alpha: .28),
-                            borderRadius: BorderRadius.circular(2.5),
-                          ),
-                        ),
-                      ),
-                  ]),
-                  const SizedBox(height: 14),
-                  Text(
-                      '次の生理は ${next.month}月${next.day}日ごろ。'
-                      'あと ${cycle.daysUntilNext(today)} 日です。',
-                      style: const TextStyle(fontSize: 15)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            CardBox(
-              child: Column(children: [
-                for (final (p, a, b) in cycle.ranges)
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-                    decoration: BoxDecoration(
-                      color: p == now ? Tk.cycle.withValues(alpha: .1) : null,
-                      border: p == cycle.ranges.first.$1
-                          ? null
-                          : const Border(
-                              top: BorderSide(color: Tk.line, width: .5)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Text(p.label,
-                              style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w700)),
-                          const SizedBox(width: 8),
-                          Text('$a〜$b 日目',
-                              style: const TextStyle(
-                                  fontSize: 12, color: Tk.grey1)),
-                        ]),
-                        const SizedBox(height: 4),
-                        Text(p.note,
-                            style: const TextStyle(
-                                fontSize: 14, color: Tk.grey1)),
-                      ],
-                    ),
-                  ),
-              ]),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
-              child: Text('日にちは目安です。',
-                  style: TextStyle(fontSize: 12, color: Tk.grey1)),
-            ),
-          ],
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+              width: 44,
+              height: 40,
+              child: Icon(icon, size: 22, color: Tk.grey1)),
         ),
-      ),
-    );
-  }
+      );
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.text, {required this.filled});
+  final String text;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: filled ? Tk.cycle : Tk.cycle.withValues(alpha: .28),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(text, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
+      ]);
+}
+
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.id,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+  final String id;
+  final String label;
+  final int value;
+  final ValueChanged<int> onChanged;
+
+  Widget _btn(String key, IconData icon, String say, int to) => Semantics(
+        button: true,
+        label: '$label を$say',
+        child: GestureDetector(
+          key: ValueKey(key),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(to),
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration:
+                const BoxDecoration(color: Tk.ground, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: Tk.ink),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+        label: label,
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          _btn('$id-minus', Icons.remove, '短く', value - 1),
+          SizedBox(
+            width: 58,
+            child: Text('$value 日',
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          ),
+          _btn('$id-plus', Icons.add, '長く', value + 1),
+        ]),
+      );
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.id,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+  final String id;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+        key: ValueKey(id),
+        label: label,
+        trailing: Switch(
+          value: value,
+          onChanged: onChanged,
+          activeTrackColor: Tk.cycleDeep,
+          activeThumbColor: Tk.card,
+          inactiveTrackColor: Tk.line,
+          inactiveThumbColor: Tk.card,
+          trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        ),
+        onTap: () => onChanged(!value),
+      );
+}
+
+/// A closed ring with a keyhole dot.
+class _LockMark extends StatelessWidget {
+  const _LockMark();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 72,
+        height: 72,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Tk.cycle, width: 2),
+        ),
+        child: Container(
+          width: 10,
+          height: 10,
+          decoration:
+              const BoxDecoration(color: Tk.cycleDeep, shape: BoxShape.circle),
+        ),
+      );
 }
