@@ -7,6 +7,7 @@ import '../../ring/ring_device.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/sub_page.dart';
+import '../sleep_range_views.dart' show SyncCount;
 import 'metrics.dart';
 
 enum DetailRange { day, week, month, half }
@@ -31,7 +32,11 @@ class MetricDetailScreen extends StatefulWidget {
 }
 
 class _MetricDetailScreenState extends State<MetricDetailScreen> {
-  late final Future<List<DayMetrics>> _days = _load();
+  late Future<List<DayMetrics>> _days = _load();
+
+  /// Syncs read in so far: a sync that ends while the page is open is
+  /// read again, so the page agrees with home.
+  int _synced = 0;
 
   /// One day that cannot be read counts as a day without a record, so it
   /// does not blank the page.
@@ -50,7 +55,18 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
       (widget.metric == Metric.rhr ? DetailRange.day : DetailRange.week);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SyncCount(
+    ring: widget.ring,
+    builder: (context, synced) {
+      if (synced != _synced) {
+        _synced = synced;
+        _days = _load();
+      }
+      return _page(context);
+    },
+  );
+
+  Widget _page(BuildContext context) {
     final k = widget.metric;
     if (!hasSource(widget.ring, k)) {
       return SubPage(title: k.label, children: const [_SoonCard()]);

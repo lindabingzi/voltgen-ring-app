@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/sub_page.dart';
 import '../detail/metrics.dart';
+import '../sleep_range_views.dart' show SyncCount;
 
 /// データと AI 連携: the user's data is theirs. Phase 1 offers a text
 /// summary to paste into their own AI; health-store sync and the MCP
@@ -20,6 +21,11 @@ class DataAiScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A sync that ends while the page is open is read in.
+    return SyncCount(ring: ring, builder: _page);
+  }
+
+  Widget _page(BuildContext context, int synced) {
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
     return FutureBuilder<List<DayMetrics>>(
       future: loadMetrics(ring, today, 30),

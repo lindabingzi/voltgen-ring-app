@@ -70,6 +70,10 @@ class _NotifyHostState extends State<NotifyHost> {
   /// After [NotifyControl.forget]: no policy until [_resume].
   bool _quiet = false;
 
+  /// The week of the notice set when the app started, before a run
+  /// sets a new one: the notice that launched the app opens it.
+  DateTime? _launchWeek;
+
   /// The notifiers whose launching notice was handled. It stays the
   /// same for the whole run, and hosts come again after ログアウト.
   static final _launchSeen = Expando<bool>('launch');
@@ -79,13 +83,14 @@ class _NotifyHostState extends State<NotifyHost> {
     super.initState();
     widget.control?._host = this;
     _open();
+    _launchWeek = _policy?.weeklyEnd;
     final n = widget.notifier;
     if (n != null) {
       _taps = n.taps.listen(_opened);
       if (_launchSeen[n] != true) {
         _launchSeen[n] = true;
         n.launchedBy().then((k) {
-          if (k != null) _opened(k);
+          if (k != null) _opened(k, week: _launchWeek);
         }).catchError((Object _) {});
       }
     }
@@ -126,10 +131,12 @@ class _NotifyHostState extends State<NotifyHost> {
       ..start();
   }
 
-  void _opened(NoticeKind k) {
+  /// A weekly notice opens the seven days it summed up.
+  void _opened(NoticeKind k, {DateTime? week}) {
     if (k != NoticeKind.weekly || !mounted) return;
-    Navigator.of(context).push(
-        pushRoute<void>(WeeklyScreen(ring: widget.ring, today: clock.now())));
+    final today = week ?? _policy?.weeklyEnd ?? clock.now();
+    Navigator.of(context)
+        .push(pushRoute<void>(WeeklyScreen(ring: widget.ring, today: today)));
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../ring/ring_device.dart';
 import '../../widgets/sub_page.dart';
+import '../sleep_range_views.dart' show SyncCount;
 import 'metric_detail_screen.dart';
 import 'metrics.dart';
 
@@ -28,6 +29,11 @@ class AllDataScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A sync that ends while the page is open is read in.
+    return SyncCount(ring: ring, builder: _page);
+  }
+
+  Widget _page(BuildContext context, int synced) {
     return FutureBuilder<List<DayMetrics>>(
       future: loadMetrics(ring, today, 1),
       builder: (context, snap) {

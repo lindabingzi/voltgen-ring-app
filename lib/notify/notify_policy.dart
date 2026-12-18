@@ -68,6 +68,11 @@ class NotifyPolicy {
   /// Whether a weekly notice may be set on the phone.
   bool _weeklySet = false;
 
+  /// Last day of the seven the weekly notice sums up, while one is set.
+  /// Tapping the notice opens these days, not the seven ending now.
+  DateTime? get weeklyEnd => _weeklySet ? _weeklyEnd : null;
+  DateTime? _weeklyEnd;
+
   StreamSubscription<RingStatus>? _sub;
   RingLink? _link;
   Map<Notice, bool> _notices = {};
@@ -188,6 +193,7 @@ class NotifyPolicy {
     await notifier.once(NoticeKind.weekly, weeklyTitle, body,
         at: nextWeekly(_now));
     _weeklySet = true;
+    _weeklyEnd = today;
   }
 
   /// The next Monday 8:00 after [now], in the phone's time.
@@ -257,6 +263,8 @@ class NotifyPolicy {
     final b = j['batteryDay'];
     _batteryDay = b is String ? DateTime.tryParse(b) : null;
     _weeklySet = j['weekly'] == true;
+    final e = j['weeklyEnd'];
+    _weeklyEnd = e is String ? DateTime.tryParse(e) : null;
   }
 
   void _save() => saved?.save(AppState.notifyKey, {
@@ -266,6 +274,7 @@ class NotifyPolicy {
         ],
         'batteryDay': ?_batteryDay?.toIso8601String(),
         'weekly': _weeklySet,
+        'weeklyEnd': ?_weeklyEnd?.toIso8601String(),
       });
 }
 
