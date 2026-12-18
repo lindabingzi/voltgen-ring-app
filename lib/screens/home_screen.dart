@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../ring/cycle.dart';
+import '../ring/cycle_store.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
 import '../widgets/sub_page.dart';
@@ -10,6 +11,7 @@ import 'detail/all_data_screen.dart';
 import 'detail/metric_detail_screen.dart';
 import 'detail/metrics.dart';
 import 'cycle_screen.dart';
+import 'weekly_screen.dart';
 
 String jpDate(DateTime d) {
   const w = ['月', '火', '水', '木', '金', '土', '日'];
@@ -25,7 +27,7 @@ class HomeScreen extends StatefulWidget {
   final DateTime today;
 
   /// Set for users who track their cycle; shows the cycle card.
-  final CycleInfo? cycle;
+  final CycleStore? cycle;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -38,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   RingDevice get ring => widget.ring;
   DateTime get today => widget.today;
-  CycleInfo? get cycle => widget.cycle;
+  CycleStore? get cycle => widget.cycle;
 
   @override
   void didUpdateWidget(HomeScreen old) {
@@ -105,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 top,
                 const SizedBox(height: 12),
                 if (cycle != null) ...[
-                  CycleCard(cycle: cycle!, today: today),
+                  CycleCard(store: cycle!, today: today),
                   const SizedBox(height: 12),
                 ],
                 Opacity(
@@ -117,6 +119,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ring: ring,
                       today: today),
                 ),
+                if (link != RingLink.disconnected) ...[
+                  const SizedBox(height: 12),
+                  WeeklyRow(ring: ring, today: today),
+                ],
               ],
             );
           },
@@ -216,23 +222,21 @@ class _NoNightHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+      padding: EdgeInsets.fromLTRB(24, 26, 24, 26),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.rHero),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        gradient: look.hero,
+        boxShadow: look.heroShadow,
       ),
-      child: const Text('昨夜の記録は\nありません',
+      child: Text('昨夜の記録は\nありません',
           style: TextStyle(
               fontSize: 22,
               height: 30 / 22,
               fontWeight: FontWeight.w700,
-              color: Colors.white)),
+              color: look.onHero)),
     );
   }
 }
@@ -251,12 +255,56 @@ class _BatteryChip extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
           color: Tk.card, borderRadius: BorderRadius.circular(14)),
-      child: Text('$b%',
-          style: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w500, color: Tk.grey1)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        CustomPaint(size: const Size(20, 10), painter: _BatteryPainter(b)),
+        const SizedBox(width: 6),
+        Text('$b%',
+            style: const TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w500, color: Tk.grey1)),
+      ]),
     );
   }
 }
+
+class _BatteryPainter extends CustomPainter {
+  _BatteryPainter(this.percent);
+  final int percent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final body = RRect.fromRectAndRadius(
+        Rect.fromLTWH(.6, .6, size.width - 3.6, size.height - 1.2),
+        const Radius.circular(2.6));
+    canvas.drawRRect(
+        body,
+        Paint()
+          ..color = Tk.grey1
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(size.width - 2, size.height / 2 - 1.6, 1.6, 3.2),
+            const Radius.circular(.8)),
+        Paint()..color = Tk.grey1);
+    final w = (size.width - 6.6) * percent.clamp(0, 100) / 100;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(2.1, 2.1, w, size.height - 4.2),
+            const Radius.circular(1.2)),
+        Paint()..color = percent <= 20 ? Tk.heart : Tk.grey1);
+  }
+
+  @override
+  bool shouldRepaint(_BatteryPainter old) => old.percent != percent;
+}
+
+/// One sentence about the night. Compares against a 7-hour guide until
+/// the personal baseline is available.
+String nightSentence(int asleepMinutes) => asleepMinutes >= 420
+    ? 'よく眠れた夜でした。'
+    : asleepMinutes >= 360
+        ? 'いつも通りの夜でした。'
+        : '少し短めの夜でした。';
 
 class _SleepHero extends StatelessWidget {
   const _SleepHero(this.night);
@@ -264,46 +312,51 @@ class _SleepHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     final m = night.asleepMinutes;
-    const unit = TextStyle(
-        fontSize: 19, fontWeight: FontWeight.w500, color: Tk.grey3);
-    const num = TextStyle(
+    final unit = TextStyle(
+        fontSize: 19, fontWeight: FontWeight.w500, color: look.onHeroSub);
+    final num = TextStyle(
         fontSize: 60, height: 64 / 60, fontWeight: FontWeight.w600,
-        color: Colors.white);
+        color: look.onHero);
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+      padding: EdgeInsets.fromLTRB(24, 26, 24, 22),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.rHero),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        gradient: look.hero,
+        boxShadow: look.heroShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('昨夜の眠り',
+          Text('昨夜の眠り',
               style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w600, color: Tk.grey3)),
-          const SizedBox(height: 12),
+                  fontSize: 13, fontWeight: FontWeight.w600, color: look.onHeroSub)),
+          SizedBox(height: 12),
           Text.rich(TextSpan(style: num, children: [
             TextSpan(text: '${m ~/ 60}'),
-            const TextSpan(text: ' 時間 ', style: unit),
+            TextSpan(text: ' 時間 ', style: unit),
             TextSpan(text: '${m % 60}'),
-            const TextSpan(text: ' 分', style: unit),
+            TextSpan(text: ' 分', style: unit),
           ])),
-          const SizedBox(height: 24),
-          SleepStageChart(night: night),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
+          Text(nightSentence(m),
+              style: TextStyle(
+                  fontSize: 19,
+                  height: 27 / 19,
+                  fontWeight: FontWeight.w600,
+                  color: look.onHero)),
+          SizedBox(height: 26),
+          SleepStageChart(night: night, height: 124),
+          SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsets.only(left: 42),
+            padding: EdgeInsets.only(left: 42),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final t in [night.bedtime, night.wakeTime])
                   Text(hm(t),
-                      style: const TextStyle(fontSize: 12, color: Tk.grey3)),
+                      style: TextStyle(fontSize: 12, color: look.onHeroSub)),
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/activity.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/nav.dart';
@@ -77,20 +78,18 @@ class _Entry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     return Semantics(
       button: true,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 92),
-          padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+          constraints: BoxConstraints(minHeight: 92),
+          padding: EdgeInsets.fromLTRB(20, 14, 16, 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Tk.heroTop, Tk.ink],
-            ),
+            borderRadius: BorderRadius.circular(look.heroRadius - 4),
+            gradient: look.hero,
+        boxShadow: look.heroShadow,
           ),
           child: Row(
             children: [
@@ -101,27 +100,27 @@ class _Entry extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Tk.grey2,
+                        color: look.onHeroSub,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: look.onHero,
                       ),
                     ),
                   ],
                 ),
               ),
               SizedBox(width: 64, height: 44, child: Center(child: graphic)),
-              const SizedBox(width: 8),
-              const Chevron(color: Color(0xFF8E8E93)),
+              SizedBox(width: 8),
+              Chevron(color: Color(0xFF8E8E93)),
             ],
           ),
         ),
@@ -144,7 +143,7 @@ class _Bars extends StatelessWidget {
           height: i.isEven ? 28 : 12,
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
           decoration: BoxDecoration(
-            color: i.isEven ? Tk.activity : Colors.white,
+            color: i.isEven ? Tk.activity : Look.of(context).easyBar,
             borderRadius: BorderRadius.circular(2),
           ),
         ),

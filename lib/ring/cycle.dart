@@ -13,6 +13,8 @@ class CycleInfo {
   final int cycleLength;
   final int periodLength;
 
+  static int daysBetween(DateTime a, DateTime b) => _days(a, b);
+
   static int _days(DateTime a, DateTime b) =>
       DateTime.utc(b.year, b.month, b.day)
           .difference(DateTime.utc(a.year, a.month, a.day))

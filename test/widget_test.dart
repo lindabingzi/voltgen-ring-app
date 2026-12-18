@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
+import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
 import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
+import 'package:voltgen_ring/screens/home_screen.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
+import 'package:voltgen_ring/screens/weekly_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:voltgen_ring/widgets/nav.dart';
@@ -329,10 +332,93 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('生理のあと ・ 11 日目'));
       await tester.pumpAndSettle();
-      expect(find.text('次の生理は 12月30日ごろ。あと 18 日です。'), findsOneWidget);
-      // All four phases are listed, as in the approved prototype.
-      expect(find.text('生理前'), findsOneWidget);
-      expect(find.text('少しずつ、ゆっくりペースに。'), findsOneWidget);
+      expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
+      expect(find.text('体が軽く感じやすいころです。'), findsOneWidget);
+      // One sentence only: the other phases are not listed.
+      expect(find.text('少しずつ、ゆっくりペースに。'), findsNothing);
+    });
+
+    test('recorded days move the estimate', () {
+      final s = CycleStore(cycle, today: today);
+      expect(s.isRecorded(DateTime(2026, 12, 2)), isTrue);
+      expect(s.isRecorded(DateTime(2026, 12, 6)), isTrue);
+      expect(s.isExpected(DateTime(2026, 12, 30)), isTrue);
+      expect(s.isExpected(DateTime(2027, 1, 4)), isFalse);
+      // Days ahead cannot be recorded.
+      s.toggle(DateTime(2026, 12, 20), today: today);
+      expect(s.isRecorded(DateTime(2026, 12, 20)), isFalse);
+      // The period came early: the count restarts from that day.
+      s.toggle(DateTime(2026, 12, 11), today: today);
+      s.toggle(today, today: today);
+      expect(s.info.lastStart, DateTime(2026, 12, 11));
+      expect(s.info.dayOn(today), 2);
+      expect(s.info.nextStart(today), DateTime(2027, 1, 8));
+      // Taking the days back restores the earlier estimate.
+      s.toggle(DateTime(2026, 12, 11), today: today);
+      s.toggle(today, today: today);
+      expect(s.info.lastStart, DateTime(2026, 12, 2));
+      // Usual lengths stay within sensible bounds.
+      s.setCycleLength(30);
+      expect(s.info.nextStart(today), DateTime(2027, 1, 1));
+      s.setCycleLength(99);
+      expect(s.cycleLength, CycleStore.maxCycle);
+      s.setPeriodLength(0);
+      expect(s.periodLength, CycleStore.minPeriod);
+    });
+
+    testWidgets('page records today, adjusts the estimate and hides itself',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: today, cycle: cycle));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('cycle-card')));
+      await tester.tap(find.byKey(const ValueKey('cycle-card')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const ValueKey('cycle-today')));
+      await tester.tap(find.text('今日、生理がきた'));
+      await tester.pumpAndSettle();
+      expect(find.text('生理中'), findsOneWidget);
+      expect(find.text('今日の記録を消す'), findsOneWidget);
+      await tester.tap(find.text('今日の記録を消す'));
+      await tester.pumpAndSettle();
+      expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
+
+      // A tap on a past day records it.
+      await tester.ensureVisible(find.byKey(const ValueKey('cycle-day-12-10')));
+      await tester.tap(find.byKey(const ValueKey('cycle-day-12-10')));
+      await tester.pumpAndSettle();
+      expect(find.text('次の生理は 1月7日ごろ'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('cycle-day-12-10')));
+      await tester.pumpAndSettle();
+
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('cycle-len-plus')));
+      await tester.tap(find.byKey(const ValueKey('cycle-len-plus')));
+      await tester.pumpAndSettle();
+      expect(find.text('29 日'), findsOneWidget);
+      expect(find.text('次の生理は 12月31日ごろ'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('cycle-lock')));
+      await tester.tap(find.byKey(const ValueKey('cycle-hide')));
+      await tester.tap(find.byKey(const ValueKey('cycle-lock')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('back')));
+      await tester.tap(find.byKey(const ValueKey('back')));
+      await tester.pumpAndSettle();
+
+      // Home no longer says where she is in her cycle.
+      expect(find.textContaining('日目'), findsNothing);
+      expect(find.text('リズム'), findsOneWidget);
+      // The page opens only after unlocking.
+      await tester.tap(find.byKey(const ValueKey('cycle-card')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('次の生理'), findsNothing);
+      await tester.tap(find.text('ロックを解除'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('次の生理'), findsOneWidget);
     });
   });
 
@@ -399,6 +485,30 @@ void main() {
         expect(b, greaterThanOrEqualTo(a));
       }
       expect(c.ranges.length, 3);
+    });
+  });
+
+  group('design parity', () {
+    test('night and week sentences', () {
+      expect(nightSentence(432), 'よく眠れた夜でした。');
+      expect(nightSentence(400), 'いつも通りの夜でした。');
+      expect(nightSentence(300), '少し短めの夜でした。');
+      expect(weekSentence(400, 382), '睡眠が 18 分伸びました');
+      expect(weekSentence(380, 400), '睡眠が 20 分短くなりました');
+      expect(weekSentence(400, 398), '睡眠は先週とほぼ同じです');
+      expect(weekSentence(0, 398), '記録がたまると表示されます');
+    });
+
+    testWidgets('home has the sentence and the weekly row', (tester) async {
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      await tester.pumpAndSettle();
+      expect(find.text('いつも通りの夜でした。'), findsOneWidget);
+      await tester.ensureVisible(find.text('今週のまとめ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('今週のまとめ'));
+      await tester.pumpAndSettle();
+      expect(find.text('今週の平均'), findsOneWidget);
     });
   });
 }

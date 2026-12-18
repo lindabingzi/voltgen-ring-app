@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import 'sleep_screen.dart' show stageMinutes;
@@ -32,47 +33,45 @@ class _AvgHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const unit = TextStyle(
+    final look = Look.of(context);
+    final unit = TextStyle(
       fontSize: 17,
       fontWeight: FontWeight.w500,
-      color: Tk.grey3,
+      color: look.onHeroSub,
     );
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+      padding: EdgeInsets.fromLTRB(22, 22, 22, 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.rHero),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        gradient: look.hero,
+        boxShadow: look.heroShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Tk.grey3,
+              color: look.onHeroSub,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text.rich(
             TextSpan(
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 48,
                 height: 52 / 48,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: look.onHero,
               ),
               children: [
                 TextSpan(text: '${minutes ~/ 60}'),
-                const TextSpan(text: ' 時間 ', style: unit),
+                TextSpan(text: ' 時間 ', style: unit),
                 TextSpan(text: (minutes % 60).toString().padLeft(2, '0')),
-                const TextSpan(text: ' 分', style: unit),
+                TextSpan(text: ' 分', style: unit),
               ],
             ),
           ),
