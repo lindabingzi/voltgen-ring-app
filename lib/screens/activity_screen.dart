@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/activity.dart';
+import '../store/workout_store.dart';
 import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
@@ -10,16 +11,71 @@ import '../widgets/nav.dart';
 import 'activity/interval_walk.dart';
 import 'activity/record_workout.dart';
 import 'activity/relax.dart';
+import 'activity/sports.dart';
 import 'activity/workout_detail.dart';
 import 'home_screen.dart' show jpDate, hm;
 
-class ActivityScreen extends StatelessWidget {
-  const ActivityScreen({super.key, required this.today, required this.recent});
+/// 運動＆休息. 最近の運動 comes from the [WorkoutStore]; [recent] are demo
+/// rows for the mock ring and are listed along with what was saved.
+class ActivityScreen extends StatefulWidget {
+  const ActivityScreen({
+    super.key,
+    required this.today,
+    this.recent = const [],
+    this.store,
+  });
   final DateTime today;
   final List<Workout> recent;
 
+  /// Defaults to the app's own store, opened on first use.
+  final WorkoutStore? store;
+
+  /// 最近の運動 shows this many at most.
+  static const maxRecent = 30;
+
+  @override
+  State<ActivityScreen> createState() => _ActivityScreenState();
+}
+
+class _ActivityScreenState extends State<ActivityScreen> {
+  WorkoutStore? _own;
+  bool _gone = false;
+
+  WorkoutStore? get _store => widget.store ?? _own;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.store == null) {
+      openWorkoutStore().then((s) {
+        if (_gone) {
+          s.close();
+        } else {
+          setState(() => _own = s);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _gone = true;
+    _own?.close();
+    super.dispose();
+  }
+
+  List<WorkoutRecord> _rows() {
+    final rows = [
+      ...?_store?.all,
+      for (final w in widget.recent) WorkoutRecord.fixture(w),
+    ]..sort((a, b) => b.start.compareTo(a.start));
+    return rows.take(ActivityScreen.maxRecent).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final today = widget.today;
+    final store = _store;
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -28,7 +84,7 @@ class ActivityScreen extends StatelessWidget {
           TabDate(jpDate(today)),
           _Entry('おすすめ ・ 30 分', 'メリハリウォーク', const _Bars(),
               onTap: () => Navigator.of(context)
-                  .push(pushRoute<void>(const IntervalIntroScreen()))),
+                  .push(pushRoute<void>(IntervalIntroScreen(store: store)))),
           const SizedBox(height: 12),
           _Entry(
             '1・3・5 分',
@@ -39,9 +95,9 @@ class ActivityScreen extends StatelessWidget {
                     .push(pushRoute<void>(const RelaxStartScreen())),
           ),
           const SizedBox(height: 12),
-          _Entry('176 種目', '運動を記録', const _Streaks(),
+          _Entry('${allSports.length} 種目', '運動を記録', const _Streaks(),
               onTap: () => Navigator.of(context)
-                  .push(pushRoute<void>(const SportPickerScreen()))),
+                  .push(pushRoute<void>(SportPickerScreen(store: store)))),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
             child: Text(
@@ -49,14 +105,40 @@ class ActivityScreen extends StatelessWidget {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
-          CardBox(
-            child: Column(
-              children: [
-                for (var i = 0; i < recent.length; i++)
-                  _WorkoutRow(recent[i], first: i == 0),
-              ],
-            ),
+          ListenableBuilder(
+            listenable: store ?? const _Never(),
+            builder: (context, _) => _recent(_rows()),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _recent(List<WorkoutRecord> rows) {
+    // The kcal column is there for every row or for none.
+    final kcal = rows.any((w) => w.kcal != null);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CardBox(
+          child: rows.isEmpty
+              ? const SizedBox(
+                  height: 66,
+                  child: Center(
+                    child: Text(
+                      'まだ記録がありません',
+                      style: TextStyle(fontSize: 15, color: Tk.grey1),
+                    ),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < rows.length; i++)
+                      _WorkoutRow(rows[i], first: i == 0, kcal: kcal),
+                  ],
+                ),
+        ),
+        if (kcal)
           const Padding(
             padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
             child: Text(
@@ -64,10 +146,20 @@ class ActivityScreen extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: Tk.grey1),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
+}
+
+/// Stands in until the store is open.
+class _Never implements Listenable {
+  const _Never();
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 /// The three entries are peers: same card, same height.
@@ -228,18 +320,21 @@ class _StreakPainter extends CustomPainter {
 }
 
 /// Every row has the same height and the same trailing elements, so the
-/// kcal values line up in one column.
+/// kcal values line up in one column. A row without a value shows 「—」.
 class _WorkoutRow extends StatelessWidget {
-  const _WorkoutRow(this.w, {required this.first});
-  final Workout w;
+  const _WorkoutRow(this.w, {required this.first, required this.kcal});
+  final WorkoutRecord w;
   final bool first;
+
+  /// Whether the list has a kcal column.
+  final bool kcal;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       child: GestureDetector(
-        key: ValueKey('workout-${w.start.toIso8601String()}'),
+        key: ValueKey('workout-${w.id ?? w.start.toIso8601String()}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.of(context)
             .push(pushRoute<void>(WorkoutDetailScreen(workout: w))),
@@ -261,7 +356,7 @@ class _WorkoutRow extends StatelessWidget {
               color: Tk.activity.withValues(alpha: .12),
               shape: BoxShape.circle,
             ),
-            child: CustomPaint(painter: _GlyphPainter(w.kind)),
+            child: CustomPaint(painter: _GlyphPainter(_glyph(w))),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -284,7 +379,7 @@ class _WorkoutRow extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  w.name,
+                                  w.sport,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -320,14 +415,15 @@ class _WorkoutRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(
-                      width: 84,
-                      child: Text(
-                        '約 ${w.kcal} kcal',
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 15, color: Tk.grey1),
+                    if (kcal)
+                      SizedBox(
+                        width: 84,
+                        child: Text(
+                          w.kcal == null ? '—' : '約 ${w.kcal} kcal',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(fontSize: 15, color: Tk.grey1),
+                        ),
                       ),
-                    ),
                     const SizedBox(width: 4),
                     const Chevron(),
                   ],
@@ -339,6 +435,16 @@ class _WorkoutRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sports without a glyph of their own share the running streaks.
+WorkoutKind _glyph(WorkoutRecord w) {
+  if (w.kind == SessionKind.intervalWalk) return WorkoutKind.intervalWalk;
+  return switch (w.sport) {
+    '筋力トレーニング' => WorkoutKind.strength,
+    'ウォーキング' => WorkoutKind.walking,
+    _ => WorkoutKind.running,
+  };
 }
 
 class _GlyphPainter extends CustomPainter {

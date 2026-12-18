@@ -307,6 +307,12 @@ void main() {
       final NavigatorState nav = t.state(find.byType(Navigator));
       await nav.maybePop();
       await t.pumpAndSettle();
+      // Back asks first; the session is still there behind the question.
+      expect(find.text('記録を破棄しますか？'), findsOneWidget);
+      expect(find.text('一時停止中'), findsOneWidget);
+      await t.tap(find.text('破棄する'));
+      await t.pumpAndSettle();
+      expect(find.text('一時停止中'), findsNothing);
       await t.pump(const Duration(seconds: 5));
     });
 
@@ -330,7 +336,7 @@ void main() {
       t,
     ) async {
       await t.pumpWidget(app(const SportPickerScreen()));
-      await t.enterText(find.byType(TextField), 'スキー');
+      await t.enterText(find.byType(TextField), 'カバディ');
       await t.pump();
       expect(find.text('ヨガ'), findsNothing);
       expect(find.text('見つかりませんでした'), findsOneWidget);

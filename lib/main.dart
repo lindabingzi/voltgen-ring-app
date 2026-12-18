@@ -248,7 +248,12 @@ class _ShellState extends State<Shell> {
           today: widget.today,
           cycle: _profile.gender == Gender.female ? _cycle : null),
       SleepScreen(ring: widget.ring, day: widget.today),
-      ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
+      // Workouts: demo rows for the mock ring only; saved sessions come
+      // from the WorkoutStore that ActivityScreen opens itself.
+      ActivityScreen(
+        today: widget.today,
+        recent: widget.ring is MockRingDevice ? fixtureWorkouts() : const [],
+      ),
       MeScreen(ring: widget.ring, today: widget.today, profile: _profile),
     ];
     return Scaffold(
