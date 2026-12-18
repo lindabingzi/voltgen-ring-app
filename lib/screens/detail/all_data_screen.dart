@@ -6,7 +6,8 @@ import 'metric_detail_screen.dart';
 import 'metrics.dart';
 
 /// すべてのデータ: every value the ring records, one level below the
-/// home screen. Each row opens its own detail page.
+/// home screen. Each row opens its own detail page. A value the ring
+/// has no source for is not listed.
 class AllDataScreen extends StatelessWidget {
   const AllDataScreen({super.key, required this.ring, required this.today});
   final RingDevice ring;
@@ -31,10 +32,17 @@ class AllDataScreen extends StatelessWidget {
       future: loadMetrics(ring, today, 1),
       builder: (context, snap) {
         final m = snap.data?.single;
+        final shown = {
+          for (final e in groups.entries)
+            e.key: [
+              for (final k in e.value)
+                if (hasSource(ring, k)) k,
+            ],
+        }..removeWhere((_, v) => v.isEmpty);
         return SubPage(
           title: 'すべてのデータ',
           children: [
-            for (final e in groups.entries) ...[
+            for (final e in shown.entries) ...[
               GroupLabel(e.key),
               RowGroup([
                 for (final k in e.value)

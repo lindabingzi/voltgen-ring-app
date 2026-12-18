@@ -105,7 +105,7 @@ class MeScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           _Group([
-            _Item(Icons.info_outline, 'ヘルプ・お問い合わせ',
+            _Item(Icons.info_outline, 'ヘルプ',
                 onTap: () => go(const HelpScreen())),
           ]),
         ],

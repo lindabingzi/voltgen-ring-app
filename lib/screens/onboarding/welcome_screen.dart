@@ -48,10 +48,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget build(BuildContext context) {
     return SetupPage(
       dark: true,
+      // One way in: a returning account is found after login.
       actions: [
         Pill('はじめる', style: PillStyle.light, onPressed: _login),
-        const SizedBox(height: 4),
-        QuietButton('ログインして記録を引き継ぐ', color: Tk.grey2, onPressed: _login),
       ],
       children: [
         Expanded(

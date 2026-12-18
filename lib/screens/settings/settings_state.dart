@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 /// What the ring measures on its own, and how often.
 enum Monitor {
   heartRate('心拍数', Icons.favorite_border, _intervals, '30 分ごと'),
-  spo2('血中酸素', Icons.water_drop_outlined, _night, '睡眠中'),
-  hrv('心拍変動 (HRV)', Icons.monitor_heart_outlined, _intervals, '30 分ごと'),
+  spo2('血中酸素', Icons.water_drop_outlined, _onOff, 'オン'),
+  hrv('心拍変動 (HRV)', Icons.monitor_heart_outlined, _onOff, 'オン'),
   temp('体表温', Icons.thermostat_outlined, _night, '睡眠中'),
-  stress('ストレス', Icons.spa_outlined, _day, '日中 1 時間ごと'),
+  stress('ストレス', Icons.spa_outlined, _onOff, 'オン'),
   bp('血圧 (推定)', Icons.speed, _bp, 'オフ');
 
   const Monitor(this.label, this.icon, this.options, this.initial);
@@ -27,6 +27,13 @@ const _intervals = [
 ];
 const _night = ['オフ', '睡眠中', '30 分ごと', '60 分ごと'];
 const _day = ['オフ', '日中 30 分ごと', '日中 1 時間ごと'];
+
+/// The ring has only a switch for SpO2, HRV and stress (see monitorPlan).
+const _onOff = ['オフ', 'オン'];
+
+/// Options that older versions saved for an on/off-only monitor. Each
+/// meant "measure", so it comes back as オン.
+final _legacyOn = {..._intervals, ..._night, ..._day}..remove('オフ');
 
 /// The ring takes blood pressure over the whole day: "while asleep"
 /// cannot be told to it (see monitorPlan).
@@ -58,14 +65,21 @@ class AppSettings extends ChangeNotifier {
         'notice': {for (final e in _notice.entries) e.key.name: e.value},
       };
 
-  /// Puts back what [toJson] wrote. A choice that no longer exists
-  /// keeps its default.
+  /// Puts back what [toJson] wrote. An interval saved by an older
+  /// version for an on/off-only monitor reads as オン. Any other choice
+  /// that no longer exists keeps its default.
   void restore(Map<String, dynamic>? j) {
     if (j == null) return;
     final m = j['monitor'], n = j['notice'];
     for (final k in Monitor.values) {
       final v = m is Map ? m[k.name] : null;
-      _monitor[k] = v is String && k.options.contains(v) ? v : k.initial;
+      _monitor[k] = v is! String
+          ? k.initial
+          : k.options.contains(v)
+              ? v
+              : identical(k.options, _onOff) && _legacyOn.contains(v)
+                  ? 'オン'
+                  : k.initial;
     }
     for (final k in Notice.values) {
       final v = n is Map ? n[k.name] : null;

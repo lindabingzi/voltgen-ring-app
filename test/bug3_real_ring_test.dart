@@ -114,14 +114,22 @@ void main() {
       expect(average(days.map((d) => d.sleepMin)), 280);
     });
 
-    testWidgets('すべてのデータ shows — where there is no source', (t) async {
+    testWidgets('すべてのデータ lists only what has a source', (t) async {
       await show(t, AllDataScreen(ring: ring(), today: today));
       for (final k in _noSource) {
-        expect(row(t, k), startsWith('—'), reason: k.name);
-        expect(row(t, k), isNot(contains(RegExp(r'\d'))), reason: k.name);
+        expect(find.byKey(ValueKey('metric-${k.name}')), findsNothing,
+            reason: k.name);
+        expect(find.text(k.label), findsNothing, reason: k.name);
       }
-      expect(row(t, Metric.stress), '—');
-      expect(row(t, Metric.bp), '—');
+      // A group left with no rows is not shown either.
+      expect(find.text('参考値'), findsNothing);
+      expect(find.text('活動'), findsOneWidget);
+      expect(find.text(_soon), findsNothing);
+      // The rows left keep one height and one trailing element.
+      for (final k in Metric.values.where((k) => !_noSource.contains(k))) {
+        final r = find.byKey(ValueKey('metric-${k.name}'));
+        expect(t.getSize(r).height, 54, reason: k.name);
+      }
       expect(row(t, Metric.steps), '5,000 歩');
       expect(row(t, Metric.rhr), '60 bpm');
       expect(row(t, Metric.hrv), '40 ms');

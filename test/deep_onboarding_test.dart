@@ -543,11 +543,17 @@ void main() {
     });
   });
 
+  testWidgets('ようこそ has one way in', (t) async {
+    await _show(t, WelcomeScreen(flow: _flow()));
+    expect(find.text('はじめる'), findsOneWidget);
+    expect(find.text('ログインして記録を引き継ぐ'), findsNothing);
+  });
+
   group('double taps open one page', () {
     testWidgets('はじめる', (t) async {
       await _show(t, WelcomeScreen(flow: _flow()));
       await t.tap(find.text('はじめる'));
-      await t.tap(find.text('ログインして記録を引き継ぐ'));
+      await t.tap(find.text('はじめる'));
       await t.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
       await _back(t);
@@ -1207,7 +1213,7 @@ void main() {
     expect(find.text('Google で続ける'), findsOneWidget);
     await _back(t);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    await t.tap(find.text('ログインして記録を引き継ぐ'));
+    await t.tap(find.text('はじめる'));
     await t.pumpAndSettle();
     await t.tap(find.text('電話番号で続ける'));
     await t.pumpAndSettle();

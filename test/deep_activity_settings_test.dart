@@ -853,6 +853,35 @@ void main() {
       }
     });
 
+    testWidgets('SpO2, HRV and stress offer only オフ / オン', (t) async {
+      final st = AppSettings();
+      await t.pumpWidget(app(MonitoringScreen(settings: st)));
+      for (final m in [Monitor.spo2, Monitor.hrv, Monitor.stress]) {
+        final row = find.byKey(ValueKey('monitor-${m.name}'));
+        expect(find.descendant(of: row, matching: find.text('オン')),
+            findsOneWidget, reason: m.name);
+        await t.tap(row);
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('option-オフ')), findsOneWidget);
+        expect(find.byKey(const ValueKey('option-オン')), findsOneWidget);
+        expect(find.textContaining('ごと'), findsNothing, reason: m.name);
+        expect(find.text('睡眠中'), findsNothing);
+        await t.tap(find.byKey(const ValueKey('back')).last);
+        await t.pumpAndSettle();
+      }
+      // The switch-only rows look like the heart rate row.
+      final heights = {
+        for (final m in [
+          Monitor.heartRate,
+          Monitor.spo2,
+          Monitor.hrv,
+          Monitor.stress,
+        ])
+          t.getSize(find.byKey(ValueKey('monitor-${m.name}'))).height,
+      };
+      expect(heights.length, 1, reason: 'peer rows share one height');
+    });
+
     testWidgets('notices: the switch and the row each toggle once', (t) async {
       final st = AppSettings();
       await t.pumpWidget(app(NotifyScreen(settings: st)));

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
-import '../../widgets/nav.dart';
 import '../../widgets/sub_page.dart';
 
 class HelpScreen extends StatelessWidget {
@@ -45,8 +44,6 @@ class HelpScreen extends StatelessWidget {
             ),
         ]),
         const FootNote('リングは数日分の記録を覚えています。その間につながれば、記録は失われません。'),
-        const SizedBox(height: 28),
-        PillButton('お問い合わせ', onTap: () => showToast(context, 'お問い合わせ窓口は準備中です')),
       ],
     );
   }

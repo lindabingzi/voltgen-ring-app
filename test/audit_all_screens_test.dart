@@ -424,13 +424,17 @@ Map<String, _Case> _cases() {
     'me-guest': _Case(() => _app(me(
         _RealRing(link: RingLink.disconnected), Profile()))),
     'monitoring': _Case(() => _app(MonitoringScreen(settings: AppSettings()))),
+    // Saved by an older version: intervals for on/off-only monitors.
+    'monitoring-legacy': _Case(() => _app(MonitoringScreen(
+        settings: AppSettings()
+          ..restore({
+            'monitor': {'spo2': '睡眠中', 'hrv': '30 分ごと', 'stress': 'オフ'},
+          })))),
     for (final m in Monitor.values)
       'interval-${m.name}': _Case(
           () => _app(IntervalScreen(monitor: m, settings: AppSettings()))),
     'notify': _Case(() => _app(NotifyScreen(settings: AppSettings()))),
     'help': _Case(() => _app(const HelpScreen())),
-    'help-toast': _Case(() => _app(const HelpScreen()),
-        (t) => _tapText(t, 'お問い合わせ')),
     'dataAi': _Case(() => _app(DataAiScreen(ring: MockRingDevice(), today: today))),
     'dataAi-empty':
         _Case(() => _app(DataAiScreen(ring: _RealRing(), today: today)),
