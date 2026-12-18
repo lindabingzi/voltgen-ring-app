@@ -520,9 +520,9 @@ class _ShellState extends State<Shell> {
         ],
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xF0FFFFFF),
-          border: Border(top: BorderSide(color: Tk.line, width: .5)),
+        decoration: BoxDecoration(
+          color: Tk.card.withValues(alpha: 240 / 255),
+          border: const Border(top: BorderSide(color: Tk.line, width: .5)),
         ),
         child: SafeArea(
           top: false,
