@@ -42,7 +42,7 @@ class NotifyPolicy {
   /// Battery at or below this, in the evening, gets one notice.
   static const lowBattery = 20;
 
-  /// The weekly summary: Monday 8:00.
+  /// The weekly summary: Monday 8:00, in the phone's time.
   static const weeklyDay = DateTime.monday, weeklyHour = 8;
 
   /// Battery: a sync between 18:00 and 23:00; the notice comes at 21:00,
@@ -65,10 +65,14 @@ class NotifyPolicy {
   /// The day a battery notice was set for.
   DateTime? _batteryDay;
 
+  /// Whether a weekly notice may be set on the phone.
+  bool _weeklySet = false;
+
   StreamSubscription<RingStatus>? _sub;
   RingLink? _link;
   Map<Notice, bool> _notices = {};
   Future<void> _chain = Future<void>.value();
+  bool _stopped = false;
 
   /// Completes when every run asked for so far has finished.
   Future<void> get idle => _chain;
@@ -85,10 +89,32 @@ class NotifyPolicy {
     _enqueue();
   }
 
+  /// No run starts after this; completes when the one running ended.
   Future<void> stop() async {
+    _stopped = true;
     settings.removeListener(_settingsChanged);
-    await _sub?.cancel();
+    // Not waited for: a ring's status stream may never end its cancel.
+    unawaited(_sub?.cancel());
     _sub = null;
+    await _chain;
+  }
+
+  /// ログアウト and アカウントを削除: stops, takes back every notice and
+  /// keeps only those that already came (they still count).
+  Future<void> forget() async {
+    await stop();
+    await _cancelAll(_now);
+    _save();
+  }
+
+  /// Cancels every kind; notices that have not come yet no longer count.
+  Future<void> _cancelAll(DateTime now) async {
+    for (final k in NoticeKind.values) {
+      await notifier.cancel(k);
+    }
+    _sent.removeWhere((e) => e.$2.isAfter(now));
+    _batteryDay = null;
+    _weeklySet = false;
   }
 
   Map<Notice, bool> _snapshot() =>
@@ -110,8 +136,17 @@ class NotifyPolicy {
   /// One pass. [battery] is the level a sync just reported.
   @visibleForTesting
   Future<void> run({int? battery}) async {
-    if (!await notifier.permitted()) return;
+    if (_stopped) return;
     final now = _now;
+    if (!await notifier.permitted()) {
+      // Taken away in the phone's settings: what was set must not come
+      // later, when it is allowed again, with old text.
+      if (_sent.any((e) => e.$2.isAfter(now)) || _weeklySet) {
+        await _cancelAll(now);
+        _save();
+      }
+      return;
+    }
     final today = DateTime(now.year, now.month, now.day);
     _sent.removeWhere((e) => now.difference(e.$2) >= const Duration(days: 7));
     await _weekly(today);
@@ -135,6 +170,7 @@ class NotifyPolicy {
   Future<void> _weekly(DateTime today) async {
     if (!settings.notice(Notice.weekly)) {
       await notifier.cancel(NoticeKind.weekly);
+      _weeklySet = false;
       return;
     }
     DateTime d(int back) => DateTime(today.year, today.month, today.day - back);
@@ -143,11 +179,24 @@ class NotifyPolicy {
     if (body == null) {
       // Nothing to sum up: no notice rather than an empty one.
       await notifier.cancel(NoticeKind.weekly);
+      _weeklySet = false;
       return;
     }
+    // One notice, set again after every sync: a repeating one would
+    // bring the same old week every Monday once the app is not opened.
     await notifier.cancel(NoticeKind.weekly);
-    await notifier.weekly(NoticeKind.weekly, weeklyTitle, body,
-        weekday: weeklyDay, hour: weeklyHour);
+    await notifier.once(NoticeKind.weekly, weeklyTitle, body,
+        at: nextWeekly(_now));
+    _weeklySet = true;
+  }
+
+  /// The next Monday 8:00 after [now], in the phone's time.
+  static DateTime nextWeekly(DateTime now) {
+    final at = DateTime(now.year, now.month,
+        now.day + (weeklyDay - now.weekday) % 7, weeklyHour);
+    return at.isAfter(now)
+        ? at
+        : DateTime(at.year, at.month, at.day + 7, weeklyHour);
   }
 
   Future<void> _battery(DateTime now, DateTime today, int? level) async {
@@ -178,8 +227,9 @@ class NotifyPolicy {
     }
     // One notice for one stretch: none again within 7 days.
     if (_sent.any((e) => e.$1 == NoticeKind.change) || !_capOk) return;
+    // 3 + 28 days, and today, which may not be read yet.
     final days = await loadDays(
-        ring, DateTime(today.year, today.month, today.day - 30), 31);
+        ring, DateTime(today.year, today.month, today.day - 31), 32);
     if (!restingHeartRateRaised([for (final d in days) d.restingHeartRate])) {
       return;
     }
@@ -206,6 +256,7 @@ class NotifyPolicy {
     }
     final b = j['batteryDay'];
     _batteryDay = b is String ? DateTime.tryParse(b) : null;
+    _weeklySet = j['weekly'] == true;
   }
 
   void _save() => saved?.save(AppState.notifyKey, {
@@ -214,6 +265,7 @@ class NotifyPolicy {
             {'kind': e.$1.name, 'at': e.$2.toIso8601String()},
         ],
         'batteryDay': ?_batteryDay?.toIso8601String(),
+        'weekly': _weeklySet,
       });
 }
 

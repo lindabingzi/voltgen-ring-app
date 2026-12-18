@@ -11,6 +11,32 @@ import '../widgets/nav.dart';
 import 'notifier.dart';
 import 'notify_policy.dart';
 
+/// Lets the app take every notice back on ログアウト and アカウントを削除.
+class NotifyControl {
+  _NotifyHostState? _host;
+
+  /// Stops the policy of the host that is up and cancels every notice,
+  /// on [notifier] too when no host is up. The host stays quiet until
+  /// [resume].
+  Future<void> forget(Notifier? notifier) async {
+    try {
+      final h = _host;
+      if (h != null) {
+        await h._forget();
+      } else if (notifier != null) {
+        for (final k in NoticeKind.values) {
+          await notifier.cancel(k);
+        }
+      }
+    } catch (e) {
+      debugPrint('notify: not cancelled ($e)');
+    }
+  }
+
+  /// After a [forget] that was not followed through (a failed delete).
+  void resume() => _host?._resume();
+}
+
 /// Keeps a [NotifyPolicy] for the ring that is open, and opens 今週のまとめ
 /// when its notice is tapped. Does nothing without a [notifier].
 class NotifyHost extends StatefulWidget {
@@ -21,8 +47,10 @@ class NotifyHost extends StatefulWidget {
     required this.child,
     this.notifier,
     this.saved,
+    this.control,
   });
   final RingDevice ring;
+  final NotifyControl? control;
   final AppSettings settings;
   final Notifier? notifier;
   final AppState? saved;
@@ -36,17 +64,55 @@ class _NotifyHostState extends State<NotifyHost> {
   NotifyPolicy? _policy;
   StreamSubscription<NoticeKind>? _taps;
 
+  /// Counts policy changes, so one that waited is not opened late.
+  int _gen = 0;
+
+  /// After [NotifyControl.forget]: no policy until [_resume].
+  bool _quiet = false;
+
+  /// The notifiers whose launching notice was handled. It stays the
+  /// same for the whole run, and hosts come again after ログアウト.
+  static final _launchSeen = Expando<bool>('launch');
+
   @override
   void initState() {
     super.initState();
+    widget.control?._host = this;
     _open();
     final n = widget.notifier;
     if (n != null) {
       _taps = n.taps.listen(_opened);
-      n.launchedBy().then((k) {
-        if (k != null) _opened(k);
-      }).catchError((Object _) {});
+      if (_launchSeen[n] != true) {
+        _launchSeen[n] = true;
+        n.launchedBy().then((k) {
+          if (k != null) _opened(k);
+        }).catchError((Object _) {});
+      }
     }
+  }
+
+  Future<void> _forget() async {
+    _quiet = true;
+    _gen++;
+    final p = _policy;
+    _policy = null;
+    if (p != null) {
+      await p.forget();
+    } else {
+      final n = widget.notifier;
+      if (n != null) {
+        for (final k in NoticeKind.values) {
+          await n.cancel(k);
+        }
+      }
+    }
+  }
+
+  void _resume() {
+    if (!_quiet || !mounted) return;
+    _quiet = false;
+    _gen++;
+    _open();
   }
 
   void _open() {
@@ -69,14 +135,26 @@ class _NotifyHostState extends State<NotifyHost> {
   @override
   void didUpdateWidget(NotifyHost old) {
     super.didUpdateWidget(old);
+    if (old.control != widget.control) {
+      if (old.control?._host == this) old.control!._host = null;
+      widget.control?._host = this;
+    }
     if (old.ring != widget.ring || old.notifier != widget.notifier) {
-      _policy?.stop();
-      _open();
+      // The new policy reads what the old one kept: it starts once the
+      // old one's last run has ended.
+      final old = _policy;
+      _policy = null;
+      final gen = ++_gen;
+      unawaited((old?.stop() ?? Future<void>.value()).whenComplete(() {
+        if (mounted && gen == _gen && !_quiet) _open();
+      }));
     }
   }
 
   @override
   void dispose() {
+    if (widget.control?._host == this) widget.control!._host = null;
+    _gen++;
     _policy?.stop();
     _taps?.cancel();
     super.dispose();

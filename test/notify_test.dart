@@ -86,8 +86,8 @@ void main() {
   group('weekly', () {
     test('Monday 8:00, text from the last 7 days', () async {
       await policy().run();
-      expect(fake.weeklyAt[NoticeKind.weekly], (DateTime.monday, 8));
-      final (title, body, _) = fake.pending[NoticeKind.weekly]!;
+      final (title, body, at) = fake.pending[NoticeKind.weekly]!;
+      expect(at, DateTime(2026, 12, 21, 8));
       expect(title, '今週のまとめ');
       expect(body, '12/11〜12/17 の平均睡眠は 7 時間 0 分です。睡眠が 20 分伸びました。');
     });
