@@ -210,8 +210,8 @@ class _Line extends StatelessWidget {
   final bool done;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 36,
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 36),
     child: Row(
       children: [
         Icon(
@@ -220,9 +220,12 @@ class _Line extends StatelessWidget {
           color: done ? Tk.ink : Tk.grey3,
         ),
         const SizedBox(width: 10),
-        Text(
-          text,
-          style: TextStyle(fontSize: 15, color: done ? Tk.ink : Tk.grey1),
+        // A 10-character ring name does not fit one line on a small phone.
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 15, color: done ? Tk.ink : Tk.grey1),
+          ),
         ),
       ],
     ),

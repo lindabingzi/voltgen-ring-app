@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'profile.dart';
@@ -96,12 +99,21 @@ class _VoltgenAppState extends State<VoltgenApp> {
     }
   }
 
-  Widget _shell() => Shell(
-        ring: widget.ring,
-        today: widget.now ?? DateTime.now(),
-        cycle: widget.cycle,
-        profile: _profile,
-      );
+  Widget _shell() => widget.now != null
+      ? Shell(
+          ring: widget.ring,
+          today: widget.now!,
+          cycle: widget.cycle,
+          profile: _profile,
+        )
+      : _LiveDay(
+          builder: (today) => Shell(
+            ring: widget.ring,
+            today: today,
+            cycle: widget.cycle,
+            profile: _profile,
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -120,6 +132,57 @@ class _VoltgenAppState extends State<VoltgenApp> {
       ),
     );
   }
+}
+
+/// Follows the calendar: the day moves on at midnight and when the app
+/// comes back from the background, so the morning never shows yesterday.
+class _LiveDay extends StatefulWidget {
+  const _LiveDay({required this.builder});
+  final Widget Function(DateTime today) builder;
+
+  @override
+  State<_LiveDay> createState() => _LiveDayState();
+}
+
+class _LiveDayState extends State<_LiveDay> with WidgetsBindingObserver {
+  DateTime _today = clock.now();
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _arm();
+  }
+
+  void _arm() {
+    _midnight?.cancel();
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+        next.difference(now) + const Duration(seconds: 1), _check);
+  }
+
+  void _check() {
+    final now = clock.now();
+    if (!DateUtils.isSameDay(now, _today)) setState(() => _today = now);
+    _arm();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_today);
 }
 
 class Shell extends StatefulWidget {
@@ -241,6 +304,11 @@ class _ShellState extends State<Shell> {
                             const SizedBox(height: 4),
                             Text(
                               _tabs[i],
+                              maxLines: 1,
+                              // The bar has a fixed height: labels grow
+                              // only as far as it has room.
+                              textScaler: MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.3),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: i == _tab

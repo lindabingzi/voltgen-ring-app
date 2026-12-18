@@ -33,7 +33,8 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
   late final Future<List<DayMetrics>> _days = loadMetrics(
     widget.ring,
     widget.today,
-    183,
+    // Six calendar months are 184 days at most.
+    184,
   );
   late DetailRange _range =
       widget.initial ??
@@ -157,14 +158,16 @@ class _ChartCard extends StatelessWidget {
     final k = metric;
     final today = days.last;
     String md(DateTime d) => '${d.month}月${d.day}日';
+    // Workouts are counted; every other value is a daily average.
+    final head = k == Metric.workouts ? '合計' : '1日の平均';
     late final String caption;
-    late final num? big;
+    late final List<DayMetrics> shown;
     late final List<num?> bars;
     late final List<String> labels;
     switch (range) {
       case DetailRange.day:
         caption = '今日の${k.label}';
-        big = k.value(today);
+        shown = [today];
         final v = k.value(today)?.round();
         bars = v == null
             ? List.filled(24, null)
@@ -175,16 +178,16 @@ class _ChartCard extends StatelessWidget {
         final end = w.first.day.month == w.last.day.month
             ? '${w.last.day.day}日'
             : md(w.last.day);
-        caption = '1日の平均 ・ ${md(w.first.day)}〜$end';
+        caption = '$head ・ ${md(w.first.day)}〜$end';
+        shown = w;
         bars = [for (final d in w) k.value(d)];
-        big = average(bars);
         const wd = ['月', '火', '水', '木', '金', '土', '日'];
         labels = [for (final d in w) wd[d.day.weekday - 1]];
       case DetailRange.month:
         final m = days.sublist(days.length - 30);
-        caption = '1日の平均 ・ ${md(m.first.day)}〜${md(m.last.day)}';
+        caption = '$head ・ ${md(m.first.day)}〜${md(m.last.day)}';
+        shown = m;
         bars = [for (final d in m) k.value(d)];
-        big = average(bars);
         labels = [
           for (var i = 0; i < m.length; i++)
             i % 7 == 2 ? '${m[i].day.day}' : '',
@@ -194,20 +197,28 @@ class _ChartCard extends StatelessWidget {
         final months = [
           for (var i = 5; i >= 0; i--) DateTime(t.year, t.month - i),
         ];
+        List<DayMetrics> of(DateTime mo) => [
+          for (final d in days)
+            if (d.day.year == mo.year && d.day.month == mo.month) d,
+        ];
         bars = [
           for (final mo in months)
-            average(
-              days
-                  .where(
-                    (d) => d.day.year == mo.year && d.day.month == mo.month,
-                  )
-                  .map(k.value),
-            ),
+            k == Metric.workouts
+                ? total(of(mo).map(k.value))
+                : average(of(mo).map(k.value)),
         ];
-        caption = '1日の平均 ・ ${months.first.month}月〜${months.last.month}月';
-        big = average(bars);
+        // The number is taken over the days, so a month that has only
+        // just begun does not weigh as much as a whole one.
+        shown = [for (final mo in months) ...of(mo)];
+        caption = '$head ・ ${months.first.month}月〜${months.last.month}月';
         labels = [for (final mo in months) '${mo.month}月'];
     }
+    final values = shown.map(k.value);
+    final big = k == Metric.workouts ? total(values) : average(values);
+    // Blood pressure reads as two numbers, as in the list.
+    final dia = k == Metric.bp
+        ? average(shown.map((d) => d.bpDia))?.round()
+        : null;
     return CardBox(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -228,7 +239,10 @@ class _ChartCard extends StatelessWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: k.format(big),
+                    text: k.format(
+                      big,
+                      day: DayMetrics(day: today.day, bpDia: dia),
+                    ),
                     style: const TextStyle(
                       fontSize: 40,
                       fontWeight: FontWeight.w600,

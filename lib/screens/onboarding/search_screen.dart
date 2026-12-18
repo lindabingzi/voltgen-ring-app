@@ -77,6 +77,9 @@ class _SearchScreenState extends State<SearchScreen>
       if (first) _settle = Timer(widget.settle, show);
     }, onDone: show, onError: (Object _) {});
     _timer = Timer(widget.timeout, () {
+      // A ring answered just before the end: show it, do not say
+      // that nothing was found.
+      if (seen.isNotEmpty) return show();
       _stop();
       setState(() => _missing = true);
       _animate();

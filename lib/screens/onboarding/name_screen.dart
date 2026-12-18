@@ -108,9 +108,10 @@ class NameConfirmScreen extends StatelessWidget {
         QuietButton(
           '名前を変える',
           color: Tk.ink,
-          onPressed: () =>
-              Navigator.of(context)
-                  .push(fadeRoute<void>(NameScreen(flow: flow))),
+          onPressed: () {
+            if (!onTop(context)) return;
+            Navigator.of(context).push(fadeRoute<void>(NameScreen(flow: flow)));
+          },
         ),
       ],
       children: [

@@ -67,6 +67,10 @@ object RingBridge {
     private var ready = false
     private var deviceName: String? = null
 
+    /** Address of the ring the SDK reports as linked. */
+    private var linkedId: String? = null
+    private val scanStop = Runnable { BleScannerHelper.getInstance().stopScan(app) }
+
     fun init(application: Application) {
         app = application
         ContextCompat.registerReceiver(
@@ -111,12 +115,14 @@ object RingBridge {
     fun onLink(device: BluetoothDevice?, connected: Boolean) {
         main.post {
             if (connected && device != null) {
+                linkedId = device.address
                 deviceName = device.name ?: deviceName
                 saveBound(device.address)
                 // Commands wait for onServiceDiscovered.
                 emitLink("connecting")
             } else {
                 ready = false
+                linkedId = null
                 emitLink("disconnected")
             }
         }
@@ -155,6 +161,7 @@ object RingBridge {
                 result.success(null)
             }
             "stopScan" -> {
+                main.removeCallbacks(scanStop)
                 BleScannerHelper.getInstance().stopScan(app)
                 result.success(null)
             }
@@ -164,13 +171,25 @@ object RingBridge {
                     result.error("bad_args", "id is required", null)
                     return
                 }
+                main.removeCallbacks(scanStop)
                 BleScannerHelper.getInstance().stopScan(app)
+                if (ready && id.equals(linkedId, ignoreCase = true)) {
+                    // The SDK ignores a connect to the ring it already holds and
+                    // sends no callback, so Dart would wait on "connecting" for good.
+                    emitLink("connected")
+                    result.success(null)
+                    return
+                }
+                // Another ring may still be linked; its reads must not pass for this one.
+                ready = false
                 emitLink("connecting")
                 BleOperateManager.getInstance().connectDirectly(id)
                 result.success(null)
             }
             "forget" -> {
                 ready = false
+                linkedId = null
+                deviceName = null
                 BleOperateManager.getInstance().unBindDevice()
                 prefs().edit().remove(KEY_BOUND).apply()
                 emitLink("disconnected")
@@ -262,7 +281,9 @@ object RingBridge {
                 }
             }
         })
-        main.postDelayed({ BleScannerHelper.getInstance().stopScan(app) }, SCAN_TIMEOUT_MS)
+        // One timer only: an older scan's timer must not stop this scan.
+        main.removeCallbacks(scanStop)
+        main.postDelayed(scanStop, SCAN_TIMEOUT_MS)
     }
 
     private fun requiredPermissions(): Array<String> =

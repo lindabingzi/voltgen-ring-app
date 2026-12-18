@@ -28,6 +28,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
   private var ready = false
   private var pendingPermission: FlutterResult?
   private var pendingConnectId: String?
+  private var pendingScan = false
   private var scanStop: DispatchWorkItem?
   private var connectTimer: DispatchWorkItem?
 
@@ -65,6 +66,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
       scan()
       result(nil)
     case "stopScan":
+      pendingScan = false
+      scanStop?.cancel()
       central?.stopScan()
       result(nil)
     case "connect":
@@ -110,6 +113,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     case .denied, .restricted:
       result(false)
     default:
+      // Only one answer is waited for; an earlier caller must not hang.
+      pendingPermission?(false)
       pendingPermission = result
       _ = ensureCentral()
     }
@@ -117,7 +122,13 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   private func scan() {
     let c = ensureCentral()
-    guard c.state == .poweredOn else { return }
+    guard c.state == .poweredOn else {
+      // A new manager reports its state a moment later; the scan starts
+      // from centralManagerDidUpdateState.
+      pendingScan = true
+      return
+    }
+    pendingScan = false
     #if canImport(QCBandSDK)
     // Rings already connected at the system level do not advertise.
     let services = [QCBANDSDKSERVERUUID1, QCBANDSDKSERVERUUID2].map { CBUUID(string: $0) }
@@ -139,6 +150,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
       pendingConnectId = id
       return
     }
+    pendingScan = false
     c.stopScan()
     guard let uuid = UUID(uuidString: id),
           let p = c.retrievePeripherals(withIdentifiers: [uuid]).first else {
@@ -146,16 +158,29 @@ final class RingBridge: NSObject, FlutterStreamHandler {
       return
     }
     if p.state == .connecting || p.state == .connected, peripheral === p {
+      // Nothing new will happen, so say where the link stands.
+      emitLink(ready ? "connected" : "connecting")
       return
+    }
+    if let old = peripheral, old !== p {
+      // One ring at a time: let the previous one go first.
+      ready = false
+      #if canImport(QCBandSDK)
+      QCSDKManager.shareInstance().removeAllPeripheral()
+      #endif
+      c.cancelPeripheralConnection(old)
     }
     peripheral = p
     emitLink("connecting")
     // Rings do not use ANCS (QCCentralManager in the SDK demo does the same).
     c.connect(p, options: [CBConnectPeripheralOptionNotifyOnDisconnectionKey: true])
     connectTimer?.cancel()
+    // The bound ring may only be out of range: its request stays so that
+    // it links when it is back. A first pairing gives up.
+    let bound = id == UserDefaults.standard.string(forKey: Self.boundKey)
     let t = DispatchWorkItem { [weak self] in
       guard let self, !self.ready, let p = self.peripheral else { return }
-      self.central?.cancelPeripheralConnection(p)
+      if !bound { self.central?.cancelPeripheralConnection(p) }
       self.emitLink("disconnected")
     }
     connectTimer = t
@@ -164,6 +189,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   private func forget() {
     ready = false
+    pendingConnectId = nil
+    connectTimer?.cancel()
     UserDefaults.standard.removeObject(forKey: Self.boundKey)
     #if canImport(QCBandSDK)
     QCSDKManager.shareInstance().removeAllPeripheral()
@@ -251,7 +278,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
   private static let formatter: DateFormatter = {
     let f = DateFormatter()
     f.locale = Locale(identifier: "en_US_POSIX")
-    f.timeZone = .current
+    f.timeZone = .autoupdatingCurrent
     f.dateFormat = "yyyy-MM-dd HH:mm:ss"
     return f
   }()
@@ -287,9 +314,18 @@ extension RingBridge: CBCentralManagerDelegate {
       pendingConnectId = nil
       connect(id)
     }
+    if central.state == .poweredOn, pendingScan {
+      scan()
+    }
     if central.state != .poweredOn, ready {
       ready = false
       emitLink("disconnected")
+    }
+    // Turning Bluetooth off drops the link without a disconnect callback.
+    // Link the bound ring again when Bluetooth is back.
+    if central.state == .poweredOff, pendingConnectId == nil, let p = peripheral,
+       p.identifier.uuidString == UserDefaults.standard.string(forKey: Self.boundKey) {
+      pendingConnectId = p.identifier.uuidString
     }
   }
 
@@ -299,21 +335,35 @@ extension RingBridge: CBCentralManagerDelegate {
   }
 
   func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+    guard peripheral === self.peripheral else {
+      // A ring that was let go in the meantime.
+      central.cancelPeripheralConnection(peripheral)
+      return
+    }
     register(peripheral)
   }
 
   func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral,
                       error: Error?) {
+    guard peripheral === self.peripheral else { return }
     connectTimer?.cancel()
     emitLink("disconnected")
   }
 
   func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                       error: Error?) {
+    // A ring that was let go must not take down the link to the current one.
+    guard peripheral === self.peripheral else { return }
     #if canImport(QCBandSDK)
     QCSDKManager.shareInstance().removeAllPeripheral()
     #endif
+    let wasReady = ready
     ready = false
     emitLink("disconnected")
+    // Out of range: ask again. The request has no time limit, so the ring
+    // links when it is back.
+    if wasReady, central.state == .poweredOn {
+      central.connect(peripheral, options: [CBConnectPeripheralOptionNotifyOnDisconnectionKey: true])
+    }
   }
 }

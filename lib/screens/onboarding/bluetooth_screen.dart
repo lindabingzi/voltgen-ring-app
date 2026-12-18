@@ -19,8 +19,14 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
   bool _denied = false;
 
   Future<void> _allow() async {
+    if (_asking) return;
     setState(() => _asking = true);
-    final ok = await widget.flow.rings.requestBluetooth();
+    var ok = false;
+    try {
+      ok = await widget.flow.rings.requestBluetooth();
+    } catch (_) {
+      // Treated like a refusal: the hint below says what to do.
+    }
     if (!mounted) return;
     setState(() {
       _asking = false;
