@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
 import '../../widgets/nav.dart';
+import '../../widgets/run_clock.dart';
 
 /// メリハリウォーク: brisk and easy walking in turns.
 class IntervalPlan {
@@ -37,11 +38,13 @@ class IntervalIntroScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
-                    '早歩きと、ゆっくり歩きを\n${plan.phase.inMinutes} 分ずつ。',
-                    style: const TextStyle(
-                        fontSize: 26,
-                        height: 34 / 26,
-                        fontWeight: FontWeight.w700)),
+                  '早歩きと、ゆっくり歩きを\n${plan.phase.inMinutes} 分ずつ。',
+                  style: const TextStyle(
+                    fontSize: 26,
+                    height: 34 / 26,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -68,9 +71,11 @@ class IntervalIntroScreen extends StatelessWidget {
               const SizedBox(height: 10),
               const _Legend(Tk.card, 'ゆっくり ・ 白い画面'),
               const Spacer(),
-              PillButton('はじめる',
-                  onTap: () => Navigator.of(context).push(
-                      fadeRoute<void>(IntervalSessionScreen(plan: plan)))),
+              PillButton(
+                'はじめる',
+                onTap: () => Navigator.of(context)
+                    .push(fadeRoute<void>(IntervalSessionScreen(plan: plan))),
+              ),
             ],
           ),
         ),
@@ -86,21 +91,23 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-              border: color == Tk.card ? Border.all(color: Tk.grey3) : null,
-            ),
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Row(
+      children: [
+        Container(
+          width: 14,
+          height: 14,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+            border: color == Tk.card ? Border.all(color: Tk.grey3) : null,
           ),
-          const SizedBox(width: 12),
-          Text(text, style: const TextStyle(fontSize: 15)),
-        ]),
-      );
+        ),
+        const SizedBox(width: 12),
+        Text(text, style: const TextStyle(fontSize: 15)),
+      ],
+    ),
+  );
 }
 
 class IntervalSessionScreen extends StatefulWidget {
@@ -114,9 +121,16 @@ class IntervalSessionScreen extends StatefulWidget {
 class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
   static const _countdownFrom = 3;
   int _countdown = _countdownFrom;
-  Duration _elapsed = Duration.zero;
-  bool _paused = false;
+  final _clock = RunClock();
   Timer? _tick;
+
+  bool get _paused => _countdown == 0 && !_clock.running;
+
+  /// Whole seconds walked, never past the plan.
+  Duration get _elapsed {
+    final e = Duration(seconds: _clock.elapsed.inSeconds);
+    return e > widget.plan.total ? widget.plan.total : e;
+  }
 
   @override
   void initState() {
@@ -125,23 +139,27 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
   }
 
   void _onTick() {
-    if (_paused) return;
     if (_countdown > 0) {
       setState(() => _countdown--);
+      if (_countdown == 0) _clock.start();
       return;
     }
-    final next = _elapsed + const Duration(seconds: 1);
-    if (next >= widget.plan.total) {
-      _end(next);
+    if (_paused) return;
+    if (_clock.elapsed >= widget.plan.total) {
+      _end(widget.plan.total);
     } else {
-      setState(() => _elapsed = next);
+      setState(() {});
     }
   }
 
+  void _togglePause() =>
+      setState(() => _paused ? _clock.start() : _clock.pause());
+
   void _end(Duration walked) {
     _tick?.cancel();
-    Navigator.of(context).pushReplacement(fadeRoute<void>(
-        IntervalSummaryScreen(plan: widget.plan, walked: walked)));
+    Navigator.of(context).pushReplacement(
+      fadeRoute<void>(IntervalSummaryScreen(plan: widget.plan, walked: walked)),
+    );
   }
 
   @override
@@ -156,14 +174,24 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
       return Scaffold(
         backgroundColor: Colors.white,
         body: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('$_countdown',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$_countdown',
                 style: const TextStyle(
-                    fontSize: 120, height: 1, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 24),
-            const Text('早歩きから始まります',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          ]),
+                  fontSize: 120,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                '早歩きから始まります',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -191,31 +219,48 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
           child: Column(
             children: [
               const SizedBox(height: 20),
-              Text('${index ~/ 2 + 1} / ${widget.plan.rounds}',
-                  style: TextStyle(
-                      fontSize: 15, color: fg.withValues(alpha: .6))),
+              Text(
+                '${index ~/ 2 + 1} / ${widget.plan.rounds}',
+                style: TextStyle(fontSize: 15, color: fg.withValues(alpha: .6)),
+              ),
               const Spacer(),
-              Text(_paused ? '一時停止中' : (brisk ? '早歩き' : 'ゆっくり'),
-                  style: TextStyle(
-                      fontSize: 56, fontWeight: FontWeight.w700, color: fg)),
+              Text(
+                _paused ? '一時停止中' : (brisk ? '早歩き' : 'ゆっくり'),
+                style: TextStyle(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text('${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
-                  style: TextStyle(
-                      fontSize: 40, fontWeight: FontWeight.w600, color: fg)),
+              Text(
+                '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
+              ),
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(children: [
-                  Expanded(
-                    child: _Outline(_paused ? '再開する' : '一時停止', fg,
-                        () => setState(() => _paused = !_paused)),
-                  ),
-                  if (_paused) ...[
-                    const SizedBox(width: 12),
+                child: Row(
+                  children: [
                     Expanded(
-                        child: _Outline('終了する', fg, () => _end(_elapsed))),
+                      child: _Outline(
+                        _paused ? '再開する' : '一時停止',
+                        fg,
+                        _togglePause,
+                      ),
+                    ),
+                    if (_paused) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _Outline('終了する', fg, () => _end(_elapsed)),
+                      ),
+                    ],
                   ],
-                ]),
+                ),
               ),
               const SizedBox(height: 16),
             ],
@@ -234,28 +279,36 @@ class _Outline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: color.withValues(alpha: .5)),
-            ),
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: color.withValues(alpha: .5)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: color,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class IntervalSummaryScreen extends StatelessWidget {
-  const IntervalSummaryScreen(
-      {super.key, required this.plan, required this.walked});
+  const IntervalSummaryScreen({
+    super.key,
+    required this.plan,
+    required this.walked,
+  });
   final IntervalPlan plan;
   final Duration walked;
 
@@ -277,21 +330,27 @@ class IntervalSummaryScreen extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4),
-                child: Text('おつかれさまでした',
-                    style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'おつかれさまでした',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(height: 16),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 8,
+                ),
                 decoration: BoxDecoration(
-                    color: Tk.card,
-                    borderRadius: BorderRadius.circular(Tk.rCard)),
-                child: Row(children: [
-                  _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
-                  _Fig('$briskRounds 回', '早歩き'),
-                ]),
+                  color: Tk.card,
+                  borderRadius: BorderRadius.circular(Tk.rCard),
+                ),
+                child: Row(
+                  children: [
+                    _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
+                    _Fig('$briskRounds 回', '早歩き'),
+                  ],
+                ),
               ),
               const Spacer(),
               PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
@@ -309,12 +368,15 @@ class _Fig extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(children: [
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 27, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
-        ]),
-      );
+    child: Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
+      ],
+    ),
+  );
 }
