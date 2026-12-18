@@ -16,6 +16,14 @@ abstract interface class RingDevice {
 
 /// Fixture data matching the prototype, used until the BLE bridge lands.
 class MockRingDevice implements RingDevice {
+  MockRingDevice({this.initial = _connected, this.hasNight = true});
+
+  /// Status reported first. Tests use this to show each home state.
+  final RingStatus initial;
+
+  /// False simulates a night the ring was not worn.
+  final bool hasNight;
+
   final _status = StreamController<RingStatus>.broadcast();
 
   static const _connected =
@@ -23,7 +31,7 @@ class MockRingDevice implements RingDevice {
 
   @override
   Stream<RingStatus> get status async* {
-    yield _connected;
+    yield initial;
     yield* _status.stream;
   }
 
@@ -56,10 +64,9 @@ class MockRingDevice implements RingDevice {
     }
     return DailySummary(
       day: day,
-      night: SleepNight(
-        bedtime: prev,
-        segments: segments,
-      ),
+      night: hasNight
+          ? SleepNight(bedtime: prev, segments: segments)
+          : null,
       restingHeartRate: 58,
       hrvMs: 42,
       steps: 6840,
