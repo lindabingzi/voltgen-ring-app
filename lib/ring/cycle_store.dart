@@ -38,7 +38,10 @@ class CycleStore extends ChangeNotifier {
   /// native side provides it; the lock then opens on a tap.
   final Future<bool> Function()? authenticate;
 
-  static const minCycle = 21, maxCycle = 40, minPeriod = 2, maxPeriod = 10;
+  static const minCycle = CycleEstimate.minLength,
+      maxCycle = CycleEstimate.maxLength,
+      minPeriod = 2,
+      maxPeriod = 10;
 
   bool get hideOnHome => _hideOnHome;
   bool get lock => _lock;

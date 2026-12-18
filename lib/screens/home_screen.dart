@@ -38,6 +38,9 @@ class _HomeScreenState extends State<HomeScreen> {
   late final Stream<RingStatus> _status = widget.ring.status;
   RingLink? _lastLink;
 
+  /// Counts finished syncs, so the weekly line is read again too.
+  int _synced = 0;
+
   RingDevice get ring => widget.ring;
   DateTime get today => widget.today;
   CycleStore? get cycle => widget.cycle;
@@ -56,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _lastLink != null &&
         _lastLink != RingLink.connected) {
       _summary = widget.ring.summaryFor(widget.today);
+      _synced++;
     }
     _lastLink = link;
     return _summary;
@@ -93,10 +97,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.fromLTRB(4, 0, 0, 12),
                   child: Row(
                     children: [
-                      Text(jpDate(today),
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
-                      const Spacer(),
+                      // Large text: the date shrinks before the row
+                      // runs out of room.
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(jpDate(today),
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       if (link == RingLink.disconnected)
                         const _OfflineChip()
                       else
@@ -121,7 +136,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 if (link != RingLink.disconnected) ...[
                   const SizedBox(height: 12),
-                  WeeklyRow(ring: ring, today: today),
+                  WeeklyRow(
+                      key: ValueKey(_synced), ring: ring, today: today),
                 ],
               ],
             );
@@ -355,8 +371,14 @@ class _SleepHero extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final t in [night.bedtime, night.wakeTime])
-                  Text(hm(t),
-                      style: TextStyle(fontSize: 12, color: look.onHeroSub)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(hm(t),
+                          style: TextStyle(
+                              fontSize: 12, color: look.onHeroSub)),
+                    ),
+                  ),
               ],
             ),
           ),

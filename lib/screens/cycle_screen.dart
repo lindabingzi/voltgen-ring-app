@@ -234,7 +234,13 @@ class _Hero extends StatelessWidget {
               painter: _RingPainter(cycle, day),
               child: Center(
                 child: ExcludeSemantics(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  // Stays inside the ring with large text or a long count.
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child:
+                          Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(phase.label,
                         style: const TextStyle(
                             fontSize: 12,
@@ -252,6 +258,8 @@ class _Hero extends StatelessWidget {
                           style: TextStyle(fontSize: 14, color: Tk.grey1)),
                     ])),
                   ]),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -403,6 +411,8 @@ class _Calendar extends StatelessWidget {
     final expected = store.isExpected(date);
     final ahead = date.isAfter(today);
     return Semantics(
+      // One node per day, also for days ahead that cannot be tapped.
+      container: true,
       button: !ahead,
       label: '${month.month}月$d日'
           '${recorded ? '、生理' : expected ? '、生理の予定' : ''}',
@@ -470,7 +480,7 @@ class _MonthArrow extends StatelessWidget {
           onTap: onTap,
           child: SizedBox(
               width: 44,
-              height: 40,
+              height: 44,
               child: Icon(icon, size: 22, color: Tk.grey1)),
         ),
       );
@@ -516,12 +526,19 @@ class _StepRow extends StatelessWidget {
           key: ValueKey(key),
           behavior: HitTestBehavior.opaque,
           onTap: () => onChanged(to),
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration:
-                const BoxDecoration(color: Tk.ground, shape: BoxShape.circle),
-            child: Icon(icon, size: 18, color: Tk.ink),
+          // 44 pt to touch around the 32 pt circle.
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(
+                    color: Tk.ground, shape: BoxShape.circle),
+                child: Icon(icon, size: 18, color: Tk.ink),
+              ),
+            ),
           ),
         ),
       );

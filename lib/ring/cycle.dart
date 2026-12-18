@@ -47,17 +47,24 @@ class CycleInfo {
   /// Days past the estimated start with no period yet; 0 when on time.
   int lateDays(DateTime today) => math.max(0, dayOn(today) - cycleLength - 1);
 
-  /// First and last day (1-based) of each phase, in order.
-  List<(CyclePhase, int, int)> get ranges => [
-        for (final r in [
-          (CyclePhase.period, 1, periodLength),
-          (CyclePhase.afterPeriod, periodLength + 1, cycleLength ~/ 2 - 1),
-          (CyclePhase.secondHalf, cycleLength ~/ 2, cycleLength - 7),
-          (CyclePhase.beforePeriod, cycleLength - 6, cycleLength),
-        ])
-          // A long period in a short cycle can leave a phase with no days.
-          if (r.$3 >= r.$2) r,
-      ];
+  /// First and last day (1-based) of each phase, in order. The same
+  /// bounds as [phaseOn], so every day belongs to one phase only.
+  List<(CyclePhase, int, int)> get ranges {
+    final out = <(CyclePhase, int, int)>[];
+    var from = 1;
+    for (final (phase, last) in [
+      (CyclePhase.period, periodLength),
+      (CyclePhase.afterPeriod, cycleLength ~/ 2 - 1),
+      (CyclePhase.secondHalf, cycleLength - 7),
+      (CyclePhase.beforePeriod, cycleLength),
+    ]) {
+      // A long period in a short cycle can leave a phase with no days.
+      if (last < from) continue;
+      out.add((phase, from, last));
+      from = last + 1;
+    }
+    return out;
+  }
 }
 
 extension CyclePhaseText on CyclePhase {
@@ -92,6 +99,9 @@ class CycleEstimate {
   /// Number of full cycles the estimate rests on.
   final int cycles;
 
+  /// The shortest and longest cycle the app works with.
+  static const minLength = 21, maxLength = 40;
+
   static CycleEstimate from(List<DateTime> starts, {required int usual}) {
     final sorted = [...starts]..sort();
     var gaps = [
@@ -121,6 +131,7 @@ class CycleEstimate {
           gaps.length;
       spread = math.sqrt(v).round().clamp(0, 7);
     }
-    return CycleEstimate(mean.round(), spread, gaps.length);
+    return CycleEstimate(
+        mean.round().clamp(minLength, maxLength), spread, gaps.length);
   }
 }

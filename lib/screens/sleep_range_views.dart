@@ -138,7 +138,8 @@ class _SleepWeekViewState extends State<SleepWeekView> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
                 child: SizedBox(
-                  height: 190,
+                  // Room for the two labels of a bar at any text size.
+                  height: 150 + MediaQuery.textScalerOf(context).scale(40),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [for (final d in days) _NightBar(d, maxM)],
@@ -178,9 +179,12 @@ class _NightBar extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              night == null ? '' : (asleep / 60).toStringAsFixed(1),
-              style: const TextStyle(fontSize: 11, color: Tk.grey1),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                night == null ? '' : (asleep / 60).toStringAsFixed(1),
+                style: const TextStyle(fontSize: 11, color: Tk.grey1),
+              ),
             ),
             const SizedBox(height: 6),
             SizedBox(

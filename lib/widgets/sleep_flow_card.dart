@@ -45,6 +45,7 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
   @override
   Widget build(BuildContext context) {
     final n = widget.night;
+    if (n.segments.isEmpty) return const SizedBox.shrink();
     final sel = _sel.clamp(0, n.segments.length - 1);
     final s = n.segments[sel];
     final from = n.bedtime.add(Duration(minutes: s.startMin));
