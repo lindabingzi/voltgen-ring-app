@@ -12,12 +12,27 @@ import 'vitals_codec.dart';
 
 /// A ring found by a scan.
 class RingCandidate {
-  const RingCandidate({required this.id, required this.name, this.rssi});
+  const RingCandidate(
+      {required this.id,
+      required this.name,
+      this.rssi,
+      this.services = const []});
 
   /// MAC address on Android, peripheral UUID on iOS.
   final String id;
   final String name;
   final int? rssi;
+
+  /// Service UUIDs in the advertisement, as the platform spells them.
+  final List<String> services;
+}
+
+/// Bluetooth is off: a scan finds nothing until it is on again.
+class BluetoothOffException implements Exception {
+  const BluetoothOffException();
+
+  @override
+  String toString() => 'BluetoothOffException';
 }
 
 /// Finding and binding a ring. Kept apart from [RingDevice] so screens that
@@ -26,7 +41,8 @@ abstract interface class RingPairing {
   /// Asks for Bluetooth permission. False if the user declined.
   Future<bool> requestPermission();
 
-  /// Rings nearby, strongest first. Updates until [timeout].
+  /// Rings nearby, strongest first. Updates until [timeout]. Fails with
+  /// [BluetoothOffException] while Bluetooth is off.
   Stream<List<RingCandidate>> scan({Duration timeout});
 
   Future<void> connect(String id);
@@ -56,6 +72,28 @@ class QcRingDevice implements RingDevice, RingPairing {
 
   static const channelName = 'jp.voltgen/ring';
 
+  /// Services the QC SDKs know for their devices, lower-case 128-bit:
+  /// QCBANDSDKSERVERUUID1..4 in QCSDKManager.h (QCBandSDK), the last also
+  /// the Android SDK's background scan filter (BluetoothScannerImplLollipop).
+  /// Assumed: an R1 advertises at least one of them.
+  static const ringServices = {
+    '7905fff0-b5ce-4e99-a40f-4b1e122d00d0',
+    '6e40fff0-b5a3-f393-e0a9-e50e24dcca9e',
+    'de5bf728-d711-4e47-af26-65e3012a5dc7',
+    '0000fee7-0000-1000-8000-00805f9b34fb',
+  };
+
+  static String _fullUuid(String s) {
+    final u = s.trim().toLowerCase();
+    if (u.length == 4) return '0000$u-0000-1000-8000-00805f9b34fb';
+    if (u.length == 8) return '$u-0000-1000-8000-00805f9b34fb';
+    return u;
+  }
+
+  /// Whether [c] advertises a service of the QC rings.
+  static bool isRing(RingCandidate c) =>
+      c.services.any((s) => ringServices.contains(_fullUuid(s)));
+
   /// Days of history the ring keeps. Every sync asks for all of them.
   static const historyDays = 7;
 
@@ -72,6 +110,10 @@ class QcRingDevice implements RingDevice, RingPairing {
 
   final _statusCtl = StreamController<RingStatus>.broadcast();
   final _scanCtl = StreamController<RingCandidate>.broadcast();
+  final _btCtl = StreamController<bool>.broadcast();
+
+  /// Last adapter state the bridge reported; null until it does.
+  bool? _bluetooth;
   RingStatus _status = const RingStatus(link: RingLink.disconnected);
   bool _syncing = false;
   Future<void>? _syncRun;
@@ -144,7 +186,16 @@ class QcRingDevice implements RingDevice, RingPairing {
           id: e['id'] as String,
           name: (e['name'] as String?) ?? '',
           rssi: (e['rssi'] as num?)?.toInt(),
+          services: [
+            for (final s in (e['services'] as List?) ?? const [])
+              if (s is String) s,
+          ],
         ));
+      case 'bluetooth':
+        final on = e['on'];
+        if (on is! bool) return;
+        _bluetooth = on;
+        if (!_btCtl.isClosed) _btCtl.add(on);
     }
   }
 
@@ -154,21 +205,49 @@ class QcRingDevice implements RingDevice, RingPairing {
     yield* _statusCtl.stream;
   }
 
+  /// Whether the phone's Bluetooth is on: the last known state first,
+  /// then each change.
+  Stream<bool> get bluetoothOn async* {
+    final now = _bluetooth;
+    if (now != null) yield now;
+    yield* _btCtl.stream;
+  }
+
   @override
   Future<bool> requestPermission() async =>
       await _methods.invokeMethod<bool>('requestPermission') ?? false;
 
+  /// Only devices advertising a ring service ([isRing]) are listed. When
+  /// none has shown after [unknownAfter], the other named devices are
+  /// listed too, rings first: a ring that advertises none of the known
+  /// services can still be picked.
   @override
   Stream<List<RingCandidate>> scan(
-      {Duration timeout = const Duration(seconds: 15)}) {
-    final found = <String, RingCandidate>{};
+      {Duration timeout = const Duration(seconds: 15),
+      Duration unknownAfter = const Duration(seconds: 10)}) {
+    final rings = <String, RingCandidate>{};
+    final others = <String, RingCandidate>{};
+    var showOthers = false;
     late StreamController<List<RingCandidate>> out;
     StreamSubscription<RingCandidate>? sub;
+    StreamSubscription<bool>? bt;
     Timer? stop;
+    Timer? reveal;
     var run = 0;
+    int byRssi(RingCandidate a, RingCandidate b) =>
+        (b.rssi ?? -999).compareTo(a.rssi ?? -999);
+    void publish() {
+      if (out.isClosed) return;
+      final list = rings.values.toList()..sort(byRssi);
+      if (showOthers) list.addAll(others.values.toList()..sort(byRssi));
+      if (list.isNotEmpty) out.add(list);
+    }
+
     Future<void> end() async {
       stop?.cancel();
+      reveal?.cancel();
       await sub?.cancel();
+      await bt?.cancel();
       // A newer scan owns the radio now; stopping here would end it.
       if (run == _scanRun) {
         try {
@@ -183,14 +262,34 @@ class QcRingDevice implements RingDevice, RingPairing {
         run = ++_scanRun;
         sub = _scanCtl.stream.listen((c) {
           if (c.name.isEmpty) return;
-          found[c.id] = c;
-          final list = found.values.toList()
-            ..sort((a, b) => (b.rssi ?? -999).compareTo(a.rssi ?? -999));
-          out.add(list);
+          if (isRing(c)) {
+            others.remove(c.id);
+            rings[c.id] = c;
+          } else {
+            if (rings.containsKey(c.id)) return;
+            others[c.id] = c;
+            if (!showOthers) return;
+          }
+          publish();
+        });
+        bt = _btCtl.stream.listen((on) {
+          if (!on && !out.isClosed) {
+            out.addError(const BluetoothOffException());
+          }
         });
         stop = Timer(timeout, end);
+        reveal = Timer(unknownAfter, () {
+          if (rings.isNotEmpty) return;
+          showOthers = true;
+          publish();
+        });
         try {
           await _methods.invokeMethod<void>('scan');
+        } on PlatformException catch (e, st) {
+          if (out.isClosed) return;
+          out.addError(
+              e.code == 'bluetooth_off' ? const BluetoothOffException() : e,
+              st);
         } catch (e, st) {
           if (!out.isClosed) out.addError(e, st);
         }
@@ -441,6 +540,7 @@ class QcRingDevice implements RingDevice, RingPairing {
     await _sub.cancel();
     await _statusCtl.close();
     await _scanCtl.close();
+    await _btCtl.close();
   }
 }
 
