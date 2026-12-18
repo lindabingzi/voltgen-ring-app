@@ -22,4 +22,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('安静時心拍数'), findsNothing);
   });
+
+  testWidgets('activity tab lists recent workouts in equal rows',
+      (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動＆休息'));
+    await tester.pumpAndSettle();
+    expect(find.text('運動を記録'), findsOneWidget);
+    expect(find.text('自動'), findsNWidgets(2));
+    final xs = [
+      for (final k in ['約 138 kcal', '約 104 kcal', '約 118 kcal', '約 236 kcal'])
+        tester.getTopRight(find.text(k)).dx
+    ];
+    expect(xs.toSet().length, 1);
+  });
+
+  testWidgets('my page starts with the ring card', (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('マイページ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ルナ'), findsOneWidget);
+    expect(find.text('78%'), findsOneWidget);
+  });
 }
