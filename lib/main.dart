@@ -10,6 +10,7 @@ import 'screens/onboarding/setup_flow.dart';
 import 'screens/onboarding/setup_services.dart';
 import 'screens/sleep_screen.dart';
 import 'theme/tokens.dart';
+import 'widgets/tab_icon.dart';
 
 void main() => runApp(VoltgenApp(ring: MockRingDevice(), showSetup: true));
 
@@ -50,7 +51,10 @@ class VoltgenApp extends StatelessWidget {
                 PageRouteBuilder<void>(
                   transitionDuration: Tk.flowFade,
                   pageBuilder: (_, _, _) => Shell(
-                      ring: ring, today: now ?? DateTime.now(), cycle: cycle),
+                    ring: ring,
+                    today: now ?? DateTime.now(),
+                    cycle: cycle,
+                  ),
                   transitionsBuilder: (_, a, _, c) =>
                       FadeTransition(opacity: a, child: c),
                 ),
@@ -76,12 +80,6 @@ class _ShellState extends State<Shell> {
   int _tab = 0;
   final _seen = {0};
   static const _tabs = ['ホーム', '睡眠', '運動＆休息', 'マイページ'];
-  static const _icons = [
-    Icons.circle_outlined,
-    Icons.nightlight_outlined,
-    Icons.waves,
-    Icons.person_outline,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -136,11 +134,7 @@ class _ShellState extends State<Shell> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              _icons[i],
-                              size: 24,
-                              color: i == _tab ? Tk.ink : Tk.grey2,
-                            ),
+                            TabIcon(TabGlyph.values[i], selected: i == _tab),
                             const SizedBox(height: 4),
                             Text(
                               _tabs[i],

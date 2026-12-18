@@ -6,7 +6,9 @@ import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
 import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
+import 'package:voltgen_ring/screens/home_screen.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
+import 'package:voltgen_ring/screens/weekly_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:clock/clock.dart';
 import 'package:voltgen_ring/widgets/nav.dart';
@@ -399,6 +401,30 @@ void main() {
         expect(b, greaterThanOrEqualTo(a));
       }
       expect(c.ranges.length, 3);
+    });
+  });
+
+  group('design parity', () {
+    test('night and week sentences', () {
+      expect(nightSentence(432), 'よく眠れた夜でした。');
+      expect(nightSentence(400), 'いつも通りの夜でした。');
+      expect(nightSentence(300), '少し短めの夜でした。');
+      expect(weekSentence(400, 382), '睡眠が 18 分伸びました');
+      expect(weekSentence(380, 400), '睡眠が 20 分短くなりました');
+      expect(weekSentence(400, 398), '睡眠は先週とほぼ同じです');
+      expect(weekSentence(0, 398), '記録がたまると表示されます');
+    });
+
+    testWidgets('home has the sentence and the weekly row', (tester) async {
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      await tester.pumpAndSettle();
+      expect(find.text('いつも通りの夜でした。'), findsOneWidget);
+      await tester.ensureVisible(find.text('今週のまとめ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('今週のまとめ'));
+      await tester.pumpAndSettle();
+      expect(find.text('今週の平均'), findsOneWidget);
     });
   });
 }

@@ -10,6 +10,7 @@ import 'detail/all_data_screen.dart';
 import 'detail/metric_detail_screen.dart';
 import 'detail/metrics.dart';
 import 'cycle_screen.dart';
+import 'weekly_screen.dart';
 
 String jpDate(DateTime d) {
   const w = ['月', '火', '水', '木', '金', '土', '日'];
@@ -117,6 +118,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ring: ring,
                       today: today),
                 ),
+                if (link != RingLink.disconnected) ...[
+                  const SizedBox(height: 12),
+                  WeeklyRow(ring: ring, today: today),
+                ],
               ],
             );
           },
@@ -251,12 +256,56 @@ class _BatteryChip extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
           color: Tk.card, borderRadius: BorderRadius.circular(14)),
-      child: Text('$b%',
-          style: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w500, color: Tk.grey1)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        CustomPaint(size: const Size(20, 10), painter: _BatteryPainter(b)),
+        const SizedBox(width: 6),
+        Text('$b%',
+            style: const TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w500, color: Tk.grey1)),
+      ]),
     );
   }
 }
+
+class _BatteryPainter extends CustomPainter {
+  _BatteryPainter(this.percent);
+  final int percent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final body = RRect.fromRectAndRadius(
+        Rect.fromLTWH(.6, .6, size.width - 3.6, size.height - 1.2),
+        const Radius.circular(2.6));
+    canvas.drawRRect(
+        body,
+        Paint()
+          ..color = Tk.grey1
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(size.width - 2, size.height / 2 - 1.6, 1.6, 3.2),
+            const Radius.circular(.8)),
+        Paint()..color = Tk.grey1);
+    final w = (size.width - 6.6) * percent.clamp(0, 100) / 100;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(2.1, 2.1, w, size.height - 4.2),
+            const Radius.circular(1.2)),
+        Paint()..color = percent <= 20 ? Tk.heart : Tk.grey1);
+  }
+
+  @override
+  bool shouldRepaint(_BatteryPainter old) => old.percent != percent;
+}
+
+/// One sentence about the night. Compares against a 7-hour guide until
+/// the personal baseline is available.
+String nightSentence(int asleepMinutes) => asleepMinutes >= 420
+    ? 'よく眠れた夜でした。'
+    : asleepMinutes >= 360
+        ? 'いつも通りの夜でした。'
+        : '少し短めの夜でした。';
 
 class _SleepHero extends StatelessWidget {
   const _SleepHero(this.night);
@@ -293,8 +342,15 @@ class _SleepHero extends StatelessWidget {
             TextSpan(text: '${m % 60}'),
             const TextSpan(text: ' 分', style: unit),
           ])),
-          const SizedBox(height: 24),
-          SleepStageChart(night: night),
+          const SizedBox(height: 10),
+          Text(nightSentence(m),
+              style: const TextStyle(
+                  fontSize: 19,
+                  height: 27 / 19,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white)),
+          const SizedBox(height: 26),
+          SleepStageChart(night: night, height: 124),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 42),
