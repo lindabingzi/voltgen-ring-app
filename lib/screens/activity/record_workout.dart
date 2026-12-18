@@ -12,13 +12,20 @@ import '../../widgets/run_clock.dart';
 /// the ones shown first.
 const frequentSports = ['ウォーキング', 'ランニング', 'サイクリング', '筋力トレーニング', 'ヨガ', '水泳'];
 
+/// Hiragana and lower case match too, so a name is found while it is
+/// still being typed.
+String _fold(String s) => String.fromCharCodes([
+  for (final c in s.toUpperCase().runes)
+    c >= 0x3041 && c <= 0x3096 ? c + 0x60 : c,
+]);
+
 List<String> filterSports(List<String> all, String query) {
-  final q = query.trim();
+  final q = _fold(query.trim());
   return q.isEmpty
       ? all
       : [
           for (final s in all)
-            if (s.contains(q)) s,
+            if (_fold(s).contains(q)) s,
         ];
 }
 
@@ -79,7 +86,17 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            if (shown.isNotEmpty)
+            if (shown.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 28),
+                child: Center(
+                  child: Text(
+                    '見つかりませんでした',
+                    style: TextStyle(fontSize: 15, color: Tk.grey1),
+                  ),
+                ),
+              )
+            else
               CardBox(
                 child: Column(
                   children: [
@@ -130,8 +147,14 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
   }
 }
 
-String clockOf(Duration d) =>
-    '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+/// 0:07, 59:59, then 1:00:00.
+String clockOf(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final s = two(d.inSeconds % 60);
+  return d.inHours == 0
+      ? '${d.inMinutes}:$s'
+      : '${d.inHours}:${two(d.inMinutes % 60)}:$s';
+}
 
 class WorkoutRecordingScreen extends StatefulWidget {
   const WorkoutRecordingScreen({super.key, required this.sport});
@@ -208,12 +231,16 @@ class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
                 ],
               ),
               const Spacer(),
-              Text(
-                clockOf(_elapsed),
-                style: const TextStyle(
-                  fontSize: 84,
-                  height: 1,
-                  fontWeight: FontWeight.w700,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  clockOf(_elapsed),
+                  maxLines: 1,
+                  style: const TextStyle(
+                    fontSize: 84,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const Spacer(flex: 2),

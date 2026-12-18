@@ -54,7 +54,7 @@ class DataAiScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        text,
+                        snap.hasData && text.isEmpty ? 'まだ記録がありません' : text,
                         key: const ValueKey('ai-summary'),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
@@ -69,6 +69,10 @@ class DataAiScreen extends StatelessWidget {
                     PillButton(
                       'コピー',
                       onTap: () async {
+                        if (text.isEmpty) {
+                          if (snap.hasData) showToast(context, 'まだ記録がありません');
+                          return;
+                        }
                         await Clipboard.setData(ClipboardData(text: text));
                         if (context.mounted) showToast(context, 'コピーしました');
                       },
@@ -140,6 +144,7 @@ String aiSummary(List<DayMetrics> days) {
   if (hrv != null) parts.add('HRV ${hrv.round()} ms');
   final steps = average(days.map((d) => d.steps));
   if (steps != null) parts.add('1日平均 ${grouped(steps.round())} 歩');
+  if (parts.isEmpty) return '';
   return '${f.month}/${f.day}〜${l.month}/${l.day} の記録 (参考値): '
       '${parts.join('、')}。';
 }

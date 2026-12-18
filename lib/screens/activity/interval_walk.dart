@@ -196,9 +196,11 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
       );
     }
     final p = widget.plan.phase.inSeconds;
-    final index = _elapsed.inSeconds ~/ p;
+    // At the very end stay on the last phase with nothing left.
+    final over = _elapsed >= widget.plan.total;
+    final index = over ? widget.plan.rounds * 2 - 1 : _elapsed.inSeconds ~/ p;
     final brisk = index.isEven;
-    final left = p - _elapsed.inSeconds % p;
+    final left = over ? 0 : p - _elapsed.inSeconds % p;
     final fg = brisk ? Colors.white : Tk.ink;
     return Scaffold(
       backgroundColor: brisk ? Colors.black : Colors.white,
