@@ -149,8 +149,7 @@ void main() {
     await tapText(tester, 'ヘルプ');
     expect(find.text('つながらないとき'), findsOneWidget);
     expect(find.text('アプリを再起動する'), findsOneWidget);
-    // No contact button until there is a support address.
-    expect(find.textContaining('お問い合わせ'), findsNothing);
+    expect(find.text('メールで問い合わせる'), findsOneWidget);
   });
 
   test('summary for an AI reads the last 30 days', () async {

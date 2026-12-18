@@ -551,7 +551,7 @@ class _Calendar extends StatelessWidget {
       for (var r = 0; r < rows; r++)
         Row(children: [
           for (var c = 0; c < 7; c++)
-            Expanded(child: _cell(r * 7 + c - lead + 1, days)),
+            Expanded(child: _cell(context, r * 7 + c - lead + 1, days)),
         ]),
       const SizedBox(height: 10),
       const ExcludeSemantics(
@@ -559,28 +559,31 @@ class _Calendar extends StatelessWidget {
           _Legend('生理', filled: true),
           SizedBox(width: 18),
           _Legend('予定', filled: false),
+          SizedBox(width: 18),
+          _Legend('少量', filled: false, dot: true),
         ]),
       ),
     ]);
   }
 
-  Widget _cell(int d, int days) {
+  Widget _cell(BuildContext context, int d, int days) {
     if (d < 1 || d > days) return const SizedBox(height: 44);
     final date = DateTime(month.year, month.month, d);
     final isToday = date == DateTime(today.year, today.month, today.day);
     final recorded = store.isRecorded(date);
     final expected = store.isExpected(date);
+    final spotted = store.isSpotted(date);
     final ahead = date.isAfter(today);
     return Semantics(
       // One node per day, also for days ahead that cannot be tapped.
       container: true,
       button: !ahead,
       label: '${month.month}月$d日${isToday ? '、今日' : ''}'
-          '${recorded ? '、生理の記録あり' : expected ? '、生理の予定' : ''}',
+          '${recorded ? '、生理の記録あり' : spotted ? '、少量の出血' : expected ? '、生理の予定' : ''}',
       child: GestureDetector(
         key: ValueKey('cycle-day-${month.month}-$d'),
         behavior: HitTestBehavior.opaque,
-        onTap: ahead ? null : () => store.toggle(date, today: today),
+        onTap: ahead ? null : () => _pickMark(context, store, date, today),
         child: SizedBox(
           height: 44,
           child: Center(
@@ -600,7 +603,16 @@ class _Calendar extends StatelessWidget {
                     : null,
               ),
               child: ExcludeSemantics(
-                child: Text('$d',
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (spotted)
+                      const Positioned(
+                        bottom: -1,
+                        child: _SpotDot(),
+                      ),
+                    Text('$d',
                     textScaler: TextScaler.noScaling,
                     style: TextStyle(
                         fontSize: 14,
@@ -614,6 +626,8 @@ class _Calendar extends StatelessWidget {
                                 : ahead
                                     ? Tk.grey2
                                     : Tk.ink)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -621,6 +635,55 @@ class _Calendar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A marked day is cleared with one tap. An empty day asks which it was.
+Future<void> _pickMark(
+    BuildContext context, CycleStore store, DateTime date, DateTime today) async {
+  if (store.isRecorded(date)) return store.toggle(date, today: today);
+  if (store.isSpotted(date)) return store.toggleSpot(date, today: today);
+  final pick = await showModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: Tk.card,
+    shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Tk.rCard))),
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Semantics(
+            header: true,
+            child: Text('${date.month}月${date.day}日',
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(height: 16),
+          PillButton('生理',
+              key: const ValueKey('cycle-mark-period'),
+              dark: true,
+              onTap: () => Navigator.of(context).pop(true)),
+          const SizedBox(height: 8),
+          PillButton('少量の出血',
+              key: const ValueKey('cycle-mark-spot'),
+              onTap: () => Navigator.of(context).pop(false)),
+        ]),
+      ),
+    ),
+  );
+  if (pick == true) store.toggle(date, today: today);
+  if (pick == false) store.toggleSpot(date, today: today);
+}
+
+class _SpotDot extends StatelessWidget {
+  const _SpotDot();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 5,
+        height: 5,
+        decoration:
+            const BoxDecoration(color: Tk.cycleDeep, shape: BoxShape.circle),
+      );
 }
 
 class _MonthArrow extends StatelessWidget {
@@ -649,14 +712,17 @@ class _MonthArrow extends StatelessWidget {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend(this.text, {required this.filled});
+  const _Legend(this.text, {required this.filled, this.dot = false});
   final String text;
   final bool filled;
+
+  /// Drawn like a 少量 day: a small dot.
+  final bool dot;
 
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
+        if (dot) const _SpotDot() else Container(
           width: 8,
           height: 8,
           decoration: BoxDecoration(

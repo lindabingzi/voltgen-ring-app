@@ -340,6 +340,8 @@ void main() {
       await open(t, s, now);
       await t.tap(find.byKey(const ValueKey('cycle-day-12-12')));
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('cycle-mark-period')));
+      await t.pumpAndSettle();
       expect(s.isRecorded(now), isTrue);
       await t.tap(find.byKey(const ValueKey('cycle-day-12-13')));
       await t.pumpAndSettle();
