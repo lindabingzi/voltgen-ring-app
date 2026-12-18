@@ -1,0 +1,319 @@
+import CoreBluetooth
+import Flutter
+import Foundation
+
+#if canImport(QCBandSDK)
+import QCBandSDK
+#endif
+
+/// Bridges the QC Wireless SDK (QCBandSDK) to Dart.
+///
+/// Same channel contract as android/.../ring/RingBridge.kt and
+/// lib/ring/qc_ring_device.dart. The SDK does not own CoreBluetooth: this
+/// class scans and connects, then hands the peripheral to QCSDKManager.
+///
+/// QCBandSDK ships for device arm64 only, so simulator builds get a stub
+/// that reports "unavailable".
+///
+/// Not verified on a real ring yet.
+final class RingBridge: NSObject, FlutterStreamHandler {
+  static let channel = "jp.voltgen/ring"
+  private static let boundKey = "ring.bound_id"
+  private static let scanTimeout: TimeInterval = 15
+  private static let connectTimeout: TimeInterval = 20
+
+  private var events: FlutterEventSink?
+  private var central: CBCentralManager?
+  private var peripheral: CBPeripheral?
+  private var ready = false
+  private var pendingPermission: FlutterResult?
+  private var pendingConnectId: String?
+  private var scanStop: DispatchWorkItem?
+  private var connectTimer: DispatchWorkItem?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let bridge = RingBridge()
+    let methods = FlutterMethodChannel(name: channel, binaryMessenger: registrar.messenger())
+    methods.setMethodCallHandler(bridge.handle)
+    FlutterEventChannel(name: "\(channel)/events", binaryMessenger: registrar.messenger())
+      .setStreamHandler(bridge)
+    // Keep the bridge alive with the registrar.
+    registrar.publish(bridge)
+  }
+
+  // MARK: FlutterStreamHandler
+
+  func onListen(withArguments arguments: Any?, eventSink: @escaping FlutterEventSink) -> FlutterError? {
+    events = eventSink
+    emitLink(ready ? "connected" : "disconnected")
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    events = nil
+    return nil
+  }
+
+  // MARK: Methods
+
+  private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any]
+    switch call.method {
+    case "requestPermission":
+      requestPermission(result)
+    case "scan":
+      scan()
+      result(nil)
+    case "stopScan":
+      central?.stopScan()
+      result(nil)
+    case "connect":
+      guard let id = args?["id"] as? String, !id.isEmpty else {
+        result(FlutterError(code: "bad_args", message: "id is required", details: nil))
+        return
+      }
+      connect(id)
+      result(nil)
+    case "forget":
+      forget()
+      result(nil)
+    case "boundId":
+      result(UserDefaults.standard.string(forKey: Self.boundKey))
+    case "battery":
+      guard ready else { return notReady(result) }
+      battery(result)
+    case "sleep":
+      guard ready else { return notReady(result) }
+      sleep(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func notReady(_ result: FlutterResult) {
+    result(FlutterError(code: "not_connected", message: "ring not ready", details: nil))
+  }
+
+  private func ensureCentral() -> CBCentralManager {
+    if let c = central { return c }
+    // Creating the manager is what shows the system Bluetooth prompt.
+    let c = CBCentralManager(delegate: self, queue: .main)
+    central = c
+    return c
+  }
+
+  private func requestPermission(_ result: @escaping FlutterResult) {
+    switch CBManager.authorization {
+    case .allowedAlways:
+      _ = ensureCentral()
+      result(true)
+    case .denied, .restricted:
+      result(false)
+    default:
+      pendingPermission = result
+      _ = ensureCentral()
+    }
+  }
+
+  private func scan() {
+    let c = ensureCentral()
+    guard c.state == .poweredOn else { return }
+    #if canImport(QCBandSDK)
+    // Rings already connected at the system level do not advertise.
+    let services = [QCBANDSDKSERVERUUID1, QCBANDSDKSERVERUUID2].map { CBUUID(string: $0) }
+    for p in c.retrieveConnectedPeripherals(withServices: services) {
+      emitScan(p, rssi: nil)
+    }
+    #endif
+    c.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+    scanStop?.cancel()
+    let stop = DispatchWorkItem { [weak self] in self?.central?.stopScan() }
+    scanStop = stop
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.scanTimeout, execute: stop)
+  }
+
+  private func connect(_ id: String) {
+    let c = ensureCentral()
+    guard c.state == .poweredOn else {
+      // Retried from centralManagerDidUpdateState.
+      pendingConnectId = id
+      return
+    }
+    c.stopScan()
+    guard let uuid = UUID(uuidString: id),
+          let p = c.retrievePeripherals(withIdentifiers: [uuid]).first else {
+      emitLink("disconnected")
+      return
+    }
+    if p.state == .connecting || p.state == .connected, peripheral === p {
+      return
+    }
+    peripheral = p
+    emitLink("connecting")
+    // Rings do not use ANCS (QCCentralManager in the SDK demo does the same).
+    c.connect(p, options: [CBConnectPeripheralOptionNotifyOnDisconnectionKey: true])
+    connectTimer?.cancel()
+    let t = DispatchWorkItem { [weak self] in
+      guard let self, !self.ready, let p = self.peripheral else { return }
+      self.central?.cancelPeripheralConnection(p)
+      self.emitLink("disconnected")
+    }
+    connectTimer = t
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.connectTimeout, execute: t)
+  }
+
+  private func forget() {
+    ready = false
+    UserDefaults.standard.removeObject(forKey: Self.boundKey)
+    #if canImport(QCBandSDK)
+    QCSDKManager.shareInstance().removeAllPeripheral()
+    #endif
+    if let p = peripheral { central?.cancelPeripheralConnection(p) }
+    peripheral = nil
+    emitLink("disconnected")
+  }
+
+  /// Registers the connected peripheral with the SDK, then syncs time.
+  private func register(_ p: CBPeripheral) {
+    #if canImport(QCBandSDK)
+    let sdk = QCSDKManager.shareInstance()
+    sdk.remove(p)
+    sdk.add(p) { [weak self] ok in
+      DispatchQueue.main.async {
+        guard let self else { return }
+        self.connectTimer?.cancel()
+        guard ok else {
+          self.central?.cancelPeripheralConnection(p)
+          self.emitLink("disconnected")
+          return
+        }
+        UserDefaults.standard.set(p.identifier.uuidString, forKey: Self.boundKey)
+        QCSDKCmdCreator.setTime(Date(), success: { _ in
+          DispatchQueue.main.async {
+            self.ready = true
+            self.emitLink("connected")
+          }
+        }, failed: {
+          // Time sync failing is not fatal for reading history.
+          DispatchQueue.main.async {
+            self.ready = true
+            self.emitLink("connected")
+          }
+        })
+      }
+    }
+    #else
+    central?.cancelPeripheralConnection(p)
+    emitLink("disconnected")
+    #endif
+  }
+
+  private func battery(_ result: @escaping FlutterResult) {
+    #if canImport(QCBandSDK)
+    QCSDKCmdCreator.readBatterySuccess({ [weak self] value, _ in
+      DispatchQueue.main.async {
+        result(Int(value))
+        self?.emit(["type": "battery", "value": Int(value)])
+      }
+    }, failed: {
+      DispatchQueue.main.async {
+        result(FlutterError(code: "battery", message: "battery read failed", details: nil))
+      }
+    })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  private func sleep(dayIndex: Int, _ result: @escaping FlutterResult) {
+    #if canImport(QCBandSDK)
+    QCSDKCmdCreator.getFulldaySleepDetailDataByDay(dayIndex, sleepDatas: { sleeps, _ in
+      // Naps are left out for now; the app shows the main night only.
+      let rows: [[String: Int]] = (sleeps ?? []).compactMap { m in
+        guard let start = Self.parse(m.realBeginTime() ?? m.happenDate),
+              let end = Self.parse(m.realEndTime() ?? m.endTime) else { return nil }
+        return ["start": Int(start.timeIntervalSince1970),
+                "end": Int(end.timeIntervalSince1970),
+                "type": m.type.rawValue]
+      }
+      DispatchQueue.main.async { result(rows) }
+    }, fail: {
+      DispatchQueue.main.async {
+        result(FlutterError(code: "sleep", message: "sleep read failed", details: nil))
+      }
+    })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  /// SDK times are local wall-clock strings, "yyyy-MM-dd HH:mm:ss".
+  private static let formatter: DateFormatter = {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.timeZone = .current
+    f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    return f
+  }()
+
+  private static func parse(_ s: String?) -> Date? {
+    guard let s, !s.isEmpty else { return nil }
+    return formatter.date(from: s)
+  }
+
+  // MARK: Events
+
+  private func emitLink(_ link: String) {
+    emit(["type": "link", "link": link, "name": peripheral?.name as Any])
+  }
+
+  private func emitScan(_ p: CBPeripheral, rssi: Int?) {
+    guard let name = p.name, !name.isEmpty else { return }
+    emit(["type": "scan", "id": p.identifier.uuidString, "name": name, "rssi": rssi as Any])
+  }
+
+  private func emit(_ event: [String: Any]) {
+    events?(event)
+  }
+}
+
+extension RingBridge: CBCentralManagerDelegate {
+  func centralManagerDidUpdateState(_ central: CBCentralManager) {
+    if let r = pendingPermission, CBManager.authorization != .notDetermined {
+      pendingPermission = nil
+      r(CBManager.authorization == .allowedAlways)
+    }
+    if central.state == .poweredOn, let id = pendingConnectId {
+      pendingConnectId = nil
+      connect(id)
+    }
+    if central.state != .poweredOn, ready {
+      ready = false
+      emitLink("disconnected")
+    }
+  }
+
+  func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
+                      advertisementData: [String: Any], rssi RSSI: NSNumber) {
+    emitScan(peripheral, rssi: RSSI.intValue)
+  }
+
+  func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+    register(peripheral)
+  }
+
+  func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral,
+                      error: Error?) {
+    connectTimer?.cancel()
+    emitLink("disconnected")
+  }
+
+  func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
+                      error: Error?) {
+    #if canImport(QCBandSDK)
+    QCSDKManager.shareInstance().removeAllPeripheral()
+    #endif
+    ready = false
+    emitLink("disconnected")
+  }
+}

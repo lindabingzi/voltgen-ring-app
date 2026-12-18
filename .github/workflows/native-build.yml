@@ -1,0 +1,44 @@
+# Compiles the native ring bridges, which `flutter test` does not cover.
+# The iOS job runs on macOS (billed at 10x on private repos), so it only runs
+# when ios/ or the ring layer changes.
+name: native build
+
+on:
+  pull_request:
+    paths:
+      - "android/**"
+      - "ios/**"
+      - "lib/ring/**"
+      - "pubspec.*"
+      - ".github/workflows/native-build.yml"
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --debug --dart-define=REAL_RING=true
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Device build: QCBandSDK ships for device arm64 only.
+      - run: flutter build ios --debug --no-codesign --dart-define=REAL_RING=true

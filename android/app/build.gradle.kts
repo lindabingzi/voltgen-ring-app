@@ -34,6 +34,7 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
@@ -46,4 +47,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // QC Wireless ring SDK (vendor binary, com.oudmon.ble). Bump by replacing the file.
+    implementation(files("libs/qring_sdk_1.0.0.91.aar"))
+    implementation("androidx.core:core-ktx:1.13.1")
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ring/activity.dart';
+import 'ring/qc_ring_device.dart';
 import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
@@ -8,7 +9,12 @@ import 'screens/me_screen.dart';
 import 'screens/sleep_screen.dart';
 import 'theme/tokens.dart';
 
-void main() => runApp(VoltgenApp(ring: MockRingDevice()));
+/// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
+Future<void> main() async {
+  const real = bool.fromEnvironment('REAL_RING');
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(VoltgenApp(ring: real ? await openQcRing() : MockRingDevice()));
+}
 
 class VoltgenApp extends StatelessWidget {
   const VoltgenApp({super.key, required this.ring, this.now});
