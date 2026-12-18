@@ -125,6 +125,10 @@ class MonitorSync {
   final _tried = <Monitor, String>{};
   StreamSubscription<RingStatus>? _sub;
   bool _linked = false;
+
+  /// Counts links; a command answered after the link it went out on
+  /// ended says nothing about the ring now.
+  int _link = 0;
   bool _again = false;
   Future<void>? _run;
 
@@ -136,6 +140,7 @@ class MonitorSync {
     var dropped = true;
     _sub = ring.status.listen((s) {
       if (s.link == RingLink.disconnected || s.link == RingLink.connecting) {
+        if (!dropped) _link++;
         dropped = true;
         _linked = false;
       } else {
@@ -174,8 +179,9 @@ class MonitorSync {
   }
 
   Future<void> _pushAll() async {
+    final link = _link;
     for (final m in Monitor.values) {
-      if (!_linked) return;
+      if (!_linked || link != _link) return;
       final option = settings.monitor(m);
       if (_tried[m] == option) continue;
       final plan = monitorPlan(m, option);
@@ -187,13 +193,16 @@ class MonitorSync {
       try {
         await ring.setMonitor(m.name,
             enabled: plan.enabled, intervalMinutes: plan.intervalMinutes);
+        // The ring went away meanwhile: the push of the new link sends it.
+        if (link != _link) return;
         _results[m] = MonitorPush.sent;
       } on PlatformException catch (e) {
         // The link is gone: the next connection sends everything.
-        if (e.code == 'not_connected') return;
+        if (e.code == 'not_connected' || link != _link) return;
         _results[m] = MonitorPush.refused;
         debugPrint('ring monitor ${m.name} not set: ${e.code}');
       } catch (e) {
+        if (link != _link) return;
         _results[m] = MonitorPush.refused;
         debugPrint('ring monitor ${m.name} not set: $e');
       }

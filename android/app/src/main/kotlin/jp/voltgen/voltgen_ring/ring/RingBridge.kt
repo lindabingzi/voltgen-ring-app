@@ -241,10 +241,15 @@ object RingBridge {
                 }
                 main.removeCallbacks(scanStop)
                 BleScannerHelper.getInstance().stopScan(app)
-                if (ready && id.equals(linkedId, ignoreCase = true)) {
+                if (id.equals(linkedId, ignoreCase = true) &&
+                    BleOperateManager.getInstance().isConnected
+                ) {
                     // The SDK ignores a connect to the ring it already holds and
-                    // sends no callback, so Dart would wait on "connecting" for good.
-                    emitLink("connected")
+                    // sends no callback (BleBaseControl.shouldReuseSameDeviceConnectRequest),
+                    // so Dart would wait on "connecting" for good. A handshake under
+                    // way is left to finish: cancelling it here would leave the ring
+                    // linked but never ready.
+                    emitLink(if (ready) "connected" else "connecting")
                     result.success(null)
                     return
                 }
