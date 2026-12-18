@@ -61,6 +61,12 @@ class QcRingSetup implements RingSetup {
   Stream<double> importHistory() async* {
     yield .1;
     await device.sync();
+    // Sleep alone came through: the rest waits for the next sync, as
+    // after a failed import.
+    final d = device;
+    if (d is QcRingDevice && d.vitalsAllFailed) {
+      throw StateError('no steps, heart rate or HRV read');
+    }
     yield 1;
   }
 }

@@ -51,6 +51,7 @@ class RingManageScreen extends StatefulWidget {
     required this.profile,
     this.setup,
     this.onForget,
+    this.boundId,
   });
 
   final RingDevice ring;
@@ -62,6 +63,10 @@ class RingManageScreen extends StatefulWidget {
   /// Unpairs at the device. Null when this build cannot: 外す is not shown.
   final Future<void> Function()? onForget;
 
+  /// The ring bound at the device. When given, it decides whether a ring
+  /// is shown, not the status.
+  final Future<String?> Function()? boundId;
+
   @override
   State<RingManageScreen> createState() => _RingManageScreenState();
 }
@@ -72,6 +77,38 @@ class _RingManageScreenState extends State<RingManageScreen> {
   bool _syncing = false;
   bool _forgetting = false;
   bool _pairing = false;
+
+  /// From [RingManageScreen.boundId]: null until answered, or when it
+  /// is not given or failed.
+  bool? _bound;
+  bool _asking = false;
+  int _asked = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _askBound();
+  }
+
+  Future<void> _askBound() async {
+    final ask = widget.boundId;
+    if (ask == null) return;
+    final n = ++_asked;
+    _asking = true;
+    bool? bound;
+    try {
+      final id = await ask();
+      bound = id != null && id.isNotEmpty;
+    } catch (_) {
+      bound = null;
+    }
+    if (mounted && n == _asked) {
+      setState(() {
+        _asking = false;
+        _bound = bound;
+      });
+    }
+  }
 
   @override
   void didUpdateWidget(RingManageScreen old) {
@@ -130,6 +167,7 @@ class _RingManageScreenState extends State<RingManageScreen> {
       context,
     ).push(fadeRoute<void>(BluetoothScreen(flow: flow)));
     _pairing = false;
+    if (mounted) unawaited(_askBound());
     if (mounted && flow.ring != null) _firstSync(setup);
   }
 
@@ -157,6 +195,7 @@ class _RingManageScreenState extends State<RingManageScreen> {
       failed = true;
     }
     if (!mounted) return;
+    unawaited(_askBound());
     setState(() => _forgetting = false);
     if (failed) showToast(context, '外せませんでした');
   }
@@ -171,9 +210,12 @@ class _RingManageScreenState extends State<RingManageScreen> {
         stream: _status,
         builder: (context, snap) {
           final s = snap.data;
-          final known = hasRing(s, widget.profile);
+          final bound = _bound;
+          final known = bound ?? hasRing(s, widget.profile);
           // Nothing heard from the ring yet: do not flash つなぐ.
-          final waiting = !known && !snap.hasData && !snap.hasError;
+          final waiting = !known &&
+              ((!snap.hasData && !snap.hasError) ||
+                  (bound == null && _asking));
           return SubPage(
             title: 'リング',
             children: [

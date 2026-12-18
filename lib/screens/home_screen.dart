@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
     with WidgetsBindingObserver {
   late Future<DailySummary> _summary = widget.ring.summaryFor(widget.today);
   late final Stream<RingStatus> _status = widget.ring.status;
-  late SyncPolicy _sync = SyncPolicy(widget.ring);
+  late SyncPolicy _sync;
   RingLink? _lastLink;
 
   /// Counts finished syncs, so the weekly line is read again too.
@@ -59,12 +59,14 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    _sync = SyncPolicy(widget.ring);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sync.dispose();
     super.dispose();
   }
 
@@ -78,7 +80,10 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void didUpdateWidget(HomeScreen old) {
     super.didUpdateWidget(old);
-    if (old.ring != widget.ring) _sync = SyncPolicy(widget.ring);
+    if (old.ring != widget.ring) {
+      _sync.dispose();
+      _sync = SyncPolicy(widget.ring);
+    }
     if (old.ring != widget.ring || old.today != widget.today) {
       _summary = widget.ring.summaryFor(widget.today);
     }
@@ -86,7 +91,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   /// Reads the day again once a sync has finished.
   Future<DailySummary> _summaryAfter(RingLink? link) {
-    _sync.saw(link);
     if (link == RingLink.connected &&
         _lastLink != null &&
         _lastLink != RingLink.connected) {
