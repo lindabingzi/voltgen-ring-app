@@ -278,7 +278,9 @@ class _NightBar extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                night == null ? '' : (asleep / 60).toStringAsFixed(1),
+                // Cut, not rounded: 6:59 is 6.9, under the 7 hours the
+                // month counts.
+                night == null ? '' : ((asleep ~/ 6) / 10).toStringAsFixed(1),
                 style: const TextStyle(fontSize: 11, color: Tk.grey1),
               ),
             ),
