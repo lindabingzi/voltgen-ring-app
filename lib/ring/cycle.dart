@@ -38,10 +38,14 @@ class CycleInfo {
 
   /// First and last day (1-based) of each phase, in order.
   List<(CyclePhase, int, int)> get ranges => [
-        (CyclePhase.period, 1, periodLength),
-        (CyclePhase.afterPeriod, periodLength + 1, cycleLength ~/ 2 - 1),
-        (CyclePhase.secondHalf, cycleLength ~/ 2, cycleLength - 7),
-        (CyclePhase.beforePeriod, cycleLength - 6, cycleLength),
+        for (final r in [
+          (CyclePhase.period, 1, periodLength),
+          (CyclePhase.afterPeriod, periodLength + 1, cycleLength ~/ 2 - 1),
+          (CyclePhase.secondHalf, cycleLength ~/ 2, cycleLength - 7),
+          (CyclePhase.beforePeriod, cycleLength - 6, cycleLength),
+        ])
+          // A long period in a short cycle can leave a phase with no days.
+          if (r.$3 >= r.$2) r,
       ];
 }
 
