@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../ring/activity.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
+import '../widgets/nav.dart';
+import 'activity/relax.dart';
 import 'home_screen.dart' show jpDate, hm;
 
 class ActivityScreen extends StatelessWidget {
@@ -22,24 +24,37 @@ class ActivityScreen extends StatelessWidget {
           TabDate(jpDate(today)),
           const _Entry('おすすめ ・ 30 分', 'メリハリウォーク', _Bars()),
           const SizedBox(height: 12),
-          const _Entry('1・3・5 分', 'リラックスの時間', _GradientRing()),
+          _Entry(
+            '1・3・5 分',
+            'リラックスの時間',
+            const _GradientRing(),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(pushRoute<void>(const RelaxStartScreen())),
+          ),
           const SizedBox(height: 12),
           const _Entry('176 種目', '運動を記録', _Streaks()),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
-            child: Text('最近の運動',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text(
+              '最近の運動',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
           ),
           CardBox(
-            child: Column(children: [
-              for (var i = 0; i < recent.length; i++)
-                _WorkoutRow(recent[i], first: i == 0),
-            ]),
+            child: Column(
+              children: [
+                for (var i = 0; i < recent.length; i++)
+                  _WorkoutRow(recent[i], first: i == 0),
+              ],
+            ),
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
-            child: Text('消費カロリーは推定値です。',
-                style: TextStyle(fontSize: 12, color: Tk.grey1)),
+            child: Text(
+              '消費カロリーは推定値です。',
+              style: TextStyle(fontSize: 12, color: Tk.grey1),
+            ),
           ),
         ],
       ),
@@ -49,48 +64,61 @@ class ActivityScreen extends StatelessWidget {
 
 /// The three entries are peers: same card, same height.
 class _Entry extends StatelessWidget {
-  const _Entry(this.label, this.title, this.graphic);
+  const _Entry(this.label, this.title, this.graphic, {this.onTap});
   final String label, title;
   final Widget graphic;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 92,
-      padding: const EdgeInsets.fromLTRB(20, 0, 16, 0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Tk.heroTop, Tk.ink],
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Tk.grey2)),
-                const SizedBox(height: 4),
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white)),
-              ],
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 92,
+          padding: const EdgeInsets.fromLTRB(20, 0, 16, 0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Tk.heroTop, Tk.ink],
             ),
           ),
-          SizedBox(width: 64, height: 44, child: Center(child: graphic)),
-          const SizedBox(width: 8),
-          const Chevron(color: Color(0xFF8E8E93)),
-        ],
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Tk.grey2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 64, height: 44, child: Center(child: graphic)),
+              const SizedBox(width: 8),
+              const Chevron(color: Color(0xFF8E8E93)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -101,21 +129,21 @@ class _Bars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < 9; i++)
-            Container(
-              width: 4,
-              height: i.isEven ? 28 : 12,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              decoration: BoxDecoration(
-                color: i.isEven ? Tk.activity : Colors.white,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (var i = 0; i < 9; i++)
+        Container(
+          width: 4,
+          height: i.isEven ? 28 : 12,
+          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          decoration: BoxDecoration(
+            color: i.isEven ? Tk.activity : Colors.white,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+    ],
+  );
 }
 
 class _GradientRing extends StatelessWidget {
@@ -143,20 +171,22 @@ class _RingPainter extends CustomPainter {
     ).createShader(rect);
     final c = size.center(Offset.zero), r = size.width / 2 - 2;
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = shader
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+      c,
+      r,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = shader
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5);
+      c,
+      r,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
   }
 
   @override
@@ -177,10 +207,9 @@ class _StreakPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..shader = LinearGradient(colors: [
-        Tk.activity.withValues(alpha: 0),
-        Tk.activity,
-      ]).createShader(Rect.fromLTWH(4, 0, 38, size.height))
+      ..shader = LinearGradient(
+        colors: [Tk.activity.withValues(alpha: 0), Tk.activity],
+      ).createShader(Rect.fromLTWH(4, 0, 38, size.height))
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(const Offset(18, 6.5), const Offset(42, 6.5), p);
@@ -221,8 +250,7 @@ class _WorkoutRow extends StatelessWidget {
               decoration: BoxDecoration(
                 border: first
                     ? null
-                    : const Border(
-                        top: BorderSide(color: Tk.line, width: .5)),
+                    : const Border(top: BorderSide(color: Tk.line, width: .5)),
               ),
               child: Padding(
                 padding: const EdgeInsets.only(right: 12),
@@ -233,41 +261,53 @@ class _WorkoutRow extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(children: [
-                            Flexible(
-                              child: Text(w.name,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  w.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600)),
-                            ),
-                            if (w.auto)
-                              const Padding(
-                                padding: EdgeInsets.only(left: 6),
-                                child: Text('自動',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Tk.grey2)),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                          ]),
+                              if (w.auto)
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 6),
+                                  child: Text(
+                                    '自動',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Tk.grey2,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                           const SizedBox(height: 2),
                           Text(
-                              '${jpDate(w.start)} ${hm(w.start)} ・ ${w.minutes} 分',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontSize: 13, color: Tk.grey1)),
+                            '${jpDate(w.start)} ${hm(w.start)} ・ ${w.minutes} 分',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Tk.grey1,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     SizedBox(
                       width: 84,
-                      child: Text('約 ${w.kcal} kcal',
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(
-                              fontSize: 15, color: Tk.grey1)),
+                      child: Text(
+                        '約 ${w.kcal} kcal',
+                        textAlign: TextAlign.right,
+                        style: const TextStyle(fontSize: 15, color: Tk.grey1),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     const Chevron(),
@@ -312,9 +352,12 @@ class _GlyphPainter extends CustomPainter {
       case WorkoutKind.walking:
         for (final o in const [Offset(6.6, 3.8), Offset(12.8, 10.8)]) {
           canvas.drawRRect(
-              RRect.fromRectAndRadius(
-                  o & const Size(4.6, 9.4), const Radius.circular(2.3)),
-              p);
+            RRect.fromRectAndRadius(
+              o & const Size(4.6, 9.4),
+              const Radius.circular(2.3),
+            ),
+            p,
+          );
         }
       case WorkoutKind.running:
         l(10, 7, 20.5, 7);
