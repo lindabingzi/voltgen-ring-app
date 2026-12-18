@@ -5,6 +5,10 @@ import '../ring/models.dart';
 import '../ring/ring_device.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
+import '../widgets/sub_page.dart';
+import 'detail/all_data_screen.dart';
+import 'detail/metric_detail_screen.dart';
+import 'detail/metrics.dart';
 import 'cycle_screen.dart';
 
 String jpDate(DateTime d) {
@@ -77,7 +81,9 @@ class HomeScreen extends StatelessWidget {
                   child: _StatsCard(
                       link == RingLink.syncing || link == RingLink.connecting
                           ? null
-                          : s),
+                          : s,
+                      ring: ring,
+                      today: today),
                 ),
               ],
             );
@@ -276,8 +282,10 @@ class _SleepHero extends StatelessWidget {
 }
 
 class _StatsCard extends StatelessWidget {
-  const _StatsCard(this.s);
+  const _StatsCard(this.s, {required this.ring, required this.today});
   final DailySummary? s;
+  final RingDevice ring;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -293,9 +301,19 @@ class _StatsCard extends StatelessWidget {
           color: Tk.card, borderRadius: BorderRadius.circular(Tk.rCard)),
       child: Row(
         children: [
-          _Stat('安静時心拍数', v(s?.restingHeartRate), 'bpm', Tk.heart),
-          _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv),
-          _Stat('歩数', stepsText, '歩', Tk.activity),
+          _Stat('安静時心拍数', v(s?.restingHeartRate), 'bpm', Tk.heart,
+              onTap: () => pushSub(
+                  context,
+                  MetricDetailScreen(
+                      ring: ring, today: today, metric: Metric.rhr))),
+          _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv,
+              onTap: () =>
+                  pushSub(context, AllDataScreen(ring: ring, today: today))),
+          _Stat('歩数', stepsText, '歩', Tk.activity,
+              onTap: () => pushSub(
+                  context,
+                  MetricDetailScreen(
+                      ring: ring, today: today, metric: Metric.steps))),
         ],
       ),
     );
@@ -303,14 +321,18 @@ class _StatsCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, this.unit, this.color);
+  const _Stat(this.label, this.value, this.unit, this.color, {this.onTap});
   final String label, value, unit;
   final Color color;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Padding(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,6 +374,7 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -60,7 +60,7 @@ class _ShellState extends State<Shell> {
           ring: widget.ring, today: widget.today, cycle: widget.cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
-      MeScreen(ring: widget.ring),
+      MeScreen(ring: widget.ring, today: widget.today),
     ];
     return Scaffold(
       body: AnimatedSwitcher(
