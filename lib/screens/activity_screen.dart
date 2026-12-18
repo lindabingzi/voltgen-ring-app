@@ -7,6 +7,7 @@ import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/nav.dart';
 import 'activity/interval_walk.dart';
+import 'activity/record_workout.dart';
 import 'activity/relax.dart';
 import 'home_screen.dart' show jpDate, hm;
 
@@ -36,7 +37,9 @@ class ActivityScreen extends StatelessWidget {
                     .push(pushRoute<void>(const RelaxStartScreen())),
           ),
           const SizedBox(height: 12),
-          const _Entry('176 種目', '運動を記録', _Streaks()),
+          _Entry('176 種目', '運動を記録', const _Streaks(),
+              onTap: () => Navigator.of(context)
+                  .push(pushRoute<void>(const SportPickerScreen()))),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
             child: Text(
