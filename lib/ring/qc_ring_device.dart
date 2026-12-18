@@ -281,6 +281,8 @@ class QcRingDevice implements RingDevice, RingPairing {
     final steps = <DateTime, StepsDay>{};
     final hr = <VitalSample>[], hrv = <VitalSample>[];
     final hrDays = <DateTime>{}, hrvDays = <DateTime>{};
+    // Days that were answered, with readings or without.
+    final hrRead = <DateTime>{}, hrvRead = <DateTime>{};
 
     await _eachDay<List<Object?>?>('steps', (raw, day) {
       final s = decodeSteps(
@@ -288,14 +290,15 @@ class QcRingDevice implements RingDevice, RingPairing {
       if (s != null) steps[s.day] = s;
     });
     await _eachDay<Map<Object?, Object?>?>('heartRate', (raw, day) {
-      final d = decodeHeartRate(platform, raw, day);
-      if (d.samples.isEmpty) return;
+      final d = decodeHeartRate(platform, raw, day, now: clock.now());
+      // A day that comes back a second time would count twice.
+      if (!hrRead.add(d.day) || d.samples.isEmpty) return;
       hrDays.add(d.day);
       hr.addAll(d.samples);
     });
     await _eachDay<Map<Object?, Object?>?>('hrv', (raw, day) {
-      final d = decodeHrv(platform, raw, day);
-      if (d.samples.isEmpty) return;
+      final d = decodeHrv(platform, raw, day, now: clock.now());
+      if (!hrvRead.add(d.day) || d.samples.isEmpty) return;
       hrvDays.add(d.day);
       hrv.addAll(d.samples);
     });
@@ -304,15 +307,23 @@ class QcRingDevice implements RingDevice, RingPairing {
       for (final day in {...steps.keys, ...hrDays, ...hrvDays}) {
         final night = await store.night(day);
         final s = steps[day];
+        // The night usually starts the evening before. When that evening
+        // was not read (the oldest day on the ring, or a failed read), a
+        // value from the rest of the night must not replace the one an
+        // earlier sync worked out from the whole night.
+        final old = await store.vitals(day);
+        final keepHr = old?.restingHeartRate != null &&
+            !_nightRead(night, day, hrRead);
+        final keepHrv = old?.hrvMs != null && !_nightRead(night, day, hrvRead);
         await store.putVitals(DayVitals(
           day: day,
           steps: s?.steps,
           caloriesRaw: s?.caloriesRaw,
           distanceMeters: s?.distanceMeters,
-          restingHeartRate: hrDays.contains(day)
+          restingHeartRate: hrDays.contains(day) && !keepHr
               ? restingHeartRate(hr, day: day, night: night)
               : null,
-          hrvMs: hrvDays.contains(day)
+          hrvMs: hrvDays.contains(day) && !keepHrv
               ? hrvFor(hrv, day: day, night: night)
               : null,
         ));
@@ -321,6 +332,17 @@ class QcRingDevice implements RingDevice, RingPairing {
       _vitalsErrors['store'] = e;
       debugPrint('ring vitals save failed: $e');
     }
+  }
+
+  /// Whether every day the night touches before [day] is in [read].
+  static bool _nightRead(SleepNight? night, DateTime day, Set<DateTime> read) {
+    if (night == null) return true;
+    for (var d = dateOnly(night.bedtime);
+        d.isBefore(day);
+        d = DateTime(d.year, d.month, d.day + 1)) {
+      if (!read.contains(d)) return false;
+    }
+    return true;
   }
 
   /// Everything comes from the local store. Resting heart rate, HRV and
@@ -335,6 +357,21 @@ class QcRingDevice implements RingDevice, RingPairing {
       hrvMs: v?.hrvMs,
       steps: v?.steps,
     );
+  }
+
+  /// Syncs on each fresh connection, not when a sync itself ends. A link
+  /// that dropped and came back while a sync ran shows as syncing, so
+  /// the drop is remembered until the status is connected again.
+  StreamSubscription<RingStatus> syncOnEachLink() {
+    var dropped = true;
+    return status.listen((s) {
+      if (s.link == RingLink.disconnected || s.link == RingLink.connecting) {
+        dropped = true;
+      } else if (s.link == RingLink.connected && dropped) {
+        dropped = false;
+        sync().catchError((Object e) => debugPrint('ring sync failed: $e'));
+      }
+    });
   }
 
   Future<void> dispose() async {
@@ -354,16 +391,7 @@ Future<QcRingDevice> openQcRing() async {
         ? RingPlatform.ios
         : RingPlatform.android,
   );
-  // Sync on each fresh connection, not when a sync itself ends.
-  var prev = RingLink.disconnected;
-  ring.status.listen((s) {
-    final fresh = s.link == RingLink.connected &&
-        (prev == RingLink.disconnected || prev == RingLink.connecting);
-    prev = s.link;
-    if (fresh) {
-      ring.sync().catchError((Object e) => debugPrint('ring sync failed: $e'));
-    }
-  });
+  ring.syncOnEachLink();
   final bound = await ring.boundId();
   // A failed reconnect must not keep the app from starting.
   try {
