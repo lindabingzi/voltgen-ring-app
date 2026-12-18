@@ -5,15 +5,29 @@ import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/me_screen.dart';
+import 'screens/onboarding/setup_flow.dart';
+import 'screens/onboarding/setup_services.dart';
 import 'screens/sleep_screen.dart';
 import 'theme/tokens.dart';
 
-void main() => runApp(VoltgenApp(ring: MockRingDevice()));
+void main() => runApp(VoltgenApp(ring: MockRingDevice(), showSetup: true));
 
 class VoltgenApp extends StatelessWidget {
-  const VoltgenApp({super.key, required this.ring, this.now});
+  const VoltgenApp({
+    super.key,
+    required this.ring,
+    this.now,
+    this.showSetup = false,
+    this.auth,
+    this.ringSetup,
+  });
   final RingDevice ring;
   final DateTime? now;
+
+  /// Start with the first-run setup (login, pairing, consent).
+  final bool showSetup;
+  final AuthService? auth;
+  final RingSetup? ringSetup;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +36,22 @@ class VoltgenApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: const Locale('ja'),
       theme: buildTheme(),
-      home: Shell(ring: ring, today: now ?? DateTime.now()),
+      home: showSetup
+          ? SetupFlow(
+              auth: auth ?? FakeAuthService(),
+              rings: ringSetup ?? FakeRingSetup(),
+              onDone: (context, _) => Navigator.of(context).pushAndRemoveUntil(
+                PageRouteBuilder<void>(
+                  transitionDuration: Tk.flowFade,
+                  pageBuilder: (_, _, _) =>
+                      Shell(ring: ring, today: now ?? DateTime.now()),
+                  transitionsBuilder: (_, a, _, c) =>
+                      FadeTransition(opacity: a, child: c),
+                ),
+                (_) => false,
+              ),
+            ).start()
+          : Shell(ring: ring, today: now ?? DateTime.now()),
     );
   }
 }
