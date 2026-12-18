@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ring/activity.dart';
+import 'ring/cycle.dart';
 import 'ring/qc_ring_device.dart';
 import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
@@ -17,9 +18,13 @@ Future<void> main() async {
 }
 
 class VoltgenApp extends StatelessWidget {
-  const VoltgenApp({super.key, required this.ring, this.now});
+  const VoltgenApp({super.key, required this.ring, this.now, this.cycle});
   final RingDevice ring;
   final DateTime? now;
+
+  /// Cycle tracking, for users who chose it. Null hides everything
+  /// cycle-related.
+  final CycleInfo? cycle;
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +33,17 @@ class VoltgenApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: const Locale('ja'),
       theme: buildTheme(),
-      home: Shell(ring: ring, today: now ?? DateTime.now()),
+      home: Shell(ring: ring, today: now ?? DateTime.now(), cycle: cycle),
     );
   }
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.ring, required this.today});
+  const Shell(
+      {super.key, required this.ring, required this.today, this.cycle});
   final RingDevice ring;
   final DateTime today;
+  final CycleInfo? cycle;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -55,7 +62,8 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(ring: widget.ring, today: widget.today),
+      HomeScreen(
+          ring: widget.ring, today: widget.today, cycle: widget.cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
       MeScreen(ring: widget.ring),

@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
+import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
+import 'package:voltgen_ring/screens/activity/interval_walk.dart';
+import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:voltgen_ring/widgets/nav.dart';
 
 void main() {
   test('sleep night totals exclude awake time', () async {
@@ -199,5 +203,134 @@ void main() {
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
     expect(find.text('はじめる'), findsOneWidget);
+  });
+
+  test('interval summary counts brisk rounds walked', () {
+    const plan = IntervalPlan();
+    int rounds(Duration d) =>
+        IntervalSummaryScreen(plan: plan, walked: d).briskRounds;
+    expect(plan.total, const Duration(minutes: 30));
+    expect(rounds(Duration.zero), 0);
+    expect(rounds(const Duration(seconds: 10)), 1);
+    expect(rounds(const Duration(minutes: 6)), 1);
+    expect(rounds(const Duration(minutes: 6, seconds: 1)), 2);
+    expect(rounds(const Duration(minutes: 30)), 5);
+  });
+
+  testWidgets('interval walk alternates brisk and easy, then sums up',
+      (tester) async {
+    const plan = IntervalPlan(phase: Duration(seconds: 4), rounds: 2);
+    await tester.pumpWidget(MaterialApp(
+        home: Builder(
+            builder: (context) => PillButton('go',
+                onTap: () => Navigator.of(context).push(fadeRoute<void>(
+                    const IntervalSessionScreen(plan: plan)))))));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(find.text('3'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('早歩き'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('0:04'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('ゆっくり'), findsOneWidget);
+    // Pausing holds the clock.
+    await tester.tap(find.text('一時停止'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('一時停止中'), findsOneWidget);
+    expect(find.text('0:04'), findsOneWidget);
+    await tester.tap(find.text('再開する'));
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('おつかれさまでした'), findsOneWidget);
+    expect(find.text('0:16'), findsOneWidget);
+    expect(find.text('2 回'), findsOneWidget);
+  });
+
+  test('sport search keeps matching names only', () {
+    expect(filterSports(frequentSports, ''), frequentSports);
+    expect(filterSports(frequentSports, ' ング '),
+        ['ウォーキング', 'ランニング', 'サイクリング', '筋力トレーニング']);
+    expect(filterSports(frequentSports, 'テニス'), isEmpty);
+  });
+
+  testWidgets('record a workout: pick, time, pause, finish', (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動＆休息'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動を記録'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'ヨガ');
+    await tester.pump();
+    expect(find.text('水泳'), findsNothing);
+    await tester.tap(find.text('ヨガ').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('記録中'), findsOneWidget);
+    for (var i = 0; i < 65; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('1:05'), findsOneWidget);
+    await tester.tap(find.text('一時停止'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.text('1:05'), findsOneWidget);
+    await tester.tap(find.text('終了する'));
+    await tester.pumpAndSettle();
+    expect(find.text('ヨガ ・ 1:05'), findsOneWidget);
+    await tester.tap(find.text('閉じる'));
+    await tester.pumpAndSettle();
+    expect(find.text('最近の運動'), findsOneWidget);
+  });
+
+  group('cycle', () {
+    final cycle = CycleInfo(lastStart: DateTime(2026, 12, 2));
+    final today = DateTime(2026, 12, 12);
+
+    test('day, phase and next start', () {
+      expect(cycle.dayOn(today), 11);
+      expect(cycle.phaseOn(today), CyclePhase.afterPeriod);
+      expect(cycle.nextStart(today), DateTime(2026, 12, 30));
+      expect(cycle.daysUntilNext(today), 18);
+      expect(cycle.phaseOn(DateTime(2026, 12, 2)), CyclePhase.period);
+      expect(cycle.phaseOn(DateTime(2026, 12, 29)), CyclePhase.beforePeriod);
+      // The day after the cycle ends is day 1 again.
+      expect(cycle.dayOn(DateTime(2026, 12, 30)), 1);
+      // Phases cover every day exactly once.
+      var at = 1;
+      for (final (_, a, b) in cycle.ranges) {
+        expect(a, at);
+        at = b + 1;
+      }
+      expect(at, 29);
+    });
+
+    testWidgets('card shows only with cycle tracking and opens the page',
+        (tester) async {
+      await tester
+          .pumpWidget(VoltgenApp(ring: MockRingDevice(), now: today));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('日目'), findsNothing);
+
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: today, cycle: cycle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('生理のあと ・ 11 日目'));
+      await tester.pumpAndSettle();
+      expect(find.text('次の生理は 12月30日ごろ。あと 18 日です。'), findsOneWidget);
+      // All four phases are listed, as in the approved prototype.
+      expect(find.text('生理前'), findsOneWidget);
+      expect(find.text('少しずつ、ゆっくりペースに。'), findsOneWidget);
+    });
   });
 }
