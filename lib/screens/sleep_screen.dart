@@ -282,12 +282,16 @@ class _StageGrid extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: it.$3, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
-                  Text(it.$2,
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Tk.grey1)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(it.$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Tk.grey1)),
+                  ),
+                  const SizedBox(width: 4),
                   Text('$pct%',
                       style:
                           const TextStyle(fontSize: 12, color: Tk.grey2)),

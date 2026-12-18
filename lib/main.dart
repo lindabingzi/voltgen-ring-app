@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'profile.dart';
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
 import 'ring/cycle_store.dart';
@@ -34,7 +35,7 @@ Future<void> main() async {
   ));
 }
 
-class VoltgenApp extends StatelessWidget {
+class VoltgenApp extends StatefulWidget {
   const VoltgenApp({
     super.key,
     required this.ring,
@@ -44,62 +45,95 @@ class VoltgenApp extends StatelessWidget {
     this.showSetup = false,
     this.auth,
     this.ringSetup,
+    this.profile,
   });
   final RingDevice ring;
   final DateTime? now;
 
-  /// Cycle tracking, for users who chose it. Null hides everything
-  /// cycle-related.
+  /// A known last period start. Implies a woman's profile.
   final CycleInfo? cycle;
 
-  /// Overrides the look; by default it follows [cycle].
+  /// Overrides the look; by default it follows the profile's gender.
   final Look? look;
 
   /// Start with the first-run setup (login, pairing, consent).
   final bool showSetup;
   final AuthService? auth;
   final RingSetup? ringSetup;
+  final Profile? profile;
+
+  @override
+  State<VoltgenApp> createState() => _VoltgenAppState();
+}
+
+class _VoltgenAppState extends State<VoltgenApp> {
+  late final Profile _profile = widget.profile ??
+      Profile(gender: widget.cycle != null ? Gender.female : null);
+
+  // Built once: the setup keeps its answers while the app rebuilds.
+  late final Widget _setup = SetupFlow(
+    auth: widget.auth ?? FakeAuthService(),
+    rings: widget.ringSetup ?? FakeRingSetup(),
+    onDone: (context, result) {
+      _profile.signedIn(result.account.method, result.gender);
+      Navigator.of(context).pushAndRemoveUntil(
+        PageRouteBuilder<void>(
+          transitionDuration: Tk.flowFade,
+          pageBuilder: (_, _, _) => _shell(),
+          transitionsBuilder: (_, a, _, c) =>
+              FadeTransition(opacity: a, child: c),
+        ),
+        (_) => false,
+      );
+    },
+  ).start();
+
+  @override
+  void didUpdateWidget(VoltgenApp old) {
+    super.didUpdateWidget(old);
+    if (old.cycle == null && widget.cycle != null && widget.profile == null) {
+      _profile.setGender(Gender.female);
+    }
+  }
+
+  Widget _shell() => Shell(
+        ring: widget.ring,
+        today: widget.now ?? DateTime.now(),
+        cycle: widget.cycle,
+        profile: _profile,
+      );
 
   @override
   Widget build(BuildContext context) {
-    // The soft look goes with cycle tracking until the setup result
-    // carries the gender choice here.
-    return LookScope(
-      look: look ?? (cycle != null ? Look.soft : Look.standard),
-      child: MaterialApp(
-      title: 'VOLTGEN',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ja'),
-      theme: buildTheme(),
-      home: showSetup
-          ? SetupFlow(
-              auth: auth ?? FakeAuthService(),
-              rings: ringSetup ?? FakeRingSetup(),
-              onDone: (context, _) => Navigator.of(context).pushAndRemoveUntil(
-                PageRouteBuilder<void>(
-                  transitionDuration: Tk.flowFade,
-                  pageBuilder: (_, _, _) => Shell(
-                    ring: ring,
-                    today: now ?? DateTime.now(),
-                    cycle: cycle,
-                  ),
-                  transitionsBuilder: (_, a, _, c) =>
-                      FadeTransition(opacity: a, child: c),
-                ),
-                (_) => false,
-              ),
-            ).start()
-          : Shell(ring: ring, today: now ?? DateTime.now(), cycle: cycle),
-    ),
+    return ListenableBuilder(
+      listenable: _profile,
+      builder: (context, _) => LookScope(
+        look: widget.look ??
+            (_profile.gender == Gender.female ? Look.soft : Look.standard),
+        child: MaterialApp(
+          title: 'VOLTGEN',
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ja'),
+          theme: buildTheme(),
+          home: widget.showSetup ? _setup : _shell(),
+        ),
+      ),
     );
   }
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.ring, required this.today, this.cycle});
+  const Shell({
+    super.key,
+    required this.ring,
+    required this.today,
+    this.cycle,
+    this.profile,
+  });
   final RingDevice ring;
   final DateTime today;
   final CycleInfo? cycle;
+  final Profile? profile;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -108,23 +142,36 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
   final _seen = {0};
-  late CycleStore? _cycle = _storeFor(widget.cycle);
+  // Always there, so what she recorded survives a change of 性別; shown
+  // only for a woman's profile.
+  late CycleStore _cycle = CycleStore(widget.cycle, today: widget.today);
+  late final Profile _profile =
+      widget.profile ?? Profile(gender: widget.cycle != null ? Gender.female : null);
 
-  CycleStore? _storeFor(CycleInfo? c) =>
-      c == null ? null : CycleStore(c, today: widget.today);
+  @override
+  void initState() {
+    super.initState();
+    _profile.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
 
   @override
   void didUpdateWidget(Shell old) {
     super.didUpdateWidget(old);
     if (old.cycle != widget.cycle) {
-      _cycle?.dispose();
-      _cycle = _storeFor(widget.cycle);
+      _cycle.dispose();
+      _cycle = CycleStore(widget.cycle, today: widget.today);
+      if (widget.profile == null && widget.cycle != null) {
+        _profile.setGender(Gender.female);
+      }
     }
   }
 
   @override
   void dispose() {
-    _cycle?.dispose();
+    _profile.removeListener(_changed);
+    _cycle.dispose();
     super.dispose();
   }
 
@@ -133,10 +180,13 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(ring: widget.ring, today: widget.today, cycle: _cycle),
+      HomeScreen(
+          ring: widget.ring,
+          today: widget.today,
+          cycle: _profile.gender == Gender.female ? _cycle : null),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
-      MeScreen(ring: widget.ring, today: widget.today),
+      MeScreen(ring: widget.ring, today: widget.today, profile: _profile),
     ];
     return Scaffold(
       // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is

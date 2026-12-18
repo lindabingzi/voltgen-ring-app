@@ -22,8 +22,8 @@ class CycleCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final cycle = store.info;
-        final phase = cycle.phaseOn(today);
+        final cycle = store.hasData ? store.info : null;
+        final phase = cycle?.phaseOn(today);
         return Semantics(
           button: true,
           child: GestureDetector(
@@ -44,7 +44,10 @@ class CycleCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: store.hideOnHome
+                      child: cycle == null || phase == null
+                          ? const Text('生理周期を記録する',
+                              style: TextStyle(fontSize: 15))
+                          : store.hideOnHome
                           ? const Text('リズム', style: TextStyle(fontSize: 15))
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,15 +116,16 @@ class _CycleScreenState extends State<CycleScreen> {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final cycle = store.info;
-        final next = cycle.nextStart(today);
         final on = store.isRecorded(today);
         return SubPage(title: '生理周期', children: [
-          _Hero(
-              cycle: cycle,
-              today: today,
-              next: next,
-              spread: store.estimate.spread),
+          if (store.hasData)
+            _Hero(
+                cycle: store.info,
+                today: today,
+                next: store.info.nextStart(today),
+                spread: store.estimate.spread)
+          else
+            const _Start(),
           const SizedBox(height: 12),
           CardBox(
             child: Padding(
@@ -172,6 +176,27 @@ class _CycleScreenState extends State<CycleScreen> {
           const FootNote('日にちは目安です。'),
         ]);
       },
+    );
+  }
+}
+
+/// Nothing recorded yet: one line asking for the first day.
+class _Start extends StatelessWidget {
+  const _Start();
+
+  @override
+  Widget build(BuildContext context) {
+    const look = Look.soft;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+      decoration: BoxDecoration(
+        gradient: look.hero,
+        borderRadius: BorderRadius.circular(look.heroRadius),
+        boxShadow: look.heroShadow,
+      ),
+      child: const Text('最後の生理が始まった日を\n選んでください。',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
     );
   }
 }

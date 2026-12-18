@@ -10,11 +10,22 @@ import 'settings/help_screen.dart';
 import 'settings/monitoring_screen.dart';
 import 'settings/notify_screen.dart';
 import 'settings/settings_state.dart';
+import '../profile.dart';
+import 'settings/profile_screens.dart';
 
 /// マイページ has no title: it starts with the ring card. Everything that
 /// is not a daily highlight lives one level below here.
+final _guest = Profile();
+
 class MeScreen extends StatelessWidget {
-  const MeScreen({super.key, required this.ring, this.today, this.settings});
+  const MeScreen({
+    super.key,
+    required this.ring,
+    this.today,
+    this.settings,
+    this.profile,
+  });
+  final Profile? profile;
   final RingDevice ring;
   final DateTime? today;
   final AppSettings? settings;
@@ -22,6 +33,7 @@ class MeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = settings ?? appSettings;
+    final who = profile ?? _guest;
     void go(Widget page) => pushSub(context, page);
     return SafeArea(
       bottom: false,
@@ -38,15 +50,25 @@ class MeScreen extends StatelessWidget {
                 onTap: () => go(MonitoringScreen(settings: st))),
             _Item(Icons.notifications_none, '通知',
                 onTap: () => go(NotifyScreen(settings: st))),
-            const _Item(Icons.touch_app_outlined, 'リングの操作'),
+            const _Item(Icons.touch_app_outlined, 'リングの操作', soon: true),
           ]),
           const SizedBox(height: 12),
           _Group([
             _Item(Icons.auto_awesome_outlined, 'データと AI 連携',
                 onTap: () => go(DataAiScreen(
                     ring: ring, today: today ?? DateTime.now()))),
-            const _Item(Icons.person_outline, 'アカウント', value: '未ログイン'),
-            const _Item(Icons.badge_outlined, '性別'),
+            ListenableBuilder(
+              listenable: who,
+              builder: (_, _) => _Item(Icons.person_outline, 'アカウント',
+                  value: who.signIn?.label ?? '未ログイン',
+                  onTap: () => go(AccountScreen(profile: who))),
+            ),
+            ListenableBuilder(
+              listenable: who,
+              builder: (_, _) => _Item(Icons.badge_outlined, '性別',
+                  value: who.gender?.label ?? '未設定',
+                  onTap: () => go(GenderSettingScreen(profile: who))),
+            ),
           ]),
           const SizedBox(height: 12),
           _Group([
@@ -115,7 +137,7 @@ class _RingCard extends StatelessWidget {
 
 class _Group extends StatelessWidget {
   const _Group(this.items);
-  final List<_Item> items;
+  final List<Widget> items;
 
   @override
   Widget build(BuildContext context) => CardBox(
@@ -135,7 +157,11 @@ class _Group extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item(this.icon, this.label, {this.value, this.onTap});
+  const _Item(this.icon, this.label,
+      {this.value, this.onTap, this.soon = false});
+
+  /// Not built yet: greyed, says 準備中, no chevron.
+  final bool soon;
   final IconData icon;
   final String label;
   final String? value;
@@ -155,15 +181,22 @@ class _Item extends StatelessWidget {
         height: 54,
         child: Row(children: [
           const SizedBox(width: 18),
-          Icon(icon, size: 22, color: Tk.ink),
+          Icon(icon, size: 22, color: soon ? Tk.grey2 : Tk.ink),
           const SizedBox(width: 14),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 16))),
-          if (value != null)
-            Text(value!,
-                style: const TextStyle(fontSize: 15, color: Tk.grey1)),
-          const SizedBox(width: 4),
-          const Chevron(),
-          const SizedBox(width: 12),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(fontSize: 16, color: soon ? Tk.grey2 : null)),
+          ),
+          if (soon)
+            const Text('準備中', style: TextStyle(fontSize: 13, color: Tk.grey2))
+          else ...[
+            if (value != null)
+              Text(value!,
+                  style: const TextStyle(fontSize: 15, color: Tk.grey1)),
+            const SizedBox(width: 4),
+            const Chevron(),
+          ],
+          SizedBox(width: soon ? 18 : 12),
         ]),
       );
 }

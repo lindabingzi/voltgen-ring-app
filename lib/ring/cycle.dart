@@ -70,7 +70,7 @@ extension CyclePhaseText on CyclePhase {
 
   /// One soft sentence per phase.
   String get note => switch (this) {
-        CyclePhase.period => '無理をせず、あたたかくして過ごしましょう。',
+        CyclePhase.period => '無理をせず、あたたかく過ごしましょう。',
         CyclePhase.afterPeriod => '体が軽く感じやすいころです。',
         CyclePhase.secondHalf => '少しずつ、ゆっくりペースに。',
         CyclePhase.beforePeriod => '眠りが浅くなりやすいころです。',
