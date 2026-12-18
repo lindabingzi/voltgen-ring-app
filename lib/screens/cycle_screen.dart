@@ -117,7 +117,11 @@ class _CycleScreenState extends State<CycleScreen> {
         final next = cycle.nextStart(today);
         final on = store.isRecorded(today);
         return SubPage(title: '生理周期', children: [
-          _Hero(cycle: cycle, today: today, next: next),
+          _Hero(
+              cycle: cycle,
+              today: today,
+              next: next,
+              spread: store.estimate.spread),
           const SizedBox(height: 12),
           CardBox(
             child: Padding(
@@ -173,7 +177,12 @@ class _CycleScreenState extends State<CycleScreen> {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.cycle, required this.today, required this.next});
+  const _Hero(
+      {required this.cycle,
+      required this.today,
+      required this.next,
+      required this.spread});
+  final int spread;
   final CycleInfo cycle;
   final DateTime today;
   final DateTime next;
@@ -228,11 +237,25 @@ class _Hero extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
-        Text('次の生理は ${next.month}月${next.day}日ごろ',
+        Text(nextLine(cycle, today, spread),
             style: const TextStyle(fontSize: 13, color: Tk.grey1)),
       ]),
     );
   }
+}
+
+String _md(DateTime d) => '${d.month}月${d.day}日';
+
+/// One line about the next period: a day when her cycle is steady, a
+/// span when it moves, and a plain count when it is late.
+String nextLine(CycleInfo cycle, DateTime today, int spread) {
+  final late = cycle.lateDays(today);
+  if (late > 0) return '予定から $late 日たっています';
+  final next = cycle.nextStart(today);
+  if (spread < 2) return '次の生理は ${_md(next)}ごろ';
+  final a = DateTime(next.year, next.month, next.day - spread);
+  final b = DateTime(next.year, next.month, next.day + spread);
+  return '次の生理は ${_md(a)}〜${_md(b)}ごろ';
 }
 
 /// The cycle as one circle, clockwise from the top. The period is the
@@ -265,7 +288,7 @@ class _RingPainter extends CustomPainter {
       canvas.drawArc(
           rect, at(a - 1) + gap, at(b) - at(a - 1) - 2 * gap, false, paint);
     }
-    final t = at(day - .5);
+    final t = at(math.min(day, n) - .5);
     final dot = c + Offset(math.cos(t), math.sin(t)) * r;
     canvas.drawCircle(
         dot,

@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'cycle.dart';
 
 DateTime _d(DateTime t) => DateTime(t.year, t.month, t.day);
-DateTime _prev(DateTime t) => DateTime(t.year, t.month, t.day - 1);
 
 /// What the user has told us about her cycle: the days a period was
 /// really there, the usual lengths the estimate is built on, and how
@@ -25,6 +24,9 @@ class CycleStore extends ChangeNotifier {
   bool _hideOnHome = false;
   bool _lock = false;
 
+  /// She set the lengths by hand; holds until the next period starts.
+  bool _manual = false;
+
   /// Device unlock (Face ID, fingerprint, passcode). Null until the
   /// native side provides it; the lock then opens on a tap.
   final Future<bool> Function()? authenticate;
@@ -33,25 +35,55 @@ class CycleStore extends ChangeNotifier {
 
   bool get hideOnHome => _hideOnHome;
   bool get lock => _lock;
-  int get cycleLength => _base.cycleLength;
-  int get periodLength => _base.periodLength;
+  int get cycleLength => info.cycleLength;
+  int get periodLength => info.periodLength;
 
   DateTime? get _lastRecorded => _recorded.isEmpty
       ? null
       : _recorded.reduce((a, b) => a.isAfter(b) ? a : b);
 
+  /// First day of every recorded period, oldest first. A break of one
+  /// day inside a period does not start a new one.
+  List<DateTime> get starts {
+    final days = _recorded.toList()..sort();
+    return [
+      for (var i = 0; i < days.length; i++)
+        if (i == 0 || CycleInfo.daysBetween(days[i - 1], days[i]) > 2) days[i],
+    ];
+  }
+
+  /// Recorded length of each finished period.
+  List<int> get _periodLengths {
+    final days = _recorded.toList()..sort();
+    final out = <int>[];
+    var run = 0;
+    for (var i = 0; i < days.length; i++) {
+      if (i > 0 && CycleInfo.daysBetween(days[i - 1], days[i]) > 2) {
+        out.add(run);
+        run = 0;
+      }
+      run++;
+    }
+    return out; // the latest period may still be going on
+  }
+
+  CycleEstimate get estimate => _manual
+      ? CycleEstimate(_base.cycleLength, 0, 0)
+      : CycleEstimate.from(starts, usual: _base.cycleLength);
+
   /// The estimate counts from the first day of the latest recorded
-  /// period.
+  /// period, with the lengths learned from her own records.
   CycleInfo get info {
-    var start = _lastRecorded;
-    if (start == null) return _base;
-    while (_recorded.contains(_prev(start!))) {
-      start = _prev(start);
+    final s = starts;
+    final past = _periodLengths;
+    var period = _base.periodLength;
+    if (!_manual && past.length >= 2) {
+      period = ([...past]..sort())[past.length ~/ 2];
     }
     return CycleInfo(
-      lastStart: start,
-      cycleLength: _base.cycleLength,
-      periodLength: _base.periodLength,
+      lastStart: s.isEmpty ? _base.lastStart : s.last,
+      cycleLength: estimate.cycleLength,
+      periodLength: period.clamp(minPeriod, maxPeriod),
     );
   }
 
@@ -66,14 +98,17 @@ class CycleStore extends ChangeNotifier {
     if (d.isBefore(i.lastStart)) return false;
     // The period being recorded right now is not also estimated.
     if (CycleInfo.daysBetween(i.lastStart, d) < i.cycleLength) return false;
-    return i.dayOn(d) <= i.periodLength;
+    return CycleInfo.daysBetween(i.lastStart, d) % i.cycleLength <
+        i.periodLength;
   }
 
   /// Marks or unmarks a real period day. Days ahead cannot be recorded.
   void toggle(DateTime day, {required DateTime today}) {
     final d = _d(day);
     if (d.isAfter(_d(today))) return;
+    final before = starts.length;
     if (!_recorded.remove(d)) _recorded.add(d);
+    if (starts.length != before) _manual = false;
     notifyListeners();
   }
 
@@ -81,11 +116,13 @@ class CycleStore extends ChangeNotifier {
   void setPeriodLength(int v) => _setLengths(period: v);
 
   void _setLengths({int? cycle, int? period}) {
+    final now = info;
     _base = CycleInfo(
       lastStart: _base.lastStart,
-      cycleLength: (cycle ?? _base.cycleLength).clamp(minCycle, maxCycle),
-      periodLength: (period ?? _base.periodLength).clamp(minPeriod, maxPeriod),
+      cycleLength: (cycle ?? now.cycleLength).clamp(minCycle, maxCycle),
+      periodLength: (period ?? now.periodLength).clamp(minPeriod, maxPeriod),
     );
+    _manual = true;
     notifyListeners();
   }
 
