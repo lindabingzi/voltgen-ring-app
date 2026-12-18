@@ -1,0 +1,30 @@
+# Builds the Android test package for a real ring on every change to main.
+# Download it from the run's page (Artifacts) and install it on a phone.
+name: android apk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --debug --dart-define=REAL_RING=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voltgen-ring-android
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 30
