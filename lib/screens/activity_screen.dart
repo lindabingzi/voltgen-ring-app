@@ -39,6 +39,7 @@ class ActivityScreen extends StatefulWidget {
 
 class _ActivityScreenState extends State<ActivityScreen> {
   WorkoutStore? _own;
+  Future<WorkoutStore>? _opening;
   bool _gone = false;
 
   WorkoutStore? get _store => widget.store ?? _own;
@@ -47,14 +48,23 @@ class _ActivityScreenState extends State<ActivityScreen> {
   void initState() {
     super.initState();
     if (widget.store == null) {
-      openWorkoutStore().then((s) {
-        if (_gone) {
-          s.close();
-        } else {
-          setState(() => _own = s);
-        }
-      });
+      _opening = openWorkoutStore()
+        ..then((s) {
+          if (_gone) {
+            s.close();
+          } else {
+            setState(() => _own = s);
+          }
+        });
     }
+  }
+
+  /// Opens a session page once the store is there, so that a session
+  /// started right after launch is saved like any other.
+  Future<void> _open(Widget Function(WorkoutStore? store) page) async {
+    final store = _store ?? await _opening;
+    if (!mounted) return;
+    Navigator.of(context).push(pushRoute<void>(page(store)));
   }
 
   @override
@@ -68,7 +78,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final rows = [
       ...?_store?.all,
       for (final w in widget.recent) WorkoutRecord.fixture(w),
-    ]..sort((a, b) => b.start.compareTo(a.start));
+    ]..sort((a, b) {
+        // Same start: the one saved last first, as in the store.
+        final t = b.start.compareTo(a.start);
+        return t != 0 ? t : (b.id ?? 0).compareTo(a.id ?? 0);
+      });
     return rows.take(ActivityScreen.maxRecent).toList();
   }
 
@@ -83,8 +97,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         children: [
           TabDate(jpDate(today)),
           _Entry('おすすめ ・ 30 分', 'メリハリウォーク', const _Bars(),
-              onTap: () => Navigator.of(context)
-                  .push(pushRoute<void>(IntervalIntroScreen(store: store)))),
+              onTap: () => _open((s) => IntervalIntroScreen(store: s))),
           const SizedBox(height: 12),
           _Entry(
             '1・3・5 分',
@@ -96,8 +109,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           ),
           const SizedBox(height: 12),
           _Entry('${allSports.length} 種目', '運動を記録', const _Streaks(),
-              onTap: () => Navigator.of(context)
-                  .push(pushRoute<void>(SportPickerScreen(store: store)))),
+              onTap: () => _open((s) => SportPickerScreen(store: s))),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
             child: Text(
@@ -344,9 +356,10 @@ class _WorkoutRow extends StatelessWidget {
   }
 
   Widget _row() {
-    return SizedBox(
-      height: 66,
-      child: Row(
+    // 66 high; taller, and every row alike, only when large text needs it.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 66),
+      child: IntrinsicHeight(child: Row(
         children: [
           const SizedBox(width: 16),
           Container(
@@ -367,7 +380,7 @@ class _WorkoutRow extends StatelessWidget {
                     : const Border(top: BorderSide(color: Tk.line, width: .5)),
               ),
               child: Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.fromLTRB(0, 6, 12, 6),
                 child: Row(
                   children: [
                     Expanded(
@@ -432,7 +445,7 @@ class _WorkoutRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -27,30 +27,48 @@ import 'widgets/tab_icon.dart';
 /// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
 /// Setup shows until a ring is bound (sign-in is still the fake one).
 Future<void> main() async {
-  const real = bool.fromEnvironment('REAL_RING');
   WidgetsFlutterBinding.ensureInitialized();
-  final saved = await AppState.open();
+  runApp(await startApp(real: const bool.fromEnvironment('REAL_RING')));
+}
+
+/// What the app shows first: reads what was kept and, with a real ring,
+/// opens it.
+Future<Widget> startApp({
+  required bool real,
+  Future<AppState> Function() openSaved = AppState.open,
+  Future<QcRingDevice> Function() openRing = openQcRing,
+}) async {
+  final saved = await openSaved();
   final profile = Profile.fromJson(saved[AppState.profileKey]);
   appSettings.restore(saved[AppState.settingsKey]);
   saved.follow(AppState.settingsKey, appSettings, appSettings.toJson);
   if (!real) {
-    runApp(VoltgenApp(
+    return VoltgenApp(
       ring: MockRingDevice(),
       showSetup: !profile.setupDone,
       profile: profile,
       saved: saved,
-    ));
-    return;
+    );
   }
-  final ring = await openQcRing();
-  final bound = await ring.boundId();
-  runApp(VoltgenApp(
-    ring: ring,
-    showSetup: !profile.setupDone || bound == null || bound.isEmpty,
-    ringSetup: QcRingSetup(pairing: ring, device: ring),
-    profile: profile,
-    saved: saved,
-  ));
+  // A ring that does not open must not leave the screen blank.
+  Future<Widget> withRing() async {
+    try {
+      final ring = await openRing();
+      final bound = await ring.boundId();
+      return VoltgenApp(
+        ring: ring,
+        showSetup: !profile.setupDone || bound == null || bound.isEmpty,
+        ringSetup: QcRingSetup(pairing: ring, device: ring),
+        profile: profile,
+        saved: saved,
+      );
+    } catch (e) {
+      debugPrint('start: ring unavailable ($e)');
+      return StartFailed(retry: withRing);
+    }
+  }
+
+  return withRing();
 }
 
 class VoltgenApp extends StatefulWidget {
@@ -380,4 +398,79 @@ class _ShellState extends State<Shell> {
       ),
     );
   }
+}
+
+/// Shown when the app could not start (the ring or its store did not
+/// open), so the screen is never left blank.
+class StartFailed extends StatefulWidget {
+  const StartFailed({super.key, required this.retry});
+
+  /// Tries the start again; what it returns replaces this page.
+  final Future<Widget> Function() retry;
+
+  @override
+  State<StartFailed> createState() => _StartFailedState();
+}
+
+class _StartFailedState extends State<StartFailed> {
+  Widget? _app;
+  bool _busy = false;
+
+  Future<void> _retry() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final app = await widget.retry();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (app is! StartFailed) _app = app;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _app ??
+      MaterialApp(
+        title: 'VOLTGEN',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ja'),
+        theme: buildTheme(),
+        home: Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('アプリを開始できませんでした',
+                      textAlign: TextAlign.center,
+                      style:
+                          TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    button: true,
+                    enabled: !_busy,
+                    child: GestureDetector(
+                      onTap: _retry,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                            color: _busy ? Tk.grey2 : Tk.ink,
+                            borderRadius: BorderRadius.circular(24)),
+                        child: const Text('もう一度試す',
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

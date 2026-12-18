@@ -11,7 +11,7 @@ class Profile extends ChangeNotifier {
   factory Profile.fromJson(Map<String, dynamic>? j) => Profile(
         gender: _named(Gender.values, j?['gender']),
         signIn: _named(SignInMethod.values, j?['signIn']),
-        ringName: j?['ringName'] is String ? j!['ringName'] as String : null,
+        ringName: _name(j?['ringName']),
         setupDone: j?['setupDone'] == true,
       );
 
@@ -40,8 +40,8 @@ class Profile extends ChangeNotifier {
   void signedIn(SignInMethod method, Gender g, {String? ringName}) {
     signIn = method;
     gender = g;
-    final n = ringName?.trim();
-    if (n != null && n.isNotEmpty) this.ringName = n;
+    // No name this time (あとで, or no ring): an earlier ring's name goes.
+    this.ringName = _name(ringName);
     setupDone = true;
     notifyListeners();
   }
@@ -62,6 +62,12 @@ extension SignInText on SignInMethod {
         SignInMethod.email => 'メールアドレス',
         SignInMethod.phone => '電話番号',
       };
+}
+
+/// A name with something in it, without the spaces around it.
+String? _name(Object? v) {
+  final n = v is String ? v.trim() : '';
+  return n.isEmpty ? null : n;
 }
 
 T? _named<T extends Enum>(List<T> values, Object? name) {

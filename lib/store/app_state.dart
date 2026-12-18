@@ -88,10 +88,14 @@ class AppState {
 
   Map<String, dynamic>? operator [](String key) => _values[key];
 
+  // Writes go one after another, so an older value never lands last.
+  Future<void> _writing = Future<void>.value();
+
   /// Keeps [value] under [key]. A failed write never reaches the page.
   void save(String key, Map<String, dynamic> value) {
     _values[key] = value;
-    _kv.write(key, jsonEncode(value)).catchError((Object e) {
+    final raw = jsonEncode(value);
+    _writing = _writing.then((_) => _kv.write(key, raw)).catchError((Object e) {
       debugPrint('app state: $key not saved ($e)');
     });
   }

@@ -105,10 +105,18 @@ StepsDay? decodeSteps(
         RingPlatform.android => _ymd(m['year'], m['month'], m['day']),
         RingPlatform.ios => _parseDay(m['date']),
       };
+  // The date of the rows that count: the asked day when any row carries
+  // it (the buffer can still hold a slot of another day), else the first.
+  final want = dateOnly(expected);
   DateTime? given;
   for (final m in rows) {
-    given = rowDay(m);
-    if (given != null) break;
+    final d = rowDay(m);
+    if (d == null) continue;
+    given ??= d;
+    if (d == want) {
+      given = d;
+      break;
+    }
   }
   final day = _dayOr(expected, given);
   var steps = 0, distance = 0, any = false, anyDistance = false;
@@ -116,7 +124,7 @@ StepsDay? decodeSteps(
   for (final m in rows) {
     final s = _num(m['steps'])?.toInt();
     if (s == null || s < 0) continue;
-    // A slot stamped with another date than the first is another day's.
+    // A slot stamped with another date is another day's.
     final d = rowDay(m);
     if (d != null && d != given) continue;
     any = true;
@@ -138,8 +146,8 @@ StepsDay? decodeSteps(
   );
 }
 
-List<VitalSample> _slots(
-    DateTime day, Object? values, int slotMinutes, bool Function(int) ok) {
+List<VitalSample> _slots(DateTime day, Object? values, int slotMinutes,
+    bool Function(int) ok, DateTime? now) {
   final out = <VitalSample>[];
   if (values is! List || slotMinutes <= 0) return out;
   for (var i = 0; i < values.length; i++) {
@@ -148,15 +156,22 @@ List<VitalSample> _slots(
     if (minute >= 24 * 60) break;
     final v = _num(values[i])?.toInt();
     if (v == null || !ok(v)) continue;
-    out.add(VitalSample(DateTime(day.year, day.month, day.day, 0, minute), v));
+    final at = DateTime(day.year, day.month, day.day, 0, minute);
+    // A slot that has not happened yet holds what the ring's buffer had
+    // there before. The Android SDK clears those only for a buffer of
+    // exactly 288 bytes, and it comes in packets of 13.
+    if (now != null && at.isAfter(now)) break;
+    out.add(VitalSample(at, v));
   }
   return out;
 }
 
 /// Scheduled heart-rate readings of one day. Slots with no reading
-/// (0, not worn) and out-of-range values are left out.
+/// (0, not worn), out-of-range values and slots later than [now] are
+/// left out.
 DaySamples decodeHeartRate(
-    RingPlatform p, Map<Object?, Object?>? wire, DateTime expected) {
+    RingPlatform p, Map<Object?, Object?>? wire, DateTime expected,
+    {DateTime? now}) {
   final w = wire ?? const {};
   final day = _dayOr(expected, _parseDay(w['date']));
   final raw = _num(w['interval'])?.toInt() ?? 0;
@@ -167,13 +182,17 @@ DaySamples decodeHeartRate(
     RingPlatform.ios => raw >= 60 ? raw ~/ 60 : 5,
   };
   return DaySamples(
-      day, _slots(day, w['values'], minutes, (v) => v >= minBpm && v <= maxBpm));
+      day,
+      _slots(
+          day, w['values'], minutes, (v) => v >= minBpm && v <= maxBpm, now));
 }
 
 /// HRV readings of one day, in milliseconds. Both SDKs put them on a
-/// 5-minute grid whatever the ring's own spacing is.
+/// 5-minute grid whatever the ring's own spacing is. Slots later than
+/// [now] are left out.
 DaySamples decodeHrv(
-    RingPlatform p, Map<Object?, Object?>? wire, DateTime expected) {
+    RingPlatform p, Map<Object?, Object?>? wire, DateTime expected,
+    {DateTime? now}) {
   final w = wire ?? const {};
   final day = _dayOr(expected, _parseDay(w['date']));
   final raw = _num(w['interval'])?.toInt() ?? 0;
@@ -184,7 +203,8 @@ DaySamples decodeHrv(
     RingPlatform.ios => raw > 0 ? raw : 5,
   };
   return DaySamples(
-      day, _slots(day, w['values'], minutes, (v) => v > 0 && v <= maxHrvMs));
+      day,
+      _slots(day, w['values'], minutes, (v) => v > 0 && v <= maxHrvMs, now));
 }
 
 bool _inDay(DateTime at, DateTime day) =>

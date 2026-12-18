@@ -1,5 +1,5 @@
 /// Sport types of the ring SDK (`SportTypeConstants`, qring_sdk 1.0.0.91):
-/// type code to the name shown. Left out because the meaning could not be
+/// type code to a Japanese name. The picker offers only [allSports]. Left out because the meaning could not be
 /// established from the SDK: 11 SWING, 43 WALKING (next to 4 WALK),
 /// 122 MUSIC_DANCE, 142 (a second FENCING), 172 PALACE_BALL, 185 PADDLE,
 /// 216 WANDERER, 238 DRIVING.
@@ -177,9 +177,40 @@ const sportTypes = <int, String>{
 /// Shown first in the picker.
 const frequentSports = ['ウォーキング', 'ランニング', 'サイクリング', '筋力トレーニング', 'ヨガ', '水泳'];
 
-/// The picker's list: the frequent ones, then the rest in SDK order.
-final List<String> allSports = [
+/// The picker's list: the ones people here really do, not all the ring
+/// knows. Everything else is その他の運動.
+const allSports = <String>[
   ...frequentSports,
-  for (final s in sportTypes.values)
-    if (!frequentSports.contains(s)) s,
+  'ハイキング',
+  '登山',
+  'トレッドミル',
+  '室内サイクリング',
+  'ピラティス',
+  'ストレッチ',
+  'ダンス',
+  'エアロビクス',
+  'なわとび',
+  'テニス',
+  'バドミントン',
+  '卓球',
+  'ゴルフ',
+  '野球',
+  'サッカー',
+  'フットサル',
+  'バスケットボール',
+  'バレーボール',
+  'スキー',
+  'スノーボード',
+  'その他の運動',
 ];
+
+/// How names with kanji are read, so they are found while typing kana.
+const sportReadings = <String, String>{
+  '筋力トレーニング': 'きんりょくとれーにんぐ',
+  '水泳': 'すいえい',
+  '登山': 'とざん',
+  '室内サイクリング': 'しつないさいくりんぐ',
+  '卓球': 'たっきゅう',
+  '野球': 'やきゅう',
+  'その他の運動': 'そのたのうんどう',
+};

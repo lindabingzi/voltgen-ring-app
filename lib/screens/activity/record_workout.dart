@@ -13,20 +13,27 @@ import 'sports.dart';
 
 export 'sports.dart' show frequentSports;
 
-/// Hiragana and lower case match too, so a name is found while it is
-/// still being typed.
+/// Hiragana, lower case and full-width letters match too, so a name is
+/// found while it is still being typed. Spaces do not count.
 String _fold(String s) => String.fromCharCodes([
-  for (final c in s.toUpperCase().runes)
-    c >= 0x3041 && c <= 0x3096 ? c + 0x60 : c,
-]);
+  for (final c in s.replaceAll(RegExp(r'\s'), '').runes)
+    if (c >= 0x3041 && c <= 0x3096)
+      c + 0x60
+    else if (c >= 0xFF01 && c <= 0xFF5E)
+      c - 0xFEE0
+    else
+      c,
+]).toUpperCase();
 
 List<String> filterSports(List<String> all, String query) {
-  final q = _fold(query.trim());
+  final q = _fold(query);
   return q.isEmpty
       ? all
       : [
           for (final s in all)
-            if (_fold(s).contains(q)) s,
+            if (_fold(s).contains(q) ||
+                _fold(sportReadings[s] ?? '').contains(q))
+              s,
         ];
 }
 
@@ -120,8 +127,9 @@ class _SportPickerScreenState extends State<SportPickerScreen> {
                             ),
                           ),
                           child: Container(
-                            height: 54,
-                            padding: const EdgeInsets.only(left: 18, right: 12),
+                            // Taller only when large text needs two lines.
+                            constraints: const BoxConstraints(minHeight: 54),
+                            padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
                             decoration: BoxDecoration(
                               border: i == 0
                                   ? null
@@ -200,14 +208,18 @@ class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
   void _finish() {
     _tick?.cancel();
     final elapsed = _elapsed;
-    widget.store?.add(
-      kind: SessionKind.sport,
-      sport: widget.sport,
-      start: _startedAt,
-      duration: elapsed,
+    final saved = savedOrNot(
+      widget.store?.add(
+        kind: SessionKind.sport,
+        sport: widget.sport,
+        start: _startedAt,
+        duration: elapsed,
+      ),
     );
     Navigator.of(context).pushReplacement(
-      fadeRoute<void>(WorkoutDoneScreen(sport: widget.sport, elapsed: elapsed)),
+      fadeRoute<void>(
+        WorkoutDoneScreen(sport: widget.sport, elapsed: elapsed, saved: saved),
+      ),
     );
   }
 
@@ -236,14 +248,18 @@ class _WorkoutRecordingScreenState extends State<WorkoutRecordingScreen> {
               Row(
                 children: [
                   const SizedBox(width: 4),
-                  Text(
-                    widget.sport,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Text(
+                      widget.sport,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   Container(
                     width: 6,
                     height: 6,
@@ -302,9 +318,13 @@ class WorkoutDoneScreen extends StatelessWidget {
     super.key,
     required this.sport,
     required this.elapsed,
+    this.saved,
   });
   final String sport;
   final Duration elapsed;
+
+  /// False when the write failed; see [savedOrNot].
+  final Future<bool>? saved;
 
   @override
   Widget build(BuildContext context) {
@@ -331,6 +351,7 @@ class WorkoutDoneScreen extends StatelessWidget {
                 ),
               ),
               if (!WorkoutStore.keeps(elapsed)) const TooShortNote(),
+              NotSavedNote(saved),
               const Spacer(),
               PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
             ],
@@ -352,5 +373,30 @@ class TooShortNote extends StatelessWidget {
       '1 分未満は保存されません。',
       style: TextStyle(fontSize: 13, color: Tk.grey1),
     ),
+  );
+}
+
+/// Whether a write went through. Never fails itself, so a failed write
+/// is told to the user instead of being lost as an unhandled error.
+Future<bool>? savedOrNot(Future<WorkoutRecord?>? write) =>
+    write?.then((_) => true, onError: (_) => false);
+
+/// Shown on a result screen when the session could not be written.
+class NotSavedNote extends StatelessWidget {
+  const NotSavedNote(this.saved, {super.key});
+  final Future<bool>? saved;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: saved,
+    builder: (context, s) => s.data == false
+        ? const Padding(
+            padding: EdgeInsets.fromLTRB(4, 10, 4, 0),
+            child: Text(
+              '保存できませんでした。',
+              style: TextStyle(fontSize: 13, color: Tk.grey1),
+            ),
+          )
+        : const SizedBox.shrink(),
   );
 }

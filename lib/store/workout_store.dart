@@ -155,19 +155,28 @@ class SqfliteWorkoutStore extends WorkoutStore {
     );
     final store = SqfliteWorkoutStore._(db);
     store._put([
-      for (final r in await db.query('workout'))
-        WorkoutRecord(
-          id: r['id'] as int,
-          kind: SessionKind.values.asNameMap()[r['kind']] ?? SessionKind.sport,
-          sport: r['sport'] as String,
-          start: DateTime.fromMillisecondsSinceEpoch(r['start'] as int),
-          seconds: r['seconds'] as int,
-          kcal: r['kcal'] as int?,
-          avgHeartRate: r['avg_hr'] as int?,
-          distanceM: r['distance_m'] as int?,
-        ),
+      for (final r in await db.query('workout')) ?_read(r),
     ]);
     return store;
+  }
+
+  /// Null for a row that cannot be read, so that one bad row does not
+  /// hide all the others.
+  static WorkoutRecord? _read(Map<String, Object?> r) {
+    try {
+      return WorkoutRecord(
+        id: r['id'] as int,
+        kind: SessionKind.values.asNameMap()[r['kind']] ?? SessionKind.sport,
+        sport: r['sport'] as String,
+        start: DateTime.fromMillisecondsSinceEpoch(r['start'] as int),
+        seconds: r['seconds'] as int,
+        kcal: r['kcal'] as int?,
+        avgHeartRate: r['avg_hr'] as int?,
+        distanceM: r['distance_m'] as int?,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

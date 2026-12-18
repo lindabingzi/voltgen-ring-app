@@ -36,6 +36,7 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
     // Six calendar months are 184 days at most.
     184,
   );
+  late final bool _hourly = hasHourly(widget.ring, widget.metric);
   late DetailRange _range =
       widget.initial ??
       (widget.metric == Metric.rhr ? DetailRange.day : DetailRange.week);
@@ -43,6 +44,9 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final k = widget.metric;
+    if (!hasSource(widget.ring, k)) {
+      return SubPage(title: k.label, children: const [_SoonCard()]);
+    }
     final ranges = [
       if (k.intraday) DetailRange.day,
       DetailRange.week,
@@ -70,7 +74,12 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
             ),
             const SizedBox(height: 12),
             if (days != null) ...[
-              _ChartCard(metric: k, range: _range, days: days),
+              _ChartCard(
+                metric: k,
+                range: _range,
+                days: days,
+                hourly: _hourly,
+              ),
               ..._extras(k, days),
             ],
           ],
@@ -148,10 +157,15 @@ class _ChartCard extends StatelessWidget {
     required this.metric,
     required this.range,
     required this.days,
+    this.hourly = true,
   });
   final Metric metric;
   final DetailRange range;
   final List<DayMetrics> days;
+
+  /// False when there are no hour-by-hour values: the day view is the
+  /// number alone.
+  final bool hourly;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +183,7 @@ class _ChartCard extends StatelessWidget {
         caption = '今日の${k.label}';
         shown = [today];
         final v = k.value(today)?.round();
-        bars = v == null
+        bars = v == null || !hourly
             ? List.filled(24, null)
             : (k == Metric.rhr ? hourlyHeartRate(v) : hourlySteps(v));
         labels = [for (var h = 0; h < 24; h++) h % 6 == 0 ? '$h時' : ''];
@@ -260,18 +274,39 @@ class _ChartCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            BarChart(
-              values: bars,
-              labels: labels,
-              color: k.color,
-              zeroBased: k.zeroBased || range == DetailRange.day,
-            ),
+            if (hourly || range != DetailRange.day) ...[
+              const SizedBox(height: 16),
+              BarChart(
+                values: bars,
+                labels: labels,
+                color: k.color,
+                zeroBased: k.zeroBased || range == DetailRange.day,
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+/// A value the ring gives nothing for yet.
+class _SoonCard extends StatelessWidget {
+  const _SoonCard();
+
+  @override
+  Widget build(BuildContext context) => const CardBox(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+      child: Center(
+        child: Text(
+          'この項目は準備中です',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+  );
 }
 
 class _TextCard extends StatelessWidget {

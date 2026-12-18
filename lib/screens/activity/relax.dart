@@ -200,6 +200,8 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
 
   void _finish() {
     _tick?.cancel();
+    // Left with back just before the end: the page is only fading out.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     Navigator.of(
       context,
     ).pushReplacement(fadeRoute<void>(RelaxResultScreen(done: widget.total)));
