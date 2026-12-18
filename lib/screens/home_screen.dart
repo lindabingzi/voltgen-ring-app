@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ring/cycle.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
+import 'cycle_screen.dart';
 
 String jpDate(DateTime d) {
   const w = ['月', '火', '水', '木', '金', '土', '日'];
@@ -13,9 +15,13 @@ String jpDate(DateTime d) {
 String hm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.ring, required this.today});
+  const HomeScreen(
+      {super.key, required this.ring, required this.today, this.cycle});
   final RingDevice ring;
   final DateTime today;
+
+  /// Set for users who track their cycle; shows the cycle card.
+  final CycleInfo? cycle;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +68,10 @@ class HomeScreen extends StatelessWidget {
                 ),
                 top,
                 const SizedBox(height: 12),
+                if (cycle != null) ...[
+                  CycleCard(cycle: cycle!, today: today),
+                  const SizedBox(height: 12),
+                ],
                 Opacity(
                   opacity: link == RingLink.disconnected ? .45 : 1,
                   child: _StatsCard(

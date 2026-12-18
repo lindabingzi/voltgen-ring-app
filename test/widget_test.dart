@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
+import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/screens/activity/interval_walk.dart';
@@ -290,5 +291,46 @@ void main() {
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
     expect(find.text('最近の運動'), findsOneWidget);
+  });
+
+  group('cycle', () {
+    final cycle = CycleInfo(lastStart: DateTime(2026, 12, 2));
+    final today = DateTime(2026, 12, 12);
+
+    test('day, phase and next start', () {
+      expect(cycle.dayOn(today), 11);
+      expect(cycle.phaseOn(today), CyclePhase.afterPeriod);
+      expect(cycle.nextStart(today), DateTime(2026, 12, 30));
+      expect(cycle.daysUntilNext(today), 18);
+      expect(cycle.phaseOn(DateTime(2026, 12, 2)), CyclePhase.period);
+      expect(cycle.phaseOn(DateTime(2026, 12, 29)), CyclePhase.beforePeriod);
+      // The day after the cycle ends is day 1 again.
+      expect(cycle.dayOn(DateTime(2026, 12, 30)), 1);
+      // Phases cover every day exactly once.
+      var at = 1;
+      for (final (_, a, b) in cycle.ranges) {
+        expect(a, at);
+        at = b + 1;
+      }
+      expect(at, 29);
+    });
+
+    testWidgets('card shows only with cycle tracking and opens the page',
+        (tester) async {
+      await tester
+          .pumpWidget(VoltgenApp(ring: MockRingDevice(), now: today));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('日目'), findsNothing);
+
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: today, cycle: cycle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('生理のあと ・ 11 日目'));
+      await tester.pumpAndSettle();
+      expect(find.text('次の生理は 12月30日ごろ。あと 18 日です。'), findsOneWidget);
+      // All four phases are listed, as in the approved prototype.
+      expect(find.text('生理前'), findsOneWidget);
+      expect(find.text('少しずつ、ゆっくりペースに。'), findsOneWidget);
+    });
   });
 }
