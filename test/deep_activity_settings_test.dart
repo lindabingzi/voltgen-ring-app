@@ -485,13 +485,9 @@ void main() {
         await seg(t, '日');
         expect(find.text('今日の歩数'), findsOneWidget);
         expect(bigText(t), '${grouped(today.day * 100)} 歩');
-        final dc = t.widget<BarChart>(find.byType(BarChart));
-        expect(dc.values.length, 24);
-        expect(dc.labels.where((l) => l.isNotEmpty), ['0時', '6時', '12時', '18時']);
-        expect(
-          dc.values.whereType<num>().reduce((a, b) => a + b),
-          lessThanOrEqualTo(today.day * 100),
-        );
+        // Not the demo ring: there are no hour-by-hour values to draw
+        // (the demo's chart is checked in bug3_real_ring_test.dart).
+        expect(find.byType(BarChart), findsNothing);
       });
     }
 

@@ -121,16 +121,31 @@ class _CycleScreenState extends State<CycleScreen>
     if (state == AppLifecycleState.paused && _open && store.lock) {
       setState(() => _open = false);
     }
+    if (state == AppLifecycleState.resumed && _noPasscode) _recheck();
   }
+
+  /// Back from the device settings: a passcode may be there now.
+  Future<void> _recheck() async {
+    if (!await deviceAuthAvailable() || !mounted) return;
+    setState(() => _noPasscode = false);
+  }
+
+  /// A prompt is up; a second tap must not ask again.
+  bool _asking = false;
 
   /// Never opens on a plain tap: without a callback from the store the
   /// device prompt is asked directly. An error counts as refused.
   Future<void> _unlock() async {
+    if (_asking) return;
+    _asking = true;
     var ok = false;
     try {
       ok = await (store.authenticate?.call() ??
           deviceAuthenticate(reason: cycleUnlockReason));
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      _asking = false;
+    }
     final none = !ok && !await deviceAuthAvailable();
     if (!mounted) return;
     setState(() {
