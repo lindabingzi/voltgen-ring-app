@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
+import 'package:voltgen_ring/screens/sleep_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('sleep night totals exclude awake time', () async {
@@ -21,5 +23,66 @@ void main() {
     await tester.tap(find.text('睡眠').last);
     await tester.pumpAndSettle();
     expect(find.text('安静時心拍数'), findsNothing);
+  });
+
+  testWidgets('activity tab lists recent workouts in equal rows',
+      (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('運動＆休息'));
+    await tester.pumpAndSettle();
+    expect(find.text('運動を記録'), findsOneWidget);
+    expect(find.text('自動'), findsNWidgets(2));
+    final xs = [
+      for (final k in ['約 138 kcal', '約 104 kcal', '約 118 kcal', '約 236 kcal'])
+        tester.getTopRight(find.text(k)).dx
+    ];
+    expect(xs.toSet().length, 1);
+  });
+
+  testWidgets('my page starts with the ring card', (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('マイページ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ルナ'), findsOneWidget);
+    expect(find.text('78%'), findsOneWidget);
+  });
+
+  test('stage minutes add up to the whole night', () async {
+    final s = await MockRingDevice().summaryFor(DateTime(2026, 12, 12));
+    final by = stageMinutes(s.night!);
+    expect(by.values.reduce((a, b) => a + b), 432);
+    expect(by[SleepStage.deep], 88);
+    expect(by[SleepStage.awake], 18);
+  });
+
+  testWidgets('sleep tab: scrubbing selects the stage under the finger',
+      (tester) async {
+    await tester.pumpWidget(
+        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('睡眠').last);
+    await tester.pumpAndSettle();
+    expect(find.text('12月11日(金) の夜'), findsOneWidget);
+    // Default selection is the first deep block: 38 min from 0:00.
+    expect(find.text('0:00 – 0:38'), findsOneWidget);
+    final scrub = find.byKey(const ValueKey('sleep-flow-scrub'));
+    final box = tester.getRect(scrub);
+    // 5 min into the night is the first light block (20 min from 23:40).
+    final g = await tester
+        .startGesture(Offset(box.left + box.width * 5 / 432, box.center.dy));
+    await tester.pump();
+    expect(find.text('23:40 – 0:00'), findsOneWidget);
+    // Slide to minute 230: the long REM block, 3:22 to 4:02.
+    await g.moveTo(Offset(box.left + box.width * 120 / 432, box.center.dy));
+    await g.moveTo(Offset(box.left + box.width * 230 / 432, box.center.dy));
+    await tester.pump();
+    expect(find.text('3:22 – 4:02'), findsOneWidget);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('3:22 – 4:02'), findsOneWidget);
   });
 }

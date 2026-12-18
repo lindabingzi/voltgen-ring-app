@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'ring/activity.dart';
 import 'ring/ring_device.dart';
+import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/me_screen.dart';
+import 'screens/sleep_screen.dart';
 import 'theme/tokens.dart';
 
 void main() => runApp(VoltgenApp(ring: MockRingDevice()));
@@ -46,7 +50,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(ring: widget.ring, today: widget.today),
-      for (final t in _tabs.skip(1)) _Placeholder(t),
+      SleepScreen(ring: widget.ring, day: widget.today),
+      ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
+      MeScreen(ring: widget.ring),
     ];
     return Scaffold(
       body: AnimatedSwitcher(
@@ -98,13 +104,4 @@ class _ShellState extends State<Shell> {
       ),
     );
   }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.name);
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Center(
-      child: Text(name, style: const TextStyle(color: Tk.grey2)));
 }

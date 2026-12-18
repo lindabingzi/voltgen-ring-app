@@ -1,0 +1,328 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../ring/activity.dart';
+import '../theme/tokens.dart';
+import '../widgets/common.dart';
+import 'home_screen.dart' show jpDate, hm;
+
+class ActivityScreen extends StatelessWidget {
+  const ActivityScreen({super.key, required this.today, required this.recent});
+  final DateTime today;
+  final List<Workout> recent;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          TabDate(jpDate(today)),
+          const _Entry('おすすめ ・ 30 分', 'メリハリウォーク', _Bars()),
+          const SizedBox(height: 12),
+          const _Entry('1・3・5 分', 'リラックスの時間', _GradientRing()),
+          const SizedBox(height: 12),
+          const _Entry('176 種目', '運動を記録', _Streaks()),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
+            child: Text('最近の運動',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ),
+          CardBox(
+            child: Column(children: [
+              for (var i = 0; i < recent.length; i++)
+                _WorkoutRow(recent[i], first: i == 0),
+            ]),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
+            child: Text('消費カロリーは推定値です。',
+                style: TextStyle(fontSize: 12, color: Tk.grey1)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three entries are peers: same card, same height.
+class _Entry extends StatelessWidget {
+  const _Entry(this.label, this.title, this.graphic);
+  final String label, title;
+  final Widget graphic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 92,
+      padding: const EdgeInsets.fromLTRB(20, 0, 16, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Tk.heroTop, Tk.ink],
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Tk.grey2)),
+                const SizedBox(height: 4),
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
+              ],
+            ),
+          ),
+          SizedBox(width: 64, height: 44, child: Center(child: graphic)),
+          const SizedBox(width: 8),
+          const Chevron(color: Color(0xFF8E8E93)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bars extends StatelessWidget {
+  const _Bars();
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < 9; i++)
+            Container(
+              width: 4,
+              height: i.isEven ? 28 : 12,
+              margin: const EdgeInsets.symmetric(horizontal: 1.5),
+              decoration: BoxDecoration(
+                color: i.isEven ? Tk.activity : Colors.white,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+        ],
+      );
+}
+
+class _GradientRing extends StatelessWidget {
+  const _GradientRing();
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(size: Size(40, 40), painter: _RingPainter());
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final shader = const SweepGradient(
+      colors: [
+        Color(0xFF6E6AF0),
+        Color(0xFFC9A8FF),
+        Color(0xFF64D2FF),
+        Color(0xFF6E6AF0),
+      ],
+      transform: GradientRotation(-math.pi / 2),
+    ).createShader(rect);
+    final c = size.center(Offset.zero), r = size.width / 2 - 2;
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = shader
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = shader
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => false;
+}
+
+class _Streaks extends StatelessWidget {
+  const _Streaks();
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(size: Size(46, 30), painter: _StreakPainter());
+}
+
+class _StreakPainter extends CustomPainter {
+  const _StreakPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..shader = LinearGradient(colors: [
+        Tk.activity.withValues(alpha: 0),
+        Tk.activity,
+      ]).createShader(Rect.fromLTWH(4, 0, 38, size.height))
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(18, 6.5), const Offset(42, 6.5), p);
+    canvas.drawLine(const Offset(5, 15), const Offset(36, 15), p);
+    canvas.drawLine(const Offset(15, 23.5), const Offset(29, 23.5), p);
+  }
+
+  @override
+  bool shouldRepaint(_StreakPainter old) => false;
+}
+
+/// Every row has the same height and the same trailing elements, so the
+/// kcal values line up in one column.
+class _WorkoutRow extends StatelessWidget {
+  const _WorkoutRow(this.w, {required this.first});
+  final Workout w;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 66,
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Tk.activity.withValues(alpha: .12),
+              shape: BoxShape.circle,
+            ),
+            child: CustomPaint(painter: _GlyphPainter(w.kind)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: first
+                    ? null
+                    : const Border(
+                        top: BorderSide(color: Tk.line, width: .5)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Flexible(
+                              child: Text(w.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600)),
+                            ),
+                            if (w.auto)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 6),
+                                child: Text('自動',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Tk.grey2)),
+                              ),
+                          ]),
+                          const SizedBox(height: 2),
+                          Text(
+                              '${jpDate(w.start)} ${hm(w.start)} ・ ${w.minutes} 分',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Tk.grey1)),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 84,
+                      child: Text('約 ${w.kcal} kcal',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                              fontSize: 15, color: Tk.grey1)),
+                    ),
+                    const SizedBox(width: 4),
+                    const Chevron(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlyphPainter extends CustomPainter {
+  const _GlyphPainter(this.kind);
+  final WorkoutKind kind;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Glyphs are drawn on a 24 box scaled to 20, centred in the circle.
+    canvas.translate((size.width - 20) / 2, (size.height - 20) / 2);
+    canvas.scale(20 / 24);
+    final p = Paint()
+      ..color = Tk.activity
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    void l(double x1, double y1, double x2, double y2) =>
+        canvas.drawLine(Offset(x1, y1), Offset(x2, y2), p);
+    switch (kind) {
+      case WorkoutKind.intervalWalk:
+        l(5.5, 18, 5.5, 7);
+        l(10, 18, 10, 12);
+        l(14.5, 18, 14.5, 7);
+        l(19, 18, 19, 12);
+      case WorkoutKind.strength:
+        l(3.5, 10, 3.5, 14);
+        l(7, 7.5, 7, 16.5);
+        l(17, 7.5, 17, 16.5);
+        l(20.5, 10, 20.5, 14);
+        l(7, 12, 17, 12);
+      case WorkoutKind.walking:
+        for (final o in const [Offset(6.6, 3.8), Offset(12.8, 10.8)]) {
+          canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                  o & const Size(4.6, 9.4), const Radius.circular(2.3)),
+              p);
+        }
+      case WorkoutKind.running:
+        l(10, 7, 20.5, 7);
+        l(4, 12, 18, 12);
+        l(9, 17, 16, 17);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlyphPainter old) => old.kind != kind;
+}
