@@ -10,6 +10,7 @@ import '../widgets/nav.dart';
 import 'activity/interval_walk.dart';
 import 'activity/record_workout.dart';
 import 'activity/relax.dart';
+import 'activity/workout_detail.dart';
 import 'home_screen.dart' show jpDate, hm;
 
 class ActivityScreen extends StatelessWidget {
@@ -235,6 +236,19 @@ class _WorkoutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        key: ValueKey('workout-${w.start.toIso8601String()}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context)
+            .push(pushRoute<void>(WorkoutDetailScreen(workout: w))),
+        child: _row(),
+      ),
+    );
+  }
+
+  Widget _row() {
     return SizedBox(
       height: 66,
       child: Row(

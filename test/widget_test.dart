@@ -455,6 +455,58 @@ void main() {
     });
   });
 
+  group('second review', () {
+    final today = DateTime(2026, 12, 12);
+
+    test('an empty cycle store waits for the first recorded day', () {
+      final s = CycleStore(null, today: today);
+      expect(s.hasData, isFalse);
+      expect(s.cycleLength, 28);
+      expect(s.isExpected(DateTime(2026, 12, 30)), isFalse);
+      s.setCycleLength(30);
+      s.toggle(DateTime(2026, 12, 10), today: today);
+      expect(s.hasData, isTrue);
+      expect(s.info.dayOn(today), 3);
+      expect(s.info.nextStart(today), DateTime(2027, 1, 9));
+    });
+
+    testWidgets('the cycle page starts from nothing', (tester) async {
+      final s = CycleStore(null, today: today);
+      await tester.binding.setSurfaceSize(const Size(390, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester
+          .pumpWidget(MaterialApp(home: CycleScreen(store: s, today: today)));
+      expect(find.text('最後の生理が始まった日を\n選んでください。'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('cycle-day-12-8')));
+      await tester.pumpAndSettle();
+      expect(find.text('次の生理は 1月5日ごろ'), findsOneWidget);
+    });
+
+    testWidgets('a recent workout opens its detail', (tester) async {
+      await tester.pumpWidget(VoltgenApp(ring: MockRingDevice(), now: today));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('運動＆休息'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('筋力トレーニング'));
+      await tester.tap(find.text('筋力トレーニング'));
+      await tester.pumpAndSettle();
+      expect(find.text('約 104 kcal'), findsOneWidget);
+      expect(find.text('手動'), findsOneWidget);
+    });
+
+    testWidgets('マイページ has no row that looks tappable and is not',
+        (tester) async {
+      await tester.pumpWidget(VoltgenApp(ring: MockRingDevice(), now: today));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('マイページ'));
+      await tester.pumpAndSettle();
+      expect(find.text('準備中'), findsOneWidget); // リングの操作
+      await tester.tap(find.text('アカウント'));
+      await tester.pumpAndSettle();
+      expect(find.text('ログイン方法'), findsOneWidget);
+    });
+  });
+
   group('review fixes', () {
     test('run clock follows the wall clock and banks paused time', () {
       var now = DateTime(2026, 12, 12, 7);

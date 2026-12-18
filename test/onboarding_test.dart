@@ -17,6 +17,8 @@ import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
 import 'package:voltgen_ring/screens/onboarding/setup_widgets.dart';
 import 'package:voltgen_ring/screens/onboarding/welcome_back_screen.dart';
 import 'package:voltgen_ring/screens/onboarding/welcome_screen.dart';
+import 'package:voltgen_ring/screens/settings/profile_screens.dart';
+import 'package:voltgen_ring/theme/look.dart';
 import 'package:voltgen_ring/theme/tokens.dart';
 
 const _newUser = Account(id: 'a@b.jp', method: SignInMethod.email);
@@ -314,7 +316,8 @@ void main() {
     expect(lastResult?.healthConsent, isTrue);
   });
 
-  testWidgets('whole setup by email ends on the home tab', (t) async {
+  for (final female in [false, true]) {
+  testWidgets('whole setup by email ends on the home tab, ${female ? '女性' : '男性'}', (t) async {
     t.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -342,7 +345,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('確認して続ける'));
     await t.pumpAndSettle();
-    await t.tap(find.text('男性'));
+    await t.tap(find.text(female ? '女性' : '男性'));
     await t.pumpAndSettle();
     await t.tap(find.text('許可する'));
     await t.pumpAndSettle();
@@ -362,5 +365,25 @@ void main() {
     await t.tap(find.text('ホームへ'));
     await t.pumpAndSettle();
     expect(find.text('12月12日(土)'), findsOneWidget);
+
+    // What was chosen in setup carries into the app.
+    final ctx = t.element(find.text('12月12日(土)'));
+    expect(Look.of(ctx), female ? Look.soft : Look.standard);
+    expect(find.text('生理周期を記録する'),
+        female ? findsOneWidget : findsNothing);
+    await t.tap(find.text('マイページ'));
+    await t.pumpAndSettle();
+    expect(find.text('メールアドレス'), findsOneWidget);
+    expect(find.text('未ログイン'), findsNothing);
+    expect(find.text(female ? '女性' : '男性'), findsOneWidget);
+
+    // 性別 can be changed there, and the look follows.
+    await t.tap(find.text('性別'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(ValueKey('gender-${female ? 'male' : 'female'}')));
+    await t.pumpAndSettle();
+    expect(Look.of(t.element(find.byType(GenderSettingScreen))),
+        female ? Look.standard : Look.soft);
   });
+  }
 }

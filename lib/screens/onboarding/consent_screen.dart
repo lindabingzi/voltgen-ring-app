@@ -143,9 +143,9 @@ class _ConsentScreenState extends State<ConsentScreen> {
         ),
       ],
       children: [
-        const StepHeading(
+        StepHeading(
           6,
-          '記録を\n同期しています',
+          _done ? '記録を\n同期しました' : '記録を\n同期しています',
           lead: 'アプリを閉じても、次に開いたときに続きから保存します。',
         ),
         const Spacer(),

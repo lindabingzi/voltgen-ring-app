@@ -36,6 +36,7 @@ void main() {
     'pick': () => const MaterialApp(home: SportPickerScreen()),
     'rec': () => const MaterialApp(home: WorkoutRecordingScreen(sport: '筋力トレーニング')),
     'cycle': () => MaterialApp(home: CycleScreen(store: CycleStore(cycle, today: today), today: today)),
+    'cycleEmpty': () => MaterialApp(home: CycleScreen(store: CycleStore(null, today: today), today: today)),
     'cycleLock': () => MaterialApp(home: CycleScreen(store: CycleStore(cycle, today: today)..lock = true, today: today)),
     'allData': () => MaterialApp(home: AllDataScreen(ring: MockRingDevice(), today: today)),
     for (final m in Metric.values)

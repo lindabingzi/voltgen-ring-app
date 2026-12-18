@@ -9,8 +9,13 @@ DateTime _d(DateTime t) => DateTime(t.year, t.month, t.day);
 /// private the page should be. Kept in memory until the local store
 /// lands.
 class CycleStore extends ChangeNotifier {
-  CycleStore(CycleInfo base, {DateTime? today, this.authenticate})
-      : _base = base {
+  /// [base] is a last period start already known (given at setup or
+  /// restored). Without it the store is empty until she records a day.
+  CycleStore(CycleInfo? base, {DateTime? today, this.authenticate})
+      : _seed = base?.lastStart,
+        _cycleLen = base?.cycleLength ?? 28,
+        _periodLen = base?.periodLength ?? 5 {
+    if (base == null) return;
     // The start given at setup counts as recorded.
     for (var i = 0; i < base.periodLength; i++) {
       final day = DateTime(
@@ -19,7 +24,9 @@ class CycleStore extends ChangeNotifier {
     }
   }
 
-  CycleInfo _base;
+  final DateTime? _seed;
+  int _cycleLen;
+  int _periodLen;
   final _recorded = <DateTime>{};
   bool _hideOnHome = false;
   bool _lock = false;
@@ -35,8 +42,11 @@ class CycleStore extends ChangeNotifier {
 
   bool get hideOnHome => _hideOnHome;
   bool get lock => _lock;
-  int get cycleLength => info.cycleLength;
-  int get periodLength => info.periodLength;
+  /// False until a period start is known; [info] needs it.
+  bool get hasData => _recorded.isNotEmpty || _seed != null;
+
+  int get cycleLength => hasData ? info.cycleLength : _cycleLen;
+  int get periodLength => hasData ? info.periodLength : _periodLen;
 
   DateTime? get _lastRecorded => _recorded.isEmpty
       ? null
@@ -68,20 +78,20 @@ class CycleStore extends ChangeNotifier {
   }
 
   CycleEstimate get estimate => _manual
-      ? CycleEstimate(_base.cycleLength, 0, 0)
-      : CycleEstimate.from(starts, usual: _base.cycleLength);
+      ? CycleEstimate(_cycleLen, 0, 0)
+      : CycleEstimate.from(starts, usual: _cycleLen);
 
   /// The estimate counts from the first day of the latest recorded
   /// period, with the lengths learned from her own records.
   CycleInfo get info {
     final s = starts;
     final past = _periodLengths;
-    var period = _base.periodLength;
+    var period = _periodLen;
     if (!_manual && past.length >= 2) {
       period = ([...past]..sort())[past.length ~/ 2];
     }
     return CycleInfo(
-      lastStart: s.isEmpty ? _base.lastStart : s.last,
+      lastStart: s.isEmpty ? _seed! : s.last,
       cycleLength: estimate.cycleLength,
       periodLength: period.clamp(minPeriod, maxPeriod),
     );
@@ -91,6 +101,7 @@ class CycleStore extends ChangeNotifier {
 
   /// Estimated period day: after everything recorded so far.
   bool isExpected(DateTime day) {
+    if (!hasData) return false;
     final d = _d(day);
     final last = _lastRecorded;
     if (last != null && !d.isAfter(last)) return false;
@@ -116,12 +127,8 @@ class CycleStore extends ChangeNotifier {
   void setPeriodLength(int v) => _setLengths(period: v);
 
   void _setLengths({int? cycle, int? period}) {
-    final now = info;
-    _base = CycleInfo(
-      lastStart: _base.lastStart,
-      cycleLength: (cycle ?? now.cycleLength).clamp(minCycle, maxCycle),
-      periodLength: (period ?? now.periodLength).clamp(minPeriod, maxPeriod),
-    );
+    _cycleLen = (cycle ?? cycleLength).clamp(minCycle, maxCycle);
+    _periodLen = (period ?? periodLength).clamp(minPeriod, maxPeriod);
     _manual = true;
     notifyListeners();
   }
