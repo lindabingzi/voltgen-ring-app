@@ -1,0 +1,320 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/tokens.dart';
+import '../../widgets/nav.dart';
+
+/// メリハリウォーク: brisk and easy walking in turns.
+class IntervalPlan {
+  const IntervalPlan({
+    this.phase = const Duration(minutes: 3),
+    this.rounds = 5,
+  });
+
+  /// Length of one brisk or one easy phase.
+  final Duration phase;
+  final int rounds;
+
+  Duration get total => phase * (rounds * 2);
+}
+
+class IntervalIntroScreen extends StatelessWidget {
+  const IntervalIntroScreen({super.key, this.plan = const IntervalPlan()});
+  final IntervalPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const BackCircle(),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                    '早歩きと、ゆっくり歩きを\n${plan.phase.inMinutes} 分ずつ。',
+                    style: const TextStyle(
+                        fontSize: 26,
+                        height: 34 / 26,
+                        fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 56,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < plan.rounds * 2; i++)
+                      Expanded(
+                        child: Container(
+                          height: i.isEven ? 56 : 22,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            color: i.isEven ? Tk.activity : Tk.card,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              const _Legend(Tk.activity, '早歩き ・ 黒い画面'),
+              const SizedBox(height: 10),
+              const _Legend(Tk.card, 'ゆっくり ・ 白い画面'),
+              const Spacer(),
+              PillButton('はじめる',
+                  onTap: () => Navigator.of(context).push(
+                      fadeRoute<void>(IntervalSessionScreen(plan: plan)))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.color, this.text);
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(4),
+              border: color == Tk.card ? Border.all(color: Tk.grey3) : null,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(text, style: const TextStyle(fontSize: 15)),
+        ]),
+      );
+}
+
+class IntervalSessionScreen extends StatefulWidget {
+  const IntervalSessionScreen({super.key, required this.plan});
+  final IntervalPlan plan;
+
+  @override
+  State<IntervalSessionScreen> createState() => _IntervalSessionScreenState();
+}
+
+class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
+  static const _countdownFrom = 3;
+  int _countdown = _countdownFrom;
+  Duration _elapsed = Duration.zero;
+  bool _paused = false;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
+  }
+
+  void _onTick() {
+    if (_paused) return;
+    if (_countdown > 0) {
+      setState(() => _countdown--);
+      return;
+    }
+    final next = _elapsed + const Duration(seconds: 1);
+    if (next >= widget.plan.total) {
+      _end(next);
+    } else {
+      setState(() => _elapsed = next);
+    }
+  }
+
+  void _end(Duration walked) {
+    _tick?.cancel();
+    Navigator.of(context).pushReplacement(fadeRoute<void>(
+        IntervalSummaryScreen(plan: widget.plan, walked: walked)));
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_countdown > 0) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('$_countdown',
+                style: const TextStyle(
+                    fontSize: 120, height: 1, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 24),
+            const Text('早歩きから始まります',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      );
+    }
+    final p = widget.plan.phase.inSeconds;
+    final index = _elapsed.inSeconds ~/ p;
+    final brisk = index.isEven;
+    final left = p - _elapsed.inSeconds % p;
+    final fg = brisk ? Colors.white : Tk.ink;
+    return Scaffold(
+      backgroundColor: brisk ? Colors.black : Colors.white,
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 500),
+        decoration: BoxDecoration(
+          // Brisk phases carry a low orange glow; easy phases stay plain.
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [.62, 1],
+            colors: brisk
+                ? [Colors.black, const Color(0xFF7A3317)]
+                : [Colors.white, Colors.white],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              Text('${index ~/ 2 + 1} / ${widget.plan.rounds}',
+                  style: TextStyle(
+                      fontSize: 15, color: fg.withValues(alpha: .6))),
+              const Spacer(),
+              Text(_paused ? '一時停止中' : (brisk ? '早歩き' : 'ゆっくり'),
+                  style: TextStyle(
+                      fontSize: 56, fontWeight: FontWeight.w700, color: fg)),
+              const SizedBox(height: 8),
+              Text('${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                  style: TextStyle(
+                      fontSize: 40, fontWeight: FontWeight.w600, color: fg)),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(children: [
+                  Expanded(
+                    child: _Outline(_paused ? '再開する' : '一時停止', fg,
+                        () => setState(() => _paused = !_paused)),
+                  ),
+                  if (_paused) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                        child: _Outline('終了する', fg, () => _end(_elapsed))),
+                  ],
+                ]),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Outline extends StatelessWidget {
+  const _Outline(this.label, this.color, this.onTap);
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: color.withValues(alpha: .5)),
+            ),
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+          ),
+        ),
+      );
+}
+
+class IntervalSummaryScreen extends StatelessWidget {
+  const IntervalSummaryScreen(
+      {super.key, required this.plan, required this.walked});
+  final IntervalPlan plan;
+  final Duration walked;
+
+  /// Brisk phases fully or partly walked.
+  int get briskRounds {
+    final p = plan.phase.inSeconds;
+    return ((walked.inSeconds + p * 2 - 1) ~/ (p * 2)).clamp(0, plan.rounds);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = walked.inMinutes, s = walked.inSeconds % 60;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Text('おつかれさまでした',
+                    style:
+                        TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                decoration: BoxDecoration(
+                    color: Tk.card,
+                    borderRadius: BorderRadius.circular(Tk.rCard)),
+                child: Row(children: [
+                  _Fig('$m:${s.toString().padLeft(2, '0')}', '時間'),
+                  _Fig('$briskRounds 回', '早歩き'),
+                ]),
+              ),
+              const Spacer(),
+              PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Fig extends StatelessWidget {
+  const _Fig(this.value, this.label);
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(children: [
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 27, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 12, color: Tk.grey1)),
+        ]),
+      );
+}
