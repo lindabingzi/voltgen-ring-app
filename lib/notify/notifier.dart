@@ -17,10 +17,6 @@ abstract interface class Notifier {
   /// Asks the phone; true when notices may be shown.
   Future<bool> request();
 
-  /// Every week on [weekday] (DateTime.monday ...) at [hour]:00.
-  Future<void> weekly(NoticeKind kind, String title, String body,
-      {required int weekday, required int hour});
-
   /// Once at [at], or now when [at] is null.
   Future<void> once(NoticeKind kind, String title, String body,
       {DateTime? at});
@@ -38,8 +34,9 @@ abstract interface class Notifier {
 /// shown and the 通知 switches ask for nothing.
 Notifier? appNotifier;
 
-/// [Notifier] on flutter_local_notifications. Times are Japan time;
-/// Android alarms are inexact, so no exact-alarm permission is needed.
+/// [Notifier] on flutter_local_notifications. Times are given in the
+/// phone's own time and kept as instants; Android alarms are inexact, so
+/// no exact-alarm permission is needed.
 class PluginNotifier implements Notifier {
   PluginNotifier([FlutterLocalNotificationsPlugin? plugin])
       : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -56,6 +53,7 @@ class PluginNotifier implements Notifier {
 
   Future<void> _init() => _ready ??= () async {
         tzdata.initializeTimeZones();
+        // Any zone works: [once] keeps the instant it is given.
         tz.setLocalLocation(tz.getLocation('Asia/Tokyo'));
         await _plugin.initialize(
           settings: const InitializationSettings(
@@ -106,27 +104,6 @@ class PluginNotifier implements Notifier {
           false;
     }
     return await _android?.requestNotificationsPermission() ?? false;
-  }
-
-  @override
-  Future<void> weekly(NoticeKind kind, String title, String body,
-      {required int weekday, required int hour}) async {
-    await _init();
-    final now = tz.TZDateTime.now(tz.local);
-    var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour);
-    while (at.weekday != weekday || !at.isAfter(now)) {
-      at = tz.TZDateTime(tz.local, at.year, at.month, at.day + 1, hour);
-    }
-    await _plugin.zonedSchedule(
-      id: kind.index,
-      title: title,
-      body: body,
-      scheduledDate: at,
-      notificationDetails: _details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      payload: kind.name,
-    );
   }
 
   @override
@@ -185,10 +162,8 @@ class FakeNotifier implements Notifier {
   bool grants;
   int requests = 0;
 
-  /// Kind → (title, body, at). [at] is null for now; weekly ones carry
-  /// their weekday and hour in [weeklyAt].
+  /// Kind → (title, body, at). [at] is null for now.
   final Map<NoticeKind, (String, String, DateTime?)> pending = {};
-  final Map<NoticeKind, (int, int)> weeklyAt = {};
   final List<(NoticeKind, String)> log = [];
   final _taps = StreamController<NoticeKind>.broadcast();
   NoticeKind? launched;
@@ -206,14 +181,6 @@ class FakeNotifier implements Notifier {
   }
 
   @override
-  Future<void> weekly(NoticeKind kind, String title, String body,
-      {required int weekday, required int hour}) async {
-    pending[kind] = (title, body, null);
-    weeklyAt[kind] = (weekday, hour);
-    log.add((kind, 'weekly'));
-  }
-
-  @override
   Future<void> once(NoticeKind kind, String title, String body,
       {DateTime? at}) async {
     pending[kind] = (title, body, at);
@@ -223,7 +190,6 @@ class FakeNotifier implements Notifier {
   @override
   Future<void> cancel(NoticeKind kind) async {
     pending.remove(kind);
-    weeklyAt.remove(kind);
     log.add((kind, 'cancel'));
   }
 

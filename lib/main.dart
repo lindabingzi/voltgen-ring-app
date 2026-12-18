@@ -198,9 +198,14 @@ class _VoltgenAppState extends State<VoltgenApp> {
 
   Future<void> _signOut() => _once(_doSignOut);
 
+  /// Takes the notices back on ログアウト and 削除.
+  final _notices = NotifyControl();
+
   /// ログアウト: sign-in and pairing go, so the setup can pair again.
   /// Records, settings and cycle records stay on the phone.
   Future<void> _doSignOut() async {
+    // No summary of this account comes while signed out.
+    await _notices.forget(appNotifier);
     final ring = _ring;
     if (ring is RingPairing) {
       // A ring that could not be unpaired can still be skipped in setup.
@@ -221,6 +226,8 @@ class _VoltgenAppState extends State<VoltgenApp> {
   Future<void> _doDelete() async {
     final ring = _ring;
     final pairing = ring is RingPairing ? ring as RingPairing : null;
+    // First, so no run writes the notify state back after the erase.
+    await _notices.forget(appNotifier);
     try {
       await eraseEverything(
         saved: widget.saved,
@@ -232,6 +239,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
         },
       );
     } catch (_) {
+      _notices.resume();
       // Stopped after the ring was let go: its name must go with it.
       if (pairing != null) {
         try {
@@ -313,6 +321,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
       settings: appSettings,
       notifier: appNotifier,
       saved: widget.saved,
+      control: _notices,
       child: widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell),
     );
   }
