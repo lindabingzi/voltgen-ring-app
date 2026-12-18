@@ -8,6 +8,14 @@ import 'package:voltgen_ring/screens/activity/interval_walk.dart';
 import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/activity/relax.dart';
 import 'package:voltgen_ring/screens/cycle_screen.dart';
+import 'package:voltgen_ring/screens/detail/all_data_screen.dart';
+import 'package:voltgen_ring/screens/detail/metric_detail_screen.dart';
+import 'package:voltgen_ring/screens/detail/metrics.dart';
+import 'package:voltgen_ring/screens/settings/data_ai_screen.dart';
+import 'package:voltgen_ring/screens/settings/help_screen.dart';
+import 'package:voltgen_ring/screens/settings/monitoring_screen.dart';
+import 'package:voltgen_ring/screens/settings/notify_screen.dart';
+import 'package:voltgen_ring/screens/settings/settings_state.dart';
 
 // Every screen must lay out without overflow on a small phone and with
 // enlarged text.
@@ -27,6 +35,16 @@ void main() {
     'pick': () => const MaterialApp(home: SportPickerScreen()),
     'rec': () => const MaterialApp(home: WorkoutRecordingScreen(sport: '筋力トレーニング')),
     'cycle': () => MaterialApp(home: CycleScreen(cycle: cycle, today: today)),
+    'allData': () => MaterialApp(home: AllDataScreen(ring: MockRingDevice(), today: today)),
+    for (final m in Metric.values)
+      for (final r in DetailRange.values)
+        if (r != DetailRange.day || m.intraday)
+          'detail-${m.name}-${r.name}': () => MaterialApp(home: MetricDetailScreen(ring: MockRingDevice(), today: today, metric: m, initial: r)),
+    'monitoring': () => MaterialApp(home: MonitoringScreen(settings: AppSettings())),
+    'interval': () => MaterialApp(home: IntervalScreen(monitor: Monitor.stress, settings: AppSettings())),
+    'notify': () => MaterialApp(home: NotifyScreen(settings: AppSettings())),
+    'help': () => const MaterialApp(home: HelpScreen()),
+    'dataAi': () => MaterialApp(home: DataAiScreen(ring: MockRingDevice(), today: today)),
   };
   for (final size in const [Size(320, 568), Size(390, 844)]) {
     for (final scale in const [1.0, 1.3]) {

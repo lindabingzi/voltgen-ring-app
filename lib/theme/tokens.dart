@@ -23,12 +23,17 @@ abstract final class Tk {
   static const hrv = Color(0xFF5B57E8);
   static const cycle = Color(0xFFE5788F);
 
+  // Functional colours outside the data palette.
+  static const alert = Color(0xFFC4302B); // form errors
+  static const lineGreen = Color(0xFF06C755); // LINE sign-in button (brand)
+
   static const rCard = 20.0;
   static const rHero = 28.0;
 
   // Motion: tab = fade .2s, push = slide .34s, full-screen flow = fade .3s.
   static const tabFade = Duration(milliseconds: 200);
   static const push = Duration(milliseconds: 340);
+  static const flowFade = Duration(milliseconds: 300);
   static const pushCurve = Cubic(.2, .8, .2, 1);
 }
 

@@ -7,24 +7,42 @@ import 'ring/ring_device.dart';
 import 'screens/activity_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/me_screen.dart';
+import 'screens/onboarding/setup_flow.dart';
+import 'screens/onboarding/setup_services.dart';
 import 'screens/sleep_screen.dart';
 import 'theme/tokens.dart';
 
 /// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
+/// The real ring still binds itself until setup is wired to the bridge.
 Future<void> main() async {
   const real = bool.fromEnvironment('REAL_RING');
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(VoltgenApp(ring: real ? await openQcRing() : MockRingDevice()));
+  runApp(real
+      ? VoltgenApp(ring: await openQcRing())
+      : VoltgenApp(ring: MockRingDevice(), showSetup: true));
 }
 
 class VoltgenApp extends StatelessWidget {
-  const VoltgenApp({super.key, required this.ring, this.now, this.cycle});
+  const VoltgenApp({
+    super.key,
+    required this.ring,
+    this.now,
+    this.cycle,
+    this.showSetup = false,
+    this.auth,
+    this.ringSetup,
+  });
   final RingDevice ring;
   final DateTime? now;
 
   /// Cycle tracking, for users who chose it. Null hides everything
   /// cycle-related.
   final CycleInfo? cycle;
+
+  /// Start with the first-run setup (login, pairing, consent).
+  final bool showSetup;
+  final AuthService? auth;
+  final RingSetup? ringSetup;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +51,22 @@ class VoltgenApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: const Locale('ja'),
       theme: buildTheme(),
-      home: Shell(ring: ring, today: now ?? DateTime.now(), cycle: cycle),
+      home: showSetup
+          ? SetupFlow(
+              auth: auth ?? FakeAuthService(),
+              rings: ringSetup ?? FakeRingSetup(),
+              onDone: (context, _) => Navigator.of(context).pushAndRemoveUntil(
+                PageRouteBuilder<void>(
+                  transitionDuration: Tk.flowFade,
+                  pageBuilder: (_, _, _) => Shell(
+                      ring: ring, today: now ?? DateTime.now(), cycle: cycle),
+                  transitionsBuilder: (_, a, _, c) =>
+                      FadeTransition(opacity: a, child: c),
+                ),
+                (_) => false,
+              ),
+            ).start()
+          : Shell(ring: ring, today: now ?? DateTime.now(), cycle: cycle),
     );
   }
 }
@@ -65,7 +98,7 @@ class _ShellState extends State<Shell> {
       HomeScreen(ring: widget.ring, today: widget.today, cycle: widget.cycle),
       SleepScreen(ring: widget.ring, day: widget.today),
       ActivityScreen(today: widget.today, recent: fixtureWorkouts()),
-      MeScreen(ring: widget.ring),
+      MeScreen(ring: widget.ring, today: widget.today),
     ];
     return Scaffold(
       // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is

@@ -5,6 +5,8 @@ import '../ring/ring_device.dart';
 import '../theme/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/sleep_flow_card.dart';
+import '../widgets/sub_page.dart';
+import 'detail/all_data_screen.dart';
 import 'home_screen.dart' show jpDate, hm;
 import 'sleep_range_views.dart';
 
@@ -49,6 +51,17 @@ class _SleepScreenState extends State<SleepScreen> {
             SleepRange.week => SleepWeekView(ring: widget.ring, today: day),
             SleepRange.month => SleepMonthView(ring: widget.ring, today: day),
           },
+          const SizedBox(height: 12),
+          RowGroup([
+            ListRow(
+              key: const ValueKey('all-data'),
+              icon: Icons.grid_view,
+              label: 'すべてのデータ',
+              trailing: const ValueChevron(null),
+              onTap: () => pushSub(
+                  context, AllDataScreen(ring: widget.ring, today: day)),
+            ),
+          ]),
         ],
       ),
     );
