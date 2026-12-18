@@ -39,8 +39,8 @@ enum Notice {
   final bool initial;
 }
 
-/// App settings held in memory. Persisting them and sending the monitor
-/// intervals to the ring come with the BLE bridge.
+/// App settings. Sending the monitor intervals to the ring comes with
+/// the BLE bridge.
 class AppSettings extends ChangeNotifier {
   final Map<Monitor, String> _monitor = {
     for (final m in Monitor.values) m: m.initial,
@@ -48,6 +48,27 @@ class AppSettings extends ChangeNotifier {
   final Map<Notice, bool> _notice = {
     for (final n in Notice.values) n: n.initial,
   };
+
+  Map<String, dynamic> toJson() => {
+        'monitor': {for (final e in _monitor.entries) e.key.name: e.value},
+        'notice': {for (final e in _notice.entries) e.key.name: e.value},
+      };
+
+  /// Puts back what [toJson] wrote. A choice that no longer exists
+  /// keeps its default.
+  void restore(Map<String, dynamic>? j) {
+    if (j == null) return;
+    final m = j['monitor'], n = j['notice'];
+    for (final k in Monitor.values) {
+      final v = m is Map ? m[k.name] : null;
+      _monitor[k] = v is String && k.options.contains(v) ? v : k.initial;
+    }
+    for (final k in Notice.values) {
+      final v = n is Map ? n[k.name] : null;
+      _notice[k] = v is bool ? v : k.initial;
+    }
+    notifyListeners();
+  }
 
   String monitor(Monitor m) => _monitor[m]!;
   bool notice(Notice n) => _notice[n]!;

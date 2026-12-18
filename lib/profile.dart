@@ -3,12 +3,28 @@ import 'package:flutter/foundation.dart';
 import 'screens/onboarding/setup_services.dart';
 
 /// Who is using the app: set by the first-run setup, changed on
-/// マイページ. Kept in memory until the local store holds it.
+/// マイページ.
 class Profile extends ChangeNotifier {
-  Profile({this.gender, this.signIn});
+  Profile({this.gender, this.signIn, this.setupDone = false});
+
+  /// Restores what [toJson] wrote; unknown values count as not set.
+  factory Profile.fromJson(Map<String, dynamic>? j) => Profile(
+        gender: _named(Gender.values, j?['gender']),
+        signIn: _named(SignInMethod.values, j?['signIn']),
+        setupDone: j?['setupDone'] == true,
+      );
 
   Gender? gender;
   SignInMethod? signIn;
+
+  /// The first-run setup was finished on this phone.
+  bool setupDone;
+
+  Map<String, dynamic> toJson() => {
+        'gender': gender?.name,
+        'signIn': signIn?.name,
+        'setupDone': setupDone,
+      };
 
   void setGender(Gender g) {
     if (gender == g) return;
@@ -19,6 +35,7 @@ class Profile extends ChangeNotifier {
   void signedIn(SignInMethod method, Gender g) {
     signIn = method;
     gender = g;
+    setupDone = true;
     notifyListeners();
   }
 }
@@ -38,4 +55,11 @@ extension SignInText on SignInMethod {
         SignInMethod.email => 'メールアドレス',
         SignInMethod.phone => '電話番号',
       };
+}
+
+T? _named<T extends Enum>(List<T> values, Object? name) {
+  for (final v in values) {
+    if (v.name == name) return v;
+  }
+  return null;
 }

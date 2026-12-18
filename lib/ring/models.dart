@@ -45,6 +45,37 @@ class DailySummary {
   final int? steps;
 }
 
+/// What the ring recorded for one calendar day, besides sleep. A null
+/// field means unknown: not worn, not read yet, or not supported.
+class DayVitals {
+  const DayVitals({
+    required this.day,
+    this.steps,
+    this.restingHeartRate,
+    this.hrvMs,
+    this.caloriesRaw,
+    this.distanceMeters,
+  });
+  final DateTime day;
+  final int? steps;
+
+  /// Reference value (目安), see `restingHeartRate` in vitals_codec.dart.
+  final int? restingHeartRate;
+  final int? hrvMs;
+
+  /// Calories as the SDK reports them. The unit is not confirmed on a
+  /// real ring yet, so nothing shows this.
+  final double? caloriesRaw;
+  final int? distanceMeters;
+
+  bool get isEmpty =>
+      steps == null &&
+      restingHeartRate == null &&
+      hrvMs == null &&
+      caloriesRaw == null &&
+      distanceMeters == null;
+}
+
 enum RingLink { disconnected, connecting, syncing, connected }
 
 class RingStatus {

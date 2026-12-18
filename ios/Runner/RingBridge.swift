@@ -88,6 +88,15 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     case "sleep":
       guard ready else { return notReady(result) }
       sleep(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
+    case "steps":
+      guard ready else { return notReady(result) }
+      steps(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
+    case "heartRate":
+      guard ready else { return notReady(result) }
+      heartRate(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
+    case "hrv":
+      guard ready else { return notReady(result) }
+      hrv(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -268,6 +277,105 @@ final class RingBridge: NSObject, FlutterStreamHandler {
       DispatchQueue.main.async {
         result(FlutterError(code: "sleep", message: "sleep read failed", details: nil))
       }
+    })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  /// Answers Dart once, on the main thread. The SDK may call back twice,
+  /// off the main thread, or not at all; a read that never answers ends
+  /// as "timeout" (same 15 s as the Android bridge).
+  private final class Once {
+    private var result: FlutterResult?
+
+    init(_ result: @escaping FlutterResult) {
+      self.result = result
+      DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+        self.finish(FlutterError(code: "timeout", message: "no response from ring", details: nil))
+      }
+    }
+
+    func success(_ value: Any?) {
+      DispatchQueue.main.async { self.finish(value) }
+    }
+
+    func error(_ code: String, _ message: String) {
+      DispatchQueue.main.async {
+        self.finish(FlutterError(code: code, message: message, details: nil))
+      }
+    }
+
+    private func finish(_ value: Any?) {
+      guard let reply = result else { return }
+      result = nil
+      reply(value)
+    }
+  }
+
+  /// 15-minute slots of one day. Dart sums them (lib/ring/vitals_codec.dart).
+  private func steps(dayIndex: Int, _ result: @escaping FlutterResult) {
+    #if canImport(QCBandSDK)
+    let once = Once(result)
+    QCSDKCmdCreator.getSportDetailData(byDay: dayIndex, sportDatas: { sports in
+      let rows: [[String: Any]] = sports.map { m in
+        ["date": m.happenDate ?? "",
+         "steps": m.totalStepCount,
+         "calorie": m.calories,
+         "distance": m.distance]
+      }
+      once.success(rows)
+    }, fail: {
+      once.error("steps", "steps read failed")
+    })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  /// Scheduled heart rate of one day: one value per slot from midnight,
+  /// interval in seconds.
+  private func heartRate(dayIndex: Int, _ result: @escaping FlutterResult) {
+    #if canImport(QCBandSDK)
+    let once = Once(result)
+    QCSDKCmdCreator.getSchedualHeartRateData(withDayIndexs: [NSNumber(value: dayIndex)], success: { models in
+      guard let m = models.first else {
+        once.success(["values": [Int]()])
+        return
+      }
+      let values: [Int] = (m.heartRates ?? []).map { $0.intValue }
+      let row: [String: Any] = ["date": m.date ?? "",
+                                "interval": m.secondInterval,
+                                "values": values]
+      once.success(row)
+    }, fail: {
+      once.error("heart_rate", "heart rate read failed")
+    })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  /// HRV of one day in ms on the SDK's 5-minute grid from midnight.
+  private func hrv(dayIndex: Int, _ result: @escaping FlutterResult) {
+    #if canImport(QCBandSDK)
+    let once = Once(result)
+    QCSDKCmdCreator.getHRVSamples(withDayIndexes: [NSNumber(value: dayIndex)], finished: { days, error in
+      if error != nil {
+        once.error("hrv", "hrv read failed")
+        return
+      }
+      guard let d = days?.first else {
+        once.success(["values": [Int]()])
+        return
+      }
+      let values: [Int] = d.samples.map { $0.value }
+      let row: [String: Any] = ["date": d.date,
+                                "start": Int(d.timestamp),
+                                "interval": d.intervalMinutes,
+                                "deviceInterval": d.deviceIntervalMinutes,
+                                "values": values]
+      once.success(row)
     })
     #else
     result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))

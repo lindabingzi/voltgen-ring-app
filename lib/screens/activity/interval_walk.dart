@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../store/workout_store.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/confirm.dart';
 import '../../widgets/nav.dart';
 import '../../widgets/run_clock.dart';
+import 'record_workout.dart' show TooShortNote;
 
 /// メリハリウォーク: brisk and easy walking in turns.
 class IntervalPlan {
@@ -21,8 +25,15 @@ class IntervalPlan {
 }
 
 class IntervalIntroScreen extends StatelessWidget {
-  const IntervalIntroScreen({super.key, this.plan = const IntervalPlan()});
+  const IntervalIntroScreen({
+    super.key,
+    this.plan = const IntervalPlan(),
+    this.store,
+  });
   final IntervalPlan plan;
+
+  /// Where a finished walk is saved; null saves nothing.
+  final WorkoutStore? store;
 
   @override
   Widget build(BuildContext context) {
@@ -73,8 +84,11 @@ class IntervalIntroScreen extends StatelessWidget {
               const Spacer(),
               PillButton(
                 'はじめる',
-                onTap: () => Navigator.of(context)
-                    .push(fadeRoute<void>(IntervalSessionScreen(plan: plan))),
+                onTap: () => Navigator.of(context).push(
+                  fadeRoute<void>(
+                    IntervalSessionScreen(plan: plan, store: store),
+                  ),
+                ),
               ),
             ],
           ),
@@ -111,8 +125,9 @@ class _Legend extends StatelessWidget {
 }
 
 class IntervalSessionScreen extends StatefulWidget {
-  const IntervalSessionScreen({super.key, required this.plan});
+  const IntervalSessionScreen({super.key, required this.plan, this.store});
   final IntervalPlan plan;
+  final WorkoutStore? store;
 
   @override
   State<IntervalSessionScreen> createState() => _IntervalSessionScreenState();
@@ -122,6 +137,8 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
   static const _countdownFrom = 3;
   int _countdown = _countdownFrom;
   final _clock = RunClock();
+  DateTime? _startedAt;
+  bool _asking = false;
   Timer? _tick;
 
   bool get _paused => _countdown == 0 && !_clock.running;
@@ -141,7 +158,10 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
   void _onTick() {
     if (_countdown > 0) {
       setState(() => _countdown--);
-      if (_countdown == 0) _clock.start();
+      if (_countdown == 0) {
+        _startedAt = clock.now();
+        _clock.start();
+      }
       return;
     }
     if (_paused) return;
@@ -157,6 +177,14 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
 
   void _end(Duration walked) {
     _tick?.cancel();
+    widget.store?.add(
+      kind: SessionKind.intervalWalk,
+      sport: 'メリハリウォーク',
+      start: _startedAt ?? clock.now(),
+      duration: walked,
+    );
+    // The plan can run out while the question is up: close it first.
+    if (_asking) Navigator.of(context).pop(false);
     Navigator.of(context).pushReplacement(
       fadeRoute<void>(IntervalSummaryScreen(plan: widget.plan, walked: walked)),
     );
@@ -168,8 +196,26 @@ class _IntervalSessionScreenState extends State<IntervalSessionScreen> {
     super.dispose();
   }
 
+  Future<void> _leave() async {
+    _asking = true;
+    final discard = await confirmDiscard(context);
+    _asking = false;
+    if (discard && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Nothing is recorded during the countdown, so back just leaves.
+    return PopScope<void>(
+      canPop: _countdown > 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_asking) _leave();
+      },
+      child: _body(),
+    );
+  }
+
+  Widget _body() {
     if (_countdown > 0) {
       return Scaffold(
         backgroundColor: Colors.white,
@@ -354,6 +400,7 @@ class IntervalSummaryScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              if (!WorkoutStore.keeps(walked)) const TooShortNote(),
               const Spacer(),
               PillButton('閉じる', onTap: () => Navigator.of(context).pop()),
             ],
