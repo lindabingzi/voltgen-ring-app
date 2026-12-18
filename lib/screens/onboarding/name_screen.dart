@@ -2,15 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
+import 'ring_steps.dart';
 import 'setup_flow.dart';
 import 'setup_widgets.dart';
 
-const _maxName = 10;
+/// Longest name a ring can have, in characters as she sees them.
+const maxRingName = 10;
 
 /// 5 / 6 名前をつける. あとで = VOLTGEN スマートリング.
 class NameScreen extends StatefulWidget {
   const NameScreen({super.key, required this.flow});
-  final SetupFlow flow;
+  final NameStep flow;
 
   @override
   State<NameScreen> createState() => _NameScreenState();
@@ -29,6 +31,7 @@ class _NameScreenState extends State<NameScreen> {
   Widget build(BuildContext context) {
     final name = _text.text.trim();
     return SetupPage(
+      top: widget.flow.top(context),
       actions: [
         Pill(
           'この名前にする',
@@ -36,16 +39,21 @@ class _NameScreenState extends State<NameScreen> {
               ? null
               : () => widget.flow.named(context, name),
         ),
-        const SizedBox(height: 4),
-        QuietButton('あとで', onPressed: () => widget.flow.named(context, null)),
+        if (widget.flow.nameOptional) ...[
+          const SizedBox(height: 4),
+          QuietButton(
+            'あとで',
+            onPressed: () => widget.flow.named(context, null),
+          ),
+        ],
       ],
       children: [
-        const StepHeading(5, 'リングに\n名前をつける', lead: '呼びやすい名前をつけてください。'),
+        widget.flow.heading(5, 'リングに\n名前をつける', lead: '呼びやすい名前をつけてください。'),
         const Spacer(),
         const Center(child: RingMark(size: 88, fill: Tk.card)),
         const SizedBox(height: 28),
         Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: Tk.card,
@@ -57,7 +65,7 @@ class _NameScreenState extends State<NameScreen> {
                 child: TextField(
                   controller: _text,
                   textAlign: TextAlign.center,
-                  inputFormatters: [LengthLimitingTextInputFormatter(_maxName)],
+                  inputFormatters: [LengthLimitingTextInputFormatter(maxRingName)],
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(
                     fontSize: 20,
@@ -77,7 +85,7 @@ class _NameScreenState extends State<NameScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 8, right: 4),
           child: Text(
-            '${_text.text.characters.length} / $_maxName',
+            '${_text.text.characters.length} / $maxRingName',
             textAlign: TextAlign.right,
             style: const TextStyle(fontSize: 12, color: Tk.grey2),
           ),

@@ -9,7 +9,8 @@ import QCBandSDK
 /// Bridges the QC Wireless SDK (QCBandSDK) to Dart.
 ///
 /// Same channel contract as android/.../ring/RingBridge.kt and
-/// lib/ring/qc_ring_device.dart. The SDK does not own CoreBluetooth: this
+/// lib/ring/qc_ring_device.dart (setMonitor{kind, enabled, intervalMinutes?}
+/// included). The SDK does not own CoreBluetooth: this
 /// class scans and connects, then hands the peripheral to QCSDKManager.
 ///
 /// QCBandSDK ships for device arm64 only, so simulator builds get a stub
@@ -31,6 +32,8 @@ final class RingBridge: NSObject, FlutterStreamHandler {
   private var pendingScan = false
   private var scanStop: DispatchWorkItem?
   private var connectTimer: DispatchWorkItem?
+  /// Counts time syncs; a late answer of an older one is ignored.
+  private var timeSyncRun = 0
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let bridge = RingBridge()
@@ -97,6 +100,9 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     case "hrv":
       guard ready else { return notReady(result) }
       hrv(dayIndex: args?["dayIndex"] as? Int ?? 0, result)
+    case "setMonitor":
+      guard ready else { return notReady(result) }
+      setMonitor(args, result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -216,7 +222,9 @@ final class RingBridge: NSObject, FlutterStreamHandler {
     sdk.remove(p)
     sdk.add(p) { [weak self] ok in
       DispatchQueue.main.async {
-        guard let self else { return }
+        // A ring forgotten or replaced meanwhile must not be bound again,
+        // and the timer belongs to the newer connect.
+        guard let self, self.peripheral === p else { return }
         self.connectTimer?.cancel()
         guard ok else {
           self.central?.cancelPeripheralConnection(p)
@@ -224,18 +232,24 @@ final class RingBridge: NSObject, FlutterStreamHandler {
           return
         }
         UserDefaults.standard.set(p.identifier.uuidString, forKey: Self.boundKey)
-        QCSDKCmdCreator.setTime(Date(), success: { _ in
+        // Time sync failing is not fatal for reading history.
+        self.timeSyncRun += 1
+        let run = self.timeSyncRun
+        let done = {
           DispatchQueue.main.async {
+            // Once per time sync, and not for a ring that dropped, was
+            // forgotten or replaced meanwhile.
+            guard run == self.timeSyncRun else { return }
+            self.timeSyncRun += 1
+            guard self.peripheral === p, p.state == .connected else { return }
             self.ready = true
             self.emitLink("connected")
           }
-        }, failed: {
-          // Time sync failing is not fatal for reading history.
-          DispatchQueue.main.async {
-            self.ready = true
-            self.emitLink("connected")
-          }
-        })
+        }
+        QCSDKCmdCreator.setTime(Date(), success: { _ in done() }, failed: { done() })
+        // The SDK has no time limit of its own: silence counts as a failed
+        // time sync, so the status does not stay on connecting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { done() }
       }
     }
     #else
@@ -246,15 +260,14 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   private func battery(_ result: @escaping FlutterResult) {
     #if canImport(QCBandSDK)
+    let once = Once(result)
     QCSDKCmdCreator.readBatterySuccess({ [weak self] value, _ in
+      once.success(Int(value))
       DispatchQueue.main.async {
-        result(Int(value))
         self?.emit(["type": "battery", "value": Int(value)])
       }
     }, failed: {
-      DispatchQueue.main.async {
-        result(FlutterError(code: "battery", message: "battery read failed", details: nil))
-      }
+      once.error("battery", "battery read failed")
     })
     #else
     result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
@@ -263,6 +276,7 @@ final class RingBridge: NSObject, FlutterStreamHandler {
 
   private func sleep(dayIndex: Int, _ result: @escaping FlutterResult) {
     #if canImport(QCBandSDK)
+    let once = Once(result)
     QCSDKCmdCreator.getFulldaySleepDetailData(byDay: dayIndex, sleepDatas: { sleeps, _ in
       // Naps are left out for now; the app shows the main night only.
       let rows: [[String: Int]] = (sleeps ?? []).compactMap { m in
@@ -272,11 +286,9 @@ final class RingBridge: NSObject, FlutterStreamHandler {
                 "end": Int(end.timeIntervalSince1970),
                 "type": m.type.rawValue]
       }
-      DispatchQueue.main.async { result(rows) }
+      once.success(rows)
     }, fail: {
-      DispatchQueue.main.async {
-        result(FlutterError(code: "sleep", message: "sleep read failed", details: nil))
-      }
+      once.error("sleep", "sleep read failed")
     })
     #else
     result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
@@ -377,6 +389,60 @@ final class RingBridge: NSObject, FlutterStreamHandler {
                                 "values": values]
       once.success(row)
     })
+    #else
+    result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
+    #endif
+  }
+
+  /// Switches one scheduled measurement. Heart rate and blood pressure
+  /// carry an interval in minutes; SpO2, HRV and stress only switch. Blood
+  /// pressure is set for the whole day.
+  private func setMonitor(_ args: [String: Any]?, _ result: @escaping FlutterResult) {
+    guard let kind = args?["kind"] as? String, let enabled = args?["enabled"] as? Bool else {
+      result(FlutterError(code: "bad_args", message: "kind and enabled are required", details: nil))
+      return
+    }
+    let minutes = args?["intervalMinutes"] as? Int ?? 0
+    if kind == "heartRate" || kind == "bp", !(1...255).contains(minutes) {
+      result(FlutterError(code: "bad_args", message: "intervalMinutes must be 1 to 255", details: nil))
+      return
+    }
+    #if canImport(QCBandSDK)
+    guard ["heartRate", "spo2", "hrv", "stress", "bp"].contains(kind) else {
+      result(FlutterError(code: "unsupported", message: "no ring setting for \(kind)", details: nil))
+      return
+    }
+    let once = Once(result)
+    let refused = { once.error("refused", "ring refused \(kind)") }
+    switch kind {
+    case "heartRate":
+      QCSDKCmdCreator.setSchedualHeartRateStatus(enabled, timeInterval: minutes, success: {
+        once.success(nil)
+      }, fail: {
+        refused()
+      })
+    case "spo2":
+      QCSDKCmdCreator.setSchedualBOInfoOn(enabled, success: { _ in
+        once.success(nil)
+      }, fail: {
+        refused()
+      })
+    case "hrv":
+      QCSDKCmdCreator.setSchedualHRVStatus(enabled, finshed: { error in
+        if error == nil { once.success(nil) } else { refused() }
+      })
+    case "stress":
+      QCSDKCmdCreator.setSchedualStressStatus(enabled, finshed: { error in
+        if error == nil { once.success(nil) } else { refused() }
+      })
+    default:
+      QCSDKCmdCreator.setSchedualBPInfoOn(enabled, beginTime: "00:00", endTime: "23:59",
+                                          minuteInterval: minutes, success: { _, _, _, _ in
+        once.success(nil)
+      }, fail: {
+        refused()
+      })
+    }
     #else
     result(FlutterError(code: "unavailable", message: "QCBandSDK not linked", details: nil))
     #endif

@@ -85,7 +85,9 @@ void main() {
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
     await tapText(tester, '健康モニタリング');
-    expect(find.text('30 分ごと'), findsNWidgets(2));
+    // Heart rate has an interval; HRV is on or off only.
+    expect(find.text('30 分ごと'), findsOneWidget);
+    expect(find.text('オン'), findsNWidgets(3));
     await tester.tap(find.byKey(const ValueKey('monitor-heartRate')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('option-10 分ごと')));
@@ -93,24 +95,32 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget);
     await back(tester);
     expect(find.text('10 分ごと'), findsOneWidget);
-    expect(find.text('30 分ごと'), findsOneWidget);
+    expect(find.text('30 分ごと'), findsNothing);
   });
 
-  testWidgets('my page: notices toggle', (tester) async {
+  testWidgets('my page: notices toggle, LINE is not ready yet',
+      (tester) async {
     await open(tester);
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
     await tapText(tester, '通知');
-    Switch line() => tester.widget<Switch>(
+    Switch weekly() => tester.widget<Switch>(
       find.descendant(
-        of: find.byKey(const ValueKey('notice-line')),
+        of: find.byKey(const ValueKey('notice-weekly')),
         matching: find.byType(Switch),
       ),
     );
-    expect(line().value, isFalse);
-    await tester.tap(find.byKey(const ValueKey('notice-line')));
+    final was = weekly().value;
+    await tester.tap(find.byKey(const ValueKey('notice-weekly')));
     await tester.pumpAndSettle();
-    expect(line().value, isTrue);
+    expect(weekly().value, !was);
+    await tester.tap(find.byKey(const ValueKey('notice-weekly')));
+    await tester.pumpAndSettle();
+    final line = find.byKey(const ValueKey('notice-line'));
+    expect(
+        find.descendant(of: line, matching: find.byType(Switch)), findsNothing);
+    expect(find.descendant(of: line, matching: find.text('準備中')),
+        findsOneWidget);
   });
 
   testWidgets('my page: data and AI, MCP is not ready yet', (tester) async {
@@ -136,11 +146,11 @@ void main() {
     await open(tester);
     await tester.tap(find.text('マイページ'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'ヘルプ・お問い合わせ');
+    await tapText(tester, 'ヘルプ');
     expect(find.text('つながらないとき'), findsOneWidget);
     expect(find.text('アプリを再起動する'), findsOneWidget);
-    await tapText(tester, 'お問い合わせ');
-    expect(find.text('お問い合わせ窓口は準備中です'), findsOneWidget);
+    // No contact button until there is a support address.
+    expect(find.textContaining('お問い合わせ'), findsNothing);
   });
 
   test('summary for an AI reads the last 30 days', () async {

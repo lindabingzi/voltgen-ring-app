@@ -163,8 +163,15 @@ class Heading extends StatelessWidget {
 }
 
 class StepHeading extends StatelessWidget {
-  const StepHeading(this.step, this.title, {super.key, this.lead});
+  const StepHeading(
+    this.step,
+    this.title, {
+    super.key,
+    this.lead,
+    this.total = 6,
+  });
   final int step;
+  final int total;
   final String title;
   final String? lead;
 
@@ -172,8 +179,8 @@ class StepHeading extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      StepBar(step),
-      Heading(title, lead: lead, eyebrow: '$step / 6'),
+      StepBar(step, total: total),
+      Heading(title, lead: lead, eyebrow: '$step / $total'),
     ],
   );
 }
@@ -284,11 +291,12 @@ class QuietButton extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
-      child: SizedBox(
-        height: 44,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
         child: Center(
           child: Text(
             label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -316,15 +324,28 @@ class TopBar extends StatelessWidget {
             button: true,
             label: '戻る',
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).maybePop(),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
+              // 44 pt to touch around the 36 pt circle.
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.chevron_left,
+                      size: 22,
+                      color: Tk.ink,
+                    ),
+                  ),
                 ),
-                child: const Icon(Icons.chevron_left, size: 22, color: Tk.ink),
               ),
             ),
           ),

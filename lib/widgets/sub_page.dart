@@ -25,8 +25,8 @@ class SubPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
               children: [
-                SizedBox(
-                  height: 44,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
                   child: Row(
                     children: [
                       const BackCircle(key: ValueKey('back')),
@@ -42,7 +42,7 @@ class SubPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 36),
+                      const SizedBox(width: 44),
                     ],
                   ),
                 ),
@@ -149,47 +149,61 @@ class ListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 54),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            const SizedBox(width: 18),
-            if (lead != null) ...[lead!, const SizedBox(width: 14)],
-            if (icon != null) ...[
-              Icon(icon, size: 22, color: Tk.ink),
-              const SizedBox(width: 14),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: const TextStyle(fontSize: 16)),
-                  if (sub != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        sub!,
-                        style: const TextStyle(fontSize: 12, color: Tk.grey1),
+    // The trailing value gives way to the label with large text: it
+    // takes at most 60 % of the row and wraps or ends in an ellipsis.
+    final row = LayoutBuilder(
+      builder: (context, box) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              const SizedBox(width: 18),
+              if (lead != null) ...[lead!, const SizedBox(width: 14)],
+              if (icon != null) ...[
+                Icon(icon, size: 22, color: Tk.ink),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: const TextStyle(fontSize: 16)),
+                    if (sub != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          sub!,
+                          style: const TextStyle(fontSize: 12, color: Tk.grey1),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-            const SizedBox(width: 12),
-          ],
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+                  child: trailing!,
+                ),
+              ],
+              const SizedBox(width: 12),
+            ],
+          ),
         ),
       ),
     );
     if (onTap == null) return row;
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: row,
+    // One node: the label, the value and a switch's state are read
+    // together, as one button.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: row,
+        ),
       ),
     );
   }
@@ -205,14 +219,21 @@ class ValueChevron extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       if (value != null)
-        Text(value!, style: const TextStyle(fontSize: 15, color: Tk.grey1)),
+        Flexible(
+          child: Text(
+            value!,
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 15, color: Tk.grey1),
+          ),
+        ),
       const SizedBox(width: 2),
       const Chevron(),
     ],
   );
 }
 
-/// 日 / 週 / 月 style segmented switch.
+/// 日 / 週 / 月 style segmented switch. The grey track is 36 high; each
+/// segment answers to touch over 44, the track and a little around it.
 class Segmented<T> extends StatelessWidget {
   const Segmented({
     super.key,
@@ -220,55 +241,81 @@ class Segmented<T> extends StatelessWidget {
     required this.labels,
     required this.value,
     required this.onChanged,
+    this.keys,
   });
   final List<T> values;
   final List<String> labels;
   final T value;
   final ValueChanged<T> onChanged;
 
+  /// Keys of the segments; `seg-<label>` by default.
+  final List<Key>? keys;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: Tk.line,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
+    final last = values.length - 1;
+    // Taller, all segments alike, when large text needs it.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Stack(
+        fit: StackFit.passthrough,
         children: [
-          for (var i = 0; i < values.length; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: values[i] == value,
-                child: GestureDetector(
-                  key: ValueKey('seg-${labels[i]}'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(values[i]),
-                  child: AnimatedContainer(
-                    duration: Tk.tabFade,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: values[i] == value
-                          ? Tk.card
-                          : Tk.card.withValues(alpha: 0),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      labels[i],
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: values[i] == value
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        color: values[i] == value ? Tk.ink : Tk.grey1,
-                      ),
-                    ),
-                  ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Tk.line,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
+          ),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < values.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: values[i] == value,
+                      child: GestureDetector(
+                        key: keys?[i] ?? ValueKey('seg-${labels[i]}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onChanged(values[i]),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                              i == 0 ? 2 : 0, 6, i == last ? 2 : 0, 6),
+                          child: AnimatedContainer(
+                            duration: Tk.tabFade,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: values[i] == value
+                                  ? Tk.card
+                                  : Tk.card.withValues(alpha: 0),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              labels[i],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: values[i] == value
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color:
+                                    values[i] == value ? Tk.ink : Tk.grey1,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

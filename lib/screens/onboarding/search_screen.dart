@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
-import 'setup_flow.dart';
+import 'ring_steps.dart';
 import 'setup_services.dart';
 import 'setup_widgets.dart';
 
@@ -17,7 +17,7 @@ class SearchScreen extends StatefulWidget {
     this.settle = const Duration(seconds: 2),
   });
 
-  final SetupFlow flow;
+  final RingSteps flow;
   final Duration timeout;
 
   /// How long to keep collecting after the first ring is seen.
@@ -109,6 +109,7 @@ class _SearchScreenState extends State<SearchScreen>
   @override
   Widget build(BuildContext context) {
     return SetupPage(
+      top: widget.flow.top(context),
       actions: [
         if (_missing) ...[
           Pill('もう一度探す', onPressed: _retry),
@@ -118,7 +119,7 @@ class _SearchScreenState extends State<SearchScreen>
           const SizedBox(height: 100),
       ],
       children: [
-        StepHeading(
+        widget.flow.heading(
           3,
           _missing ? 'リングが\n見つかりません' : 'リングを\n探しています',
           lead: '充電ケースから出して、スマホの近くに置いてください。',

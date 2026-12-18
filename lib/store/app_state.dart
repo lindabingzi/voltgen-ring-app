@@ -9,6 +9,9 @@ import 'package:sqflite/sqflite.dart';
 abstract interface class KeyValues {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
+
+  /// Removes every value.
+  Future<void> clear();
 }
 
 class MemoryKeyValues implements KeyValues {
@@ -19,6 +22,9 @@ class MemoryKeyValues implements KeyValues {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> clear() async => values.clear();
 }
 
 class SqfliteKeyValues implements KeyValues {
@@ -43,6 +49,13 @@ class SqfliteKeyValues implements KeyValues {
   Future<void> write(String key, String value) => _db.insert(
       'kv', {'k': key, 'v': value},
       conflictAlgorithm: ConflictAlgorithm.replace);
+
+  /// The rows go, and with VACUUM so does what they left in the file.
+  @override
+  Future<void> clear() async {
+    await _db.delete('kv');
+    await _db.execute('VACUUM');
+  }
 }
 
 /// What the app remembers between launches. Everything is read once at
@@ -55,14 +68,15 @@ class AppState {
 
   static const profileKey = 'profile',
       cycleKey = 'cycle',
-      settingsKey = 'settings';
+      settingsKey = 'settings',
+      notifyKey = 'notify';
 
   /// Nothing remembered and nothing kept: tests and previews.
   factory AppState.empty() => AppState._(MemoryKeyValues(), {});
 
   static Future<AppState> load(KeyValues kv) async {
     final values = <String, Map<String, dynamic>>{};
-    for (final key in const [profileKey, cycleKey, settingsKey]) {
+    for (final key in const [profileKey, cycleKey, settingsKey, notifyKey]) {
       try {
         final raw = await kv.read(key);
         if (raw == null) continue;
@@ -88,12 +102,28 @@ class AppState {
 
   Map<String, dynamic>? operator [](String key) => _values[key];
 
+  // Writes go one after another, so an older value never lands last.
+  Future<void> _writing = Future<void>.value();
+
   /// Keeps [value] under [key]. A failed write never reaches the page.
   void save(String key, Map<String, dynamic> value) {
     _values[key] = value;
-    _kv.write(key, jsonEncode(value)).catchError((Object e) {
+    final raw = jsonEncode(value);
+    _writing = _writing.then((_) => _kv.write(key, raw)).catchError((Object e) {
       debugPrint('app state: $key not saved ($e)');
     });
+  }
+
+  /// Forgets everything and removes it from the phone. Completes when it
+  /// is gone; throws when the store could not remove it. Writes made
+  /// before this are removed too, later ones are kept as usual.
+  Future<void> erase() {
+    _values.clear();
+    final gone = _writing.then((_) => _kv.clear());
+    _writing = gone.catchError((Object e) {
+      debugPrint('app state: not erased ($e)');
+    });
+    return gone;
   }
 
   /// Writes [listenable]'s state now and after every change.

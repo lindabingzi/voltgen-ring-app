@@ -260,7 +260,7 @@ void main() {
       expect(find.text('予定から 3 日たっています'), findsOneWidget);
       expect(find.textContaining('32', findRichText: true), findsWidgets);
       final h = t.ensureSemantics();
-      expect(find.bySemanticsLabel(RegExp('周期 32 日目、生理前')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('周期 32 日目、予定日のあと')), findsOneWidget);
       expect(find.bySemanticsLabel('1月2日、生理の予定'), findsOneWidget);
       expect(find.bySemanticsLabel('1月3日、生理の予定'), findsOneWidget);
       expect(find.bySemanticsLabel('1月4日'), findsOneWidget);
@@ -377,8 +377,8 @@ void main() {
       expect(weekSentence(0, 0), '記録がたまると表示されます');
       expect(weekSentence(400, 0), '記録がたまると表示されます');
       expect(weekSentence(0, 400), '記録がたまると表示されます');
-      expect(weekSentence(404, 400), '睡眠は先週とほぼ同じです');
-      expect(weekSentence(396, 400), '睡眠は先週とほぼ同じです');
+      expect(weekSentence(404, 400), '睡眠はほぼ変わりません');
+      expect(weekSentence(396, 400), '睡眠はほぼ変わりません');
       expect(weekSentence(405, 400), '睡眠が 5 分伸びました');
       expect(weekSentence(395, 400), '睡眠が 5 分短くなりました');
     });
@@ -678,7 +678,7 @@ void main() {
 
       profile.setGender(Gender.male);
       await t.pumpAndSettle();
-      expect(find.text('今週の平均'), findsOneWidget);
+      expect(find.text('7日間の平均'), findsOneWidget);
       await t.tap(find.text('ホーム').last);
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('cycle-card')), findsNothing);
@@ -691,7 +691,8 @@ void main() {
       await t.tap(find.byKey(const ValueKey('cycle-card')));
       await t.pumpAndSettle();
       expect(find.text('今日の記録を消す'), findsOneWidget);
-      expect(find.text('次の生理は 1月9日ごろ'), findsOneWidget);
+      // Today is 10 days after the last start: kept, and not a new cycle.
+      expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
     });
   });
 

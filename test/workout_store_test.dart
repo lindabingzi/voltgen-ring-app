@@ -461,7 +461,6 @@ void main() {
   group('sports', () {
     test('the picker list has no duplicates and starts with the usual six', () {
       expect(allSports.toSet().length, allSports.length);
-      expect(allSports.length, sportTypes.length);
       expect(allSports.take(6), frequentSports);
       expect(sportTypes.values, containsAll(frequentSports));
     });

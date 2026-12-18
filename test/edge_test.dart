@@ -192,7 +192,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('range-week')));
       await t.pumpAndSettle();
-      expect(find.textContaining('今週の平均'), findsOneWidget);
+      expect(find.textContaining('7日間の平均'), findsOneWidget);
       expect(find.textContaining('— 時間 — 分', findRichText: true),
           findsOneWidget);
     }

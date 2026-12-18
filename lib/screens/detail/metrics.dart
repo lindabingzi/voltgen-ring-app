@@ -11,8 +11,9 @@ import '../sleep_screen.dart' show stageMinutes;
 /// Everything the detail pages show for one day.
 ///
 /// Sleep, resting heart rate, HRV and steps come from [RingDevice]. The
-/// other values are fixtures until the ring interface exposes them
-/// (SpO2, skin temperature, stress, calories, distance, blood pressure).
+/// other values (SpO2, skin temperature, stress, calories, distance,
+/// workouts, blood pressure) are fixtures for the demo ring and null for
+/// a real one, until the ring interface exposes them.
 class DayMetrics {
   const DayMetrics({
     required this.day,
@@ -38,13 +39,27 @@ class DayMetrics {
   final double? tempDelta, distanceKm;
 }
 
+/// Only the demo ring has fixtures. A real ring shows what it measured.
+bool _demo(RingDevice ring) => ring is MockRingDevice;
+
+/// False for a value a real ring has no source for yet.
+bool hasSource(RingDevice ring, Metric m) =>
+    _demo(ring) ||
+    m == Metric.sleep ||
+    m == Metric.rhr ||
+    m == Metric.hrv ||
+    m == Metric.steps;
+
+/// The hour-by-hour day view is drawn from fixtures.
+bool hasHourly(RingDevice ring, Metric m) => _demo(ring) && m.intraday;
+
 /// Loads [n] days ending with [last].
 Future<List<DayMetrics>> loadMetrics(
   RingDevice ring,
   DateTime last,
   int n,
 ) async {
-  final fixture = ring is MockRingDevice;
+  final fixture = _demo(ring);
   final days = [
     for (var i = n - 1; i >= 0; i--)
       DateTime(last.year, last.month, last.day - i),
@@ -80,6 +95,18 @@ DayMetrics _fromSummary(DailySummary s, DateTime? anchor) {
       hrv += (_wave(s.day, 4, 2) - _wave(anchor, 4, 2)).round();
     }
   }
+  // A real ring: nothing is made up.
+  if (anchor == null) {
+    return DayMetrics(
+      day: s.day,
+      bedtime: night?.bedtime,
+      sleepMin: night?.asleepMinutes,
+      deepMin: night == null ? null : stageMinutes(night)[SleepStage.deep],
+      rhr: rhr,
+      hrv: hrv,
+      steps: steps,
+    );
+  }
   final st = steps ?? 0;
   return DayMetrics(
     day: s.day,
@@ -108,7 +135,8 @@ DayMetrics _fromSummary(DailySummary s, DateTime? anchor) {
   );
 }
 
-/// Hour-by-hour values for one day (fixture until the ring bridge lands).
+/// Hour-by-hour values for one day (fixture, demo ring only: see
+/// [hasHourly]).
 List<int> hourlyHeartRate(int rhr) => [
   for (var h = 0; h < 24; h++)
     rhr + (h < 6 ? h % 3 : (h < 9 ? 8 + h : 14 + (h * 7) % 13)),

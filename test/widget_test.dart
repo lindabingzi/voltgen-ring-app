@@ -130,7 +130,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('range-week')));
     await tester.pumpAndSettle();
     expect(find.text('12月6日 – 12月12日'), findsOneWidget);
-    expect(find.text('今週の平均'), findsOneWidget);
+    expect(find.text('7日間の平均'), findsOneWidget);
     expect(find.text('ひと晩の流れ'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('range-month')));
     await tester.pumpAndSettle();
@@ -209,7 +209,9 @@ void main() {
     expect(find.text('リラックスの時間 ・ 1 分'), findsOneWidget);
     await tester.tap(find.text('閉じる'));
     await tester.pumpAndSettle();
-    expect(find.text('はじめる'), findsOneWidget);
+    // Back on the tab, as after 運動を記録.
+    expect(find.text('はじめる'), findsNothing);
+    expect(find.text('最近の運動'), findsOneWidget);
   });
 
   test('interval summary counts brisk rounds walked', () {
@@ -353,15 +355,29 @@ void main() {
       // Days ahead cannot be recorded.
       s.toggle(DateTime(2026, 12, 20), today: today);
       expect(s.isRecorded(DateTime(2026, 12, 20)), isFalse);
-      // The period came early: the count restarts from that day.
+      // Days 9 and 10 after the start are too close to be a new cycle:
+      // the count goes on from the same start.
       s.toggle(DateTime(2026, 12, 11), today: today);
       s.toggle(today, today: today);
-      expect(s.info.lastStart, DateTime(2026, 12, 11));
-      expect(s.info.dayOn(today), 2);
-      expect(s.info.nextStart(today), DateTime(2027, 1, 8));
+      expect(s.info.lastStart, DateTime(2026, 12, 2));
+      expect(s.info.dayOn(today), 11);
+      expect(s.info.nextStart(today), DateTime(2026, 12, 30));
+      s.toggle(DateTime(2026, 12, 11), today: today);
+      s.toggle(today, today: today);
+      // The period came early, 17 days after the last: the count restarts
+      // from that day.
+      final later = DateTime(2026, 12, 20);
+      final e = CycleStore(cycle, today: later);
+      e.toggle(DateTime(2026, 12, 19), today: later);
+      e.toggle(later, today: later);
+      expect(e.info.lastStart, DateTime(2026, 12, 19));
+      expect(e.info.dayOn(later), 2);
+      // One cycle of 17 days against her usual 28: (28 × 2 + 17) / 3.
+      expect(e.info.nextStart(later), DateTime(2027, 1, 12));
       // Taking the days back restores the earlier estimate.
-      s.toggle(DateTime(2026, 12, 11), today: today);
-      s.toggle(today, today: today);
+      e.toggle(DateTime(2026, 12, 19), today: later);
+      e.toggle(later, today: later);
+      expect(e.info.lastStart, DateTime(2026, 12, 2));
       expect(s.info.lastStart, DateTime(2026, 12, 2));
       // Usual lengths stay within sensible bounds.
       s.setCycleLength(30);
@@ -417,18 +433,19 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('cycle-today')));
       await tester.tap(find.text('今日、生理がきた'));
       await tester.pumpAndSettle();
-      expect(find.text('生理中'), findsOneWidget);
+      // Ten days after the last start: recorded, but not a new cycle.
       expect(find.text('今日の記録を消す'), findsOneWidget);
+      expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
       await tester.tap(find.text('今日の記録を消す'));
       await tester.pumpAndSettle();
       expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
 
-      // A tap on a past day records it.
-      await tester.ensureVisible(find.byKey(const ValueKey('cycle-day-12-10')));
-      await tester.tap(find.byKey(const ValueKey('cycle-day-12-10')));
+      // A tap on a past day records it: the period began a day earlier.
+      await tester.ensureVisible(find.byKey(const ValueKey('cycle-day-12-1')));
+      await tester.tap(find.byKey(const ValueKey('cycle-day-12-1')));
       await tester.pumpAndSettle();
-      expect(find.text('次の生理は 1月7日ごろ'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('cycle-day-12-10')));
+      expect(find.text('次の生理は 12月29日ごろ'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('cycle-day-12-1')));
       await tester.pumpAndSettle();
       expect(find.text('次の生理は 12月30日ごろ'), findsOneWidget);
 
@@ -505,7 +522,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('マイページ'));
       await tester.pumpAndSettle();
-      expect(find.text('準備中'), findsOneWidget); // リングの操作
+      expect(find.text('準備中'), findsNothing); // リング opens its page
+      expect(find.text('リング'), findsOneWidget);
       await tester.tap(find.text('アカウント'));
       await tester.pumpAndSettle();
       expect(find.text('ログイン方法'), findsOneWidget);
@@ -562,10 +580,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('ホーム'));
       await tester.pumpAndSettle();
-      expect(find.text('今週の平均'), findsNothing);
+      expect(find.text('7日間の平均'), findsNothing);
       await tester.tap(find.text('睡眠').last);
       await tester.pumpAndSettle();
-      expect(find.text('今週の平均'), findsOneWidget);
+      expect(find.text('7日間の平均'), findsOneWidget);
     });
 
     test('a long period in a short cycle leaves no empty phase', () {
@@ -585,7 +603,7 @@ void main() {
       expect(nightSentence(300), '少し短めの夜でした。');
       expect(weekSentence(400, 382), '睡眠が 18 分伸びました');
       expect(weekSentence(380, 400), '睡眠が 20 分短くなりました');
-      expect(weekSentence(400, 398), '睡眠は先週とほぼ同じです');
+      expect(weekSentence(400, 398), '睡眠はほぼ変わりません');
       expect(weekSentence(0, 398), '記録がたまると表示されます');
     });
 
@@ -598,7 +616,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('今週のまとめ'));
       await tester.pumpAndSettle();
-      expect(find.text('今週の平均'), findsOneWidget);
+      expect(find.text('7日間の平均'), findsOneWidget);
     });
   });
 }

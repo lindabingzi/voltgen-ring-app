@@ -21,9 +21,17 @@ import com.oudmon.ble.base.communication.Constants
 import com.oudmon.ble.base.communication.ICommandResponse
 import com.oudmon.ble.base.communication.LargeDataHandler
 import com.oudmon.ble.base.communication.entity.BleStepDetails
+import com.oudmon.ble.base.communication.entity.StartEndTimeEntity
+import com.oudmon.ble.base.communication.req.BaseReqCmd
+import com.oudmon.ble.base.communication.req.BloodOxygenSettingReq
+import com.oudmon.ble.base.communication.req.BpSettingReq
 import com.oudmon.ble.base.communication.req.DeviceSupportReq
+import com.oudmon.ble.base.communication.req.HeartRateSettingReq
+import com.oudmon.ble.base.communication.req.HrvSettingReq
+import com.oudmon.ble.base.communication.req.PressureSettingReq
 import com.oudmon.ble.base.communication.req.SetTimeReq
 import com.oudmon.ble.base.communication.req.SimpleKeyReq
+import com.oudmon.ble.base.communication.rsp.BaseRspCmd
 import com.oudmon.ble.base.communication.rsp.BatteryRsp
 import com.oudmon.ble.base.communication.rsp.DeviceSupportFunctionRsp
 import com.oudmon.ble.base.communication.rsp.HRVRsp
@@ -43,7 +51,8 @@ import io.flutter.plugin.common.MethodChannel
  * Channel contract (see lib/ring/qc_ring_device.dart):
  *   methods  jp.voltgen/ring         requestPermission, scan, stopScan, connect{id},
  *                                    forget, boundId, battery, sleep{dayIndex},
- *                                    steps{dayIndex}, heartRate{dayIndex}, hrv{dayIndex}
+ *                                    steps{dayIndex}, heartRate{dayIndex}, hrv{dayIndex},
+ *                                    setMonitor{kind, enabled, intervalMinutes?}
  *   events   jp.voltgen/ring/events  {type: link|battery|scan, ...}
  *
  * Sleep segments are sent raw ({start, end: unix seconds, type: SDK code});
@@ -64,6 +73,13 @@ object RingBridge {
     private const val INIT_DELAY_MS = 600L
     private const val COMMAND_TIMEOUT_MS = 15_000L
 
+    /**
+     * How long one handshake command may stay unanswered. The SDK itself drops
+     * a command after 15 s (BleOperateManager.getDefaultTimeoutMs, COMMAND) and
+     * then never calls back, so this is a little longer.
+     */
+    private const val HANDSHAKE_STEP_MS = 16_000L
+
     private val main = Handler(Looper.getMainLooper())
     private lateinit var app: Application
     private var activity: Activity? = null
@@ -71,6 +87,10 @@ object RingBridge {
     private var pendingPermission: MethodChannel.Result? = null
     private var ready = false
     private var deviceName: String? = null
+
+    /** Counts handshakes; an answer or timer of an older one is ignored. */
+    private var handshakeRun = 0
+    private var handshakeTimer: Runnable? = null
 
     /** Address of the ring the SDK reports as linked. */
     private var linkedId: String? = null
@@ -126,6 +146,7 @@ object RingBridge {
                 // Commands wait for onServiceDiscovered.
                 emitLink("connecting")
             } else {
+                cancelHandshake()
                 ready = false
                 linkedId = null
                 emitLink("disconnected")
@@ -135,24 +156,66 @@ object RingBridge {
 
     fun onServiceDiscovered() {
         LargeDataHandler.getInstance().initEnable()
-        main.postDelayed({ handshake() }, INIT_DELAY_MS)
+        main.post {
+            cancelHandshake()
+            val run = handshakeRun
+            main.postDelayed({ if (run == handshakeRun) handshake(retry = true) }, INIT_DELAY_MS)
+        }
     }
 
-    /** Time sync, then capabilities, then bind ack, one at a time. */
-    private fun handshake() {
+    /** Ends the wait of a handshake that is under way. Main thread. */
+    private fun cancelHandshake() {
+        handshakeRun++
+        handshakeTimer?.let { main.removeCallbacks(it) }
+        handshakeTimer = null
+    }
+
+    /**
+     * Time sync, then capabilities, then bind ack, one at a time. Main thread.
+     *
+     * A command the ring does not answer never calls back, so each of the two
+     * waits is timed. The first silence starts the handshake once more; the
+     * second lets the ring go and reports disconnected, so the status does
+     * not stay on connecting.
+     */
+    private fun handshake(retry: Boolean) {
+        cancelHandshake()
+        val run = handshakeRun
+        val silent = Runnable {
+            if (run != handshakeRun) return@Runnable
+            if (retry) {
+                handshake(retry = false)
+            } else {
+                cancelHandshake()
+                ready = false
+                linkedId = null
+                // Keeps the bond; a later connect starts from a clean link.
+                BleOperateManager.getInstance().disconnect()
+                emitLink("disconnected")
+            }
+        }
+        handshakeTimer = silent
+        main.postDelayed(silent, HANDSHAKE_STEP_MS)
         val cmd = CommandHandle.getInstance()
         cmd.executeReqCmd(SetTimeReq(1), ICommandResponse<SetTimeRsp> {
-            cmd.executeReqCmd(
-                DeviceSupportReq.getReadInstance(),
-                ICommandResponse<DeviceSupportFunctionRsp> { rsp ->
-                    if (rsp.supportBlePair) BleOperateManager.getInstance().bleCreateBond()
-                    cmd.executeReqCmd(SimpleKeyReq(Constants.CMD_BIND_SUCCESS), null)
-                    main.post {
-                        ready = true
-                        emitLink("connected")
-                    }
-                },
-            )
+            main.post {
+                if (run != handshakeRun) return@post
+                main.removeCallbacks(silent)
+                main.postDelayed(silent, HANDSHAKE_STEP_MS)
+                cmd.executeReqCmd(
+                    DeviceSupportReq.getReadInstance(),
+                    ICommandResponse<DeviceSupportFunctionRsp> { rsp ->
+                        main.post {
+                            if (run != handshakeRun) return@post
+                            cancelHandshake()
+                            if (rsp.supportBlePair) BleOperateManager.getInstance().bleCreateBond()
+                            cmd.executeReqCmd(SimpleKeyReq(Constants.CMD_BIND_SUCCESS), null)
+                            ready = true
+                            emitLink("connected")
+                        }
+                    },
+                )
+            }
         })
     }
 
@@ -178,20 +241,27 @@ object RingBridge {
                 }
                 main.removeCallbacks(scanStop)
                 BleScannerHelper.getInstance().stopScan(app)
-                if (ready && id.equals(linkedId, ignoreCase = true)) {
+                if (id.equals(linkedId, ignoreCase = true) &&
+                    BleOperateManager.getInstance().isConnected
+                ) {
                     // The SDK ignores a connect to the ring it already holds and
-                    // sends no callback, so Dart would wait on "connecting" for good.
-                    emitLink("connected")
+                    // sends no callback (BleBaseControl.shouldReuseSameDeviceConnectRequest),
+                    // so Dart would wait on "connecting" for good. A handshake under
+                    // way is left to finish: cancelling it here would leave the ring
+                    // linked but never ready.
+                    emitLink(if (ready) "connected" else "connecting")
                     result.success(null)
                     return
                 }
                 // Another ring may still be linked; its reads must not pass for this one.
+                cancelHandshake()
                 ready = false
                 emitLink("connecting")
                 BleOperateManager.getInstance().connectDirectly(id)
                 result.success(null)
             }
             "forget" -> {
+                cancelHandshake()
                 ready = false
                 linkedId = null
                 deviceName = null
@@ -206,6 +276,7 @@ object RingBridge {
             "steps" -> withReady(result) { steps(call.argument<Int>("dayIndex") ?: 0, result) }
             "heartRate" -> withReady(result) { heartRate(call.argument<Int>("dayIndex") ?: 0, result) }
             "hrv" -> withReady(result) { hrv(call.argument<Int>("dayIndex") ?: 0, result) }
+            "setMonitor" -> withReady(result) { setMonitor(call, result) }
             else -> result.notImplemented()
         }
     }
@@ -341,6 +412,49 @@ object RingBridge {
 
                 override fun onError(code: Int, message: String?) {
                     once.error("hrv_$code", message ?: "hrv read failed")
+                }
+            },
+        )
+    }
+
+    /**
+     * Switches one scheduled measurement. Heart rate and blood pressure carry an
+     * interval in minutes (one byte); SpO2, HRV and stress only switch. Blood
+     * pressure is set for the whole day. The ring's answer to a write carries no
+     * values (MixtureRsp reads them for a read only), only whether it accepted.
+     */
+    private fun setMonitor(call: MethodCall, result: MethodChannel.Result) {
+        val kind = call.argument<String>("kind")
+        val enabled = call.argument<Boolean>("enabled")
+        val minutes = call.argument<Int>("intervalMinutes")
+        if (kind == null || enabled == null) {
+            result.error("bad_args", "kind and enabled are required", null)
+            return
+        }
+        val timed = kind == "heartRate" || kind == "bp"
+        if (timed && (minutes == null || minutes < 1 || minutes > 255)) {
+            result.error("bad_args", "intervalMinutes must be 1 to 255", null)
+            return
+        }
+        val req: BaseReqCmd = when (kind) {
+            "heartRate" -> HeartRateSettingReq.getWriteInstance(enabled, minutes ?: 0)
+            "spo2" -> BloodOxygenSettingReq.getWriteInstance(enabled)
+            "hrv" -> HrvSettingReq.getWriteInstance(enabled)
+            "stress" -> PressureSettingReq.getWriteInstance(enabled)
+            "bp" -> BpSettingReq.getWriteInstance(enabled, StartEndTimeEntity(0, 0, 23, 59), minutes ?: 0)
+            else -> {
+                result.error("unsupported", "no ring setting for $kind", null)
+                return
+            }
+        }
+        val once = Once(result)
+        CommandHandle.getInstance().executeReqCmd(
+            req,
+            ICommandResponse<BaseRspCmd> { rsp ->
+                if (rsp.getStatus() == BaseRspCmd.RESULT_OK) {
+                    once.success(null)
+                } else {
+                    once.error("refused", "ring refused $kind")
                 }
             },
         )

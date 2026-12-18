@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../device_auth.dart';
+import '../privacy_cover.dart';
 import '../ring/cycle.dart';
 import '../ring/cycle_store.dart';
 import '../theme/look.dart';
@@ -55,13 +58,13 @@ class CycleCard extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                    '${phase.label} ・ ${cycle.dayOn(today)} 日目',
+                                    '${phaseLabel(cycle, today)} ・ ${cycle.dayOn(today)} 日目',
                                     style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: Tk.cycleDeep)),
                                 const SizedBox(height: 4),
-                                Text(phase.note,
+                                Text(phaseLine(cycle, today),
                                     style: const TextStyle(fontSize: 15)),
                               ],
                             ),
@@ -98,17 +101,66 @@ class _CycleScreenState extends State<CycleScreen>
   bool _noPasscode = false;
 
   CycleStore get store => widget.store;
-  DateTime get today => widget.today;
+
+  /// The page is a route of its own and is not rebuilt when the app's
+  /// day changes, so it counts the days since it was opened itself.
+  late DateTime _openedOn = clock.now();
+  Timer? _midnight;
+
+  DateTime get today {
+    final t = widget.today;
+    final n = CycleInfo.daysBetween(_openedOn, clock.now());
+    return n <= 0 ? t : DateTime(t.year, t.month, t.day + n, t.hour, t.minute);
+  }
+
+  /// Wakes the page just after the next midnight.
+  void _arm() {
+    _midnight?.cancel();
+    final now = clock.now();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
+      if (mounted) setState(_follow);
+      _arm();
+    });
+  }
+
+  /// Month of the day the page last showed as today.
+  late DateTime _todayMonth =
+      DateTime(widget.today.year, widget.today.month);
+
+  /// A calendar on today's month moves on with today; a month she went
+  /// to herself stays.
+  void _follow() {
+    final m = DateTime(today.year, today.month);
+    if (m == _todayMonth) return;
+    if (_month == _todayMonth) _month = m;
+    _todayMonth = m;
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _arm();
+    store.addListener(_secure);
+    _secure();
+  }
+
+  /// Keeps a private page out of the app switcher and screenshots.
+  void _secure() => setSecureScreen(store.lock || store.hideOnHome);
+
+  @override
+  void didUpdateWidget(CycleScreen old) {
+    super.didUpdateWidget(old);
+    if (old.today != widget.today) _openedOn = clock.now();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
+    store.removeListener(_secure);
+    setSecureScreen(false);
     super.dispose();
   }
 
@@ -121,16 +173,38 @@ class _CycleScreenState extends State<CycleScreen>
     if (state == AppLifecycleState.paused && _open && store.lock) {
       setState(() => _open = false);
     }
+    if (state == AppLifecycleState.resumed) {
+      // The day may have changed while the app was away.
+      setState(() {
+        _arm();
+        _follow();
+      });
+      if (_noPasscode) _recheck();
+    }
   }
+
+  /// Back from the device settings: a passcode may be there now.
+  Future<void> _recheck() async {
+    if (!await deviceAuthAvailable() || !mounted) return;
+    setState(() => _noPasscode = false);
+  }
+
+  /// A prompt is up; a second tap must not ask again.
+  bool _asking = false;
 
   /// Never opens on a plain tap: without a callback from the store the
   /// device prompt is asked directly. An error counts as refused.
   Future<void> _unlock() async {
+    if (_asking) return;
+    _asking = true;
     var ok = false;
     try {
       ok = await (store.authenticate?.call() ??
           deviceAuthenticate(reason: cycleUnlockReason));
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      _asking = false;
+    }
     final none = !ok && !await deviceAuthAvailable();
     if (!mounted) return;
     setState(() {
@@ -270,7 +344,8 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final day = cycle.dayOn(today);
-    final phase = cycle.phaseOn(today);
+    final late = cycle.lateDays(today) > 0;
+    final label = phaseLabel(cycle, today);
     const look = Look.soft;
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
@@ -281,7 +356,7 @@ class _Hero extends StatelessWidget {
       ),
       child: Column(children: [
         Semantics(
-          label: '周期 $day 日目、${phase.label}',
+          label: '周期 $day 日目、$label',
           child: SizedBox(
             width: 196,
             height: 196,
@@ -296,7 +371,7 @@ class _Hero extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child:
                           Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(phase.label,
+                    Text(label,
                         style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -321,18 +396,31 @@ class _Hero extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        Text(phase.note,
+        Text(phaseLine(cycle, today),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 6),
-        Text(nextLine(cycle, today, spread),
-            style: const TextStyle(fontSize: 13, color: Tk.grey1)),
+        // Late: the count above is the whole message.
+        if (!late) ...[
+          const SizedBox(height: 6),
+          Text(nextLine(cycle, today, spread),
+              style: const TextStyle(fontSize: 13, color: Tk.grey1)),
+        ],
       ]),
     );
   }
 }
 
 String _md(DateTime d) => '${d.month}月${d.day}日';
+
+/// What today is called. Past the estimated day with no period recorded
+/// it is no longer 生理前: nothing says a period is about to come.
+String phaseLabel(CycleInfo cycle, DateTime today) =>
+    cycle.lateDays(today) > 0 ? '予定日のあと' : cycle.phaseOn(today).label;
+
+/// The one sentence under the label. Late: the count, nothing else.
+String phaseLine(CycleInfo cycle, DateTime today) => cycle.lateDays(today) > 0
+    ? nextLine(cycle, today, 0)
+    : cycle.phaseOn(today).note;
 
 /// One line about the next period: a day when her cycle is steady, a
 /// span when it moves, and a plain count when it is late.
@@ -459,7 +547,7 @@ class _Calendar extends StatelessWidget {
   }
 
   Widget _cell(int d, int days) {
-    if (d < 1 || d > days) return const SizedBox(height: 42);
+    if (d < 1 || d > days) return const SizedBox(height: 44);
     final date = DateTime(month.year, month.month, d);
     final isToday = date == DateTime(today.year, today.month, today.day);
     final recorded = store.isRecorded(date);
@@ -476,7 +564,7 @@ class _Calendar extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: ahead ? null : () => store.toggle(date, today: today),
         child: SizedBox(
-          height: 42,
+          height: 44,
           child: Center(
             child: Container(
               width: 34,

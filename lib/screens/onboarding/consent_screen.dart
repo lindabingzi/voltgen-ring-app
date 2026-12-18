@@ -87,14 +87,16 @@ class _ConsentScreenState extends State<ConsentScreen> {
         ]),
         const SizedBox(height: 16),
         Semantics(
+          label: '健康データの保存と分析に同意する',
+          excludeSemantics: true,
           checked: _agreed,
           enabled: true,
           onTap: () => setState(() => _agreed = !_agreed),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _agreed = !_agreed),
-            child: SizedBox(
-              height: 48,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
               child: Row(
                 children: [
                   AnimatedContainer(
@@ -160,7 +162,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
               : _done
                   ? '記録を\n同期しました'
                   : '記録を\n同期しています',
-          lead: 'アプリを閉じても、次に開いたときに続きから保存します。',
+          lead: 'アプリを閉じても、次に開いたときに続きから同期します。',
         ),
         const Spacer(),
         Center(
@@ -176,14 +178,17 @@ class _ConsentScreenState extends State<ConsentScreen> {
                   color: Tk.ink,
                   backgroundColor: Tk.line,
                 ),
-                Center(
-                  child: Text(
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: FittedBox(
+                    child: Text(
                     '$pct%',
                     style: const TextStyle(
                       fontSize: 40,
                       fontWeight: FontWeight.w700,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
+                  ),
                   ),
                 ),
               ],
@@ -195,10 +200,10 @@ class _ConsentScreenState extends State<ConsentScreen> {
         const _Line('時刻を合わせました', done: true),
         _Line(
           _importFailed
-              ? '次につながったときに保存します'
+              ? '次につながったときに同期します'
               : _done
-                  ? '記録を保存しました'
-                  : '記録を保存しています',
+                  ? '記録を同期しました'
+                  : '記録を同期しています',
           done: _done && !_importFailed,
         ),
       ],

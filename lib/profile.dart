@@ -5,14 +5,21 @@ import 'screens/onboarding/setup_services.dart';
 /// Who is using the app: set by the first-run setup, changed on
 /// マイページ.
 class Profile extends ChangeNotifier {
-  Profile({this.gender, this.signIn, this.ringName, this.setupDone = false});
+  Profile({
+    this.gender,
+    this.signIn,
+    this.ringName,
+    this.setupDone = false,
+    this.healthConsent = false,
+  });
 
   /// Restores what [toJson] wrote; unknown values count as not set.
   factory Profile.fromJson(Map<String, dynamic>? j) => Profile(
         gender: _named(Gender.values, j?['gender']),
         signIn: _named(SignInMethod.values, j?['signIn']),
-        ringName: j?['ringName'] is String ? j!['ringName'] as String : null,
+        ringName: _name(j?['ringName']),
         setupDone: j?['setupDone'] == true,
+        healthConsent: j?['healthConsent'] == true,
       );
 
   Gender? gender;
@@ -24,11 +31,15 @@ class Profile extends ChangeNotifier {
   /// The first-run setup was finished on this phone.
   bool setupDone;
 
+  /// She agreed to 健康データの保存と分析. Changed on マイページ.
+  bool healthConsent;
+
   Map<String, dynamic> toJson() => {
         'gender': gender?.name,
         'signIn': signIn?.name,
         'ringName': ringName,
         'setupDone': setupDone,
+        'healthConsent': healthConsent,
       };
 
   void setGender(Gender g) {
@@ -37,12 +48,51 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
-  void signedIn(SignInMethod method, Gender g, {String? ringName}) {
+  /// A new name from マイページ; null or blank goes back to the ring's own.
+  void setRingName(String? name) {
+    final n = _name(name);
+    if (ringName == n) return;
+    ringName = n;
+    notifyListeners();
+  }
+
+  void setHealthConsent(bool agreed) {
+    if (healthConsent == agreed) return;
+    healthConsent = agreed;
+    notifyListeners();
+  }
+
+  void signedIn(
+    SignInMethod method,
+    Gender g, {
+    String? ringName,
+    bool healthConsent = false,
+  }) {
     signIn = method;
     gender = g;
-    final n = ringName?.trim();
-    if (n != null && n.isNotEmpty) this.ringName = n;
+    // No name this time (あとで, or no ring): an earlier ring's name goes.
+    this.ringName = _name(ringName);
+    this.healthConsent = healthConsent;
     setupDone = true;
+    notifyListeners();
+  }
+
+  /// ログアウト: the setup runs again. The ring is unpaired with it, so
+  /// its name goes; everything else stays.
+  void signOut() {
+    signIn = null;
+    ringName = null;
+    setupDone = false;
+    notifyListeners();
+  }
+
+  /// アカウントを削除: as on a first launch.
+  void clear() {
+    gender = null;
+    signIn = null;
+    ringName = null;
+    setupDone = false;
+    healthConsent = false;
     notifyListeners();
   }
 }
@@ -62,6 +112,12 @@ extension SignInText on SignInMethod {
         SignInMethod.email => 'メールアドレス',
         SignInMethod.phone => '電話番号',
       };
+}
+
+/// A name with something in it, without the spaces around it.
+String? _name(Object? v) {
+  final n = v is String ? v.trim() : '';
+  return n.isEmpty ? null : n;
 }
 
 T? _named<T extends Enum>(List<T> values, Object? name) {

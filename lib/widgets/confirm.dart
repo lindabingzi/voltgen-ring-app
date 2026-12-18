@@ -4,11 +4,28 @@ import '../theme/tokens.dart';
 import 'nav.dart';
 
 /// Asks before a running session is thrown away. True means discard.
-Future<bool> confirmDiscard(BuildContext context) async {
-  final yes = await showDialog<bool>(
+Future<bool> confirmDiscard(BuildContext context) =>
+    confirmAction(context, title: '記録を破棄しますか？', yes: '破棄する', no: '続ける');
+
+/// Asks before the ring is unpaired. True means unpair.
+Future<bool> confirmForget(BuildContext context) =>
+    confirmAction(context, title: 'リングを外しますか？', yes: '外す');
+
+/// Asks before something that cannot be taken back. True means [yes].
+/// [note] is one short line on what happens.
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  String? note,
+  required String yes,
+  String no = 'キャンセル',
+}) async {
+  final ok = await showDialog<bool>(
     context: context,
     builder: (context) => Dialog(
       backgroundColor: Tk.card,
+      // Two five-character buttons side by side on a small phone.
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Tk.rCard),
       ),
@@ -17,16 +34,29 @@ Future<bool> confirmDiscard(BuildContext context) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '記録を破棄しますか？',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
+            if (note != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                note,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: Tk.grey1,
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
                   child: PillButton(
-                    '破棄する',
+                    yes,
                     dark: false,
                     onTap: () => Navigator.of(context).pop(true),
                   ),
@@ -34,7 +64,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
                 const SizedBox(width: 12),
                 Expanded(
                   child: PillButton(
-                    '続ける',
+                    no,
                     onTap: () => Navigator.of(context).pop(false),
                   ),
                 ),
@@ -45,5 +75,5 @@ Future<bool> confirmDiscard(BuildContext context) async {
       ),
     ),
   );
-  return yes ?? false;
+  return ok ?? false;
 }

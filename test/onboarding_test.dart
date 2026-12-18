@@ -300,7 +300,7 @@ void main() {
     expect(f.consent, isFalse);
   });
 
-  testWidgets('done names the ring and the health store', (t) async {
+  testWidgets('done names the ring, and no health store yet', (t) async {
     final f = _flow(ios: false)
       ..account = _newUser
       ..gender = Gender.male
@@ -309,7 +309,7 @@ void main() {
       ..consent = true;
     await _show(t, DoneScreen(flow: f));
     expect(find.text('ルナの準備が\nできました'), findsOneWidget);
-    expect(find.text('ヘルスコネクトに保存'), findsOneWidget);
+    expect(find.text('ヘルスコネクトに保存'), findsNothing);
     await t.tap(find.text('ホームへ'));
     expect(lastResult?.ringName, 'ルナ');
     expect(lastResult?.ringSerial, 'A1F3');

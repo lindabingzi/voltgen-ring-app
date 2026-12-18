@@ -4,10 +4,13 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'device_auth.dart';
+import 'notify/notifier.dart';
+import 'notify/notify_host.dart';
 import 'profile.dart';
 import 'ring/activity.dart';
 import 'ring/cycle.dart';
 import 'ring/cycle_store.dart';
+import 'ring/monitor_sync.dart';
 import 'ring/qc_ring_device.dart';
 import 'ring/qc_ring_setup.dart';
 import 'ring/ring_device.dart';
@@ -20,37 +23,74 @@ import 'screens/onboarding/setup_services.dart';
 import 'screens/settings/settings_state.dart';
 import 'screens/sleep_screen.dart';
 import 'store/app_state.dart';
+import 'store/erase.dart';
 import 'theme/look.dart';
 import 'theme/tokens.dart';
 import 'widgets/tab_icon.dart';
 
 /// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
-/// Setup shows until a ring is bound (sign-in is still the fake one).
+/// Setup shows until it was finished once (sign-in is still the fake
+/// one). A finished setup with no ring bound opens the app: the home
+/// screen says the ring is not connected.
 Future<void> main() async {
-  const real = bool.fromEnvironment('REAL_RING');
   WidgetsFlutterBinding.ensureInitialized();
-  final saved = await AppState.open();
+  // Notifications (lib/notify): the phone's notifier; tests leave it null.
+  appNotifier = PluginNotifier();
+  runApp(await startApp(real: const bool.fromEnvironment('REAL_RING')));
+}
+
+/// What the app shows first: reads what was kept and, with a real ring,
+/// opens it.
+Future<Widget> startApp({
+  required bool real,
+  Future<AppState> Function() openSaved = AppState.open,
+  Future<QcRingDevice> Function() openRing = openQcRing,
+  Future<void> Function() deleteRecords = deleteRecordFiles,
+}) async {
+  final saved = await openSaved();
   final profile = Profile.fromJson(saved[AppState.profileKey]);
   appSettings.restore(saved[AppState.settingsKey]);
   saved.follow(AppState.settingsKey, appSettings, appSettings.toJson);
   if (!real) {
-    runApp(VoltgenApp(
+    return VoltgenApp(
       ring: MockRingDevice(),
       showSetup: !profile.setupDone,
       profile: profile,
       saved: saved,
-    ));
-    return;
+      deleteRecords: deleteRecords,
+    );
   }
-  final ring = await openQcRing();
-  final bound = await ring.boundId();
-  runApp(VoltgenApp(
-    ring: ring,
-    showSetup: !profile.setupDone || bound == null || bound.isEmpty,
-    ringSetup: QcRingSetup(pairing: ring, device: ring),
-    profile: profile,
-    saved: saved,
-  ));
+  // The monitoring settings follow whichever ring is open.
+  MonitorSync? monitors;
+  Future<QcRingDevice> open() async {
+    // Stopped first: the old ring may be gone even when no new one
+    // opens. Not awaited: its stream may never close (see _delete).
+    final old = monitors;
+    monitors = null;
+    if (old != null) unawaited(old.stop());
+    final ring = await openRing();
+    monitors = MonitorSync(ring: ring, settings: appSettings)..start();
+    return ring;
+  }
+
+  // A ring that does not open must not leave the screen blank.
+  Future<Widget> withRing() async {
+    try {
+      return VoltgenApp(
+        ring: await open(),
+        showSetup: !profile.setupDone,
+        profile: profile,
+        saved: saved,
+        deleteRecords: deleteRecords,
+        reopenRing: open,
+      );
+    } catch (e) {
+      debugPrint('start: ring unavailable ($e)');
+      return StartFailed(retry: withRing);
+    }
+  }
+
+  return withRing();
 }
 
 class VoltgenApp extends StatefulWidget {
@@ -65,9 +105,18 @@ class VoltgenApp extends StatefulWidget {
     this.ringSetup,
     this.profile,
     this.saved,
+    this.deleteRecords,
+    this.reopenRing,
   });
   final RingDevice ring;
   final DateTime? now;
+
+  /// アカウントを削除 removes the record files with this. Null where
+  /// there are none (tests, previews).
+  final Future<void> Function()? deleteRecords;
+
+  /// Opens the ring again after [deleteRecords] took its store away.
+  final Future<RingDevice> Function()? reopenRing;
 
   /// What was kept from earlier launches, and where changes are written.
   final AppState? saved;
@@ -98,50 +147,175 @@ class _VoltgenAppState extends State<VoltgenApp> {
     widget.saved?.follow(AppState.profileKey, _profile, _profile.toJson);
   }
 
+  final _nav = GlobalKey<NavigatorState>();
+  late RingDevice _ring = widget.ring;
+
+  /// A ring that can be paired is paired by the setup.
+  RingSetup get _rings {
+    final ring = _ring;
+    return widget.ringSetup ??
+        (ring is RingPairing
+            ? QcRingSetup(pairing: ring as RingPairing, device: ring)
+            : FakeRingSetup());
+  }
+
   // Built once: the setup keeps its answers while the app rebuilds.
-  late final Widget _setup = SetupFlow(
+  late final Widget _setup = _newSetup();
+
+  /// A setup with no answers yet, starting at ようこそ.
+  Widget _newSetup() => SetupFlow(
     auth: widget.auth ?? FakeAuthService(),
-    rings: widget.ringSetup ?? FakeRingSetup(),
+    rings: _rings,
     onDone: (context, result) {
       _profile.signedIn(result.account.method, result.gender,
-          ringName: result.ringName);
-      Navigator.of(context).pushAndRemoveUntil(
-        PageRouteBuilder<void>(
-          transitionDuration: Tk.flowFade,
-          pageBuilder: (_, _, _) => _shell(),
-          transitionsBuilder: (_, a, _, c) =>
-              FadeTransition(opacity: a, child: c),
-        ),
-        (_) => false,
-      );
+          ringName: result.ringName, healthConsent: result.healthConsent);
+      Navigator.of(context).pushAndRemoveUntil(_fade(_shell()), (_) => false);
     },
   ).start();
+
+  static Route<void> _fade(Widget page) => PageRouteBuilder<void>(
+    transitionDuration: Tk.flowFade,
+    pageBuilder: (_, _, _) => page,
+    transitionsBuilder: (_, a, _, c) => FadeTransition(opacity: a, child: c),
+  );
+
+  /// After ログアウト or 削除: every page goes and a new setup starts.
+  void _showSetup() =>
+      _nav.currentState?.pushAndRemoveUntil(_fade(_newSetup()), (_) => false);
+
+  /// The ログアウト or 削除 that is running. The account page can be left
+  /// and opened again meanwhile: a second one waits for the first.
+  Future<void>? _leaving;
+
+  Future<void> _once(Future<void> Function() run) {
+    final running = _leaving;
+    if (running != null) return running;
+    final next = run();
+    _leaving = next;
+    next.whenComplete(() => _leaving = null).ignore();
+    return next;
+  }
+
+  Future<void> _signOut() => _once(_doSignOut);
+
+  /// ログアウト: sign-in and pairing go, so the setup can pair again.
+  /// Records, settings and cycle records stay on the phone.
+  Future<void> _doSignOut() async {
+    final ring = _ring;
+    if (ring is RingPairing) {
+      // A ring that could not be unpaired can still be skipped in setup.
+      try {
+        await (ring as RingPairing).forget();
+      } catch (e) {
+        debugPrint('sign-out: ring not forgotten ($e)');
+      }
+    }
+    _profile.signOut();
+    _showSetup();
+  }
+
+  /// アカウントを削除: see [eraseEverything]. Throws, with the app as it
+  /// was, when something could not be removed.
+  Future<void> _delete() => _once(_doDelete);
+
+  Future<void> _doDelete() async {
+    final ring = _ring;
+    final pairing = ring is RingPairing ? ring as RingPairing : null;
+    try {
+      await eraseEverything(
+        saved: widget.saved,
+        pairing: pairing,
+        deleteRecords: widget.deleteRecords,
+        forgetInMemory: () {
+          _profile.clear();
+          appSettings.restore(const {});
+        },
+      );
+    } catch (_) {
+      // Stopped after the ring was let go: its name must go with it.
+      if (pairing != null) {
+        try {
+          if (await pairing.boundId() == null) _profile.setRingName(null);
+        } catch (e) {
+          debugPrint('delete: binding unknown ($e)');
+        }
+      }
+      rethrow;
+    }
+    // The ring wrote to a file that is gone now: it needs a new store.
+    final reopen = widget.reopenRing;
+    if (reopen != null) {
+      try {
+        // The old one lets go of the channel first; the new one then
+        // listens on it. Its streams may take longer to end, or never
+        // do while a page still listens: that is not waited for.
+        if (ring is QcRingDevice) {
+          unawaited(ring.dispose().catchError((Object e) {
+            debugPrint('delete: old ring not closed ($e)');
+          }));
+        }
+        final next = await reopen();
+        if (mounted) setState(() => _ring = next);
+      } catch (e) {
+        debugPrint('delete: ring not reopened ($e)');
+        // The old ring is closed: nothing may pair through it.
+        _reopenFailed(reopen);
+        return;
+      }
+    }
+    _showSetup();
+  }
+
+  /// アプリを開始できませんでした until a ring opens; then the setup.
+  void _reopenFailed(Future<RingDevice> Function() reopen) {
+    Future<Widget> retry() async {
+      try {
+        final next = await reopen();
+        if (!mounted) return const SizedBox.shrink();
+        setState(() => _ring = next);
+        _showSetup();
+        return const SizedBox.shrink();
+      } catch (e) {
+        debugPrint('delete: ring not reopened ($e)');
+        return StartFailed(retry: retry);
+      }
+    }
+
+    _nav.currentState?.pushAndRemoveUntil(
+        _fade(StartFailed(retry: retry)), (_) => false);
+  }
 
   @override
   void didUpdateWidget(VoltgenApp old) {
     super.didUpdateWidget(old);
+    if (old.ring != widget.ring) _ring = widget.ring;
     if (old.cycle == null && widget.cycle != null && widget.profile == null) {
       _profile.setGender(Gender.female);
     }
   }
 
-  Widget _shell() => widget.now != null
-      ? Shell(
-          ring: widget.ring,
-          today: widget.now!,
-          cycle: widget.cycle,
-          profile: _profile,
-          saved: widget.saved,
-        )
-      : _LiveDay(
-          builder: (today) => Shell(
-            ring: widget.ring,
-            today: today,
-            cycle: widget.cycle,
-            profile: _profile,
-            saved: widget.saved,
-          ),
-        );
+  Widget _shell() {
+    Widget shell(DateTime today) => Shell(
+      ring: _ring,
+      today: today,
+      cycle: widget.cycle,
+      profile: _profile,
+      saved: widget.saved,
+      onSignOut: _signOut,
+      onDelete: _delete,
+      ringSetup: _ring is RingPairing ? _rings : null,
+      onForget: _ring is RingPairing ? (_ring as RingPairing).forget : null,
+      boundId: _ring is RingPairing ? (_ring as RingPairing).boundId : null,
+    );
+    // Notifications (lib/notify): schedules after syncs, opens 今週のまとめ.
+    return NotifyHost(
+      ring: _ring,
+      settings: appSettings,
+      notifier: appNotifier,
+      saved: widget.saved,
+      child: widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +326,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
             (_profile.gender == Gender.female ? Look.soft : Look.standard),
         child: MaterialApp(
           title: 'VOLTGEN',
+          navigatorKey: _nav,
           debugShowCheckedModeBanner: false,
           locale: const Locale('ja'),
           theme: buildTheme(),
@@ -221,9 +396,22 @@ class Shell extends StatefulWidget {
     this.cycle,
     this.profile,
     this.saved,
+    this.onSignOut,
+    this.onDelete,
+    this.ringSetup,
+    this.onForget,
+    this.boundId,
   });
   final RingDevice ring;
   final DateTime today;
+
+  /// Pairing and unpairing from マイページ.
+  final RingSetup? ringSetup;
+  final Future<void> Function()? onForget;
+  final Future<String?> Function()? boundId;
+
+  /// ログアウト and アカウントを削除 on マイページ.
+  final Future<void> Function()? onSignOut, onDelete;
   final CycleInfo? cycle;
   final Profile? profile;
   final AppState? saved;
@@ -300,7 +488,16 @@ class _ShellState extends State<Shell> {
         today: widget.today,
         recent: widget.ring is MockRingDevice ? fixtureWorkouts() : const [],
       ),
-      MeScreen(ring: widget.ring, today: widget.today, profile: _profile),
+      MeScreen(
+        ring: widget.ring,
+        today: widget.today,
+        profile: _profile,
+        onSignOut: widget.onSignOut,
+        onDelete: widget.onDelete,
+        ringSetup: widget.ringSetup,
+        onForget: widget.onForget,
+        boundId: widget.boundId,
+      ),
     ];
     return Scaffold(
       // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is
@@ -323,9 +520,9 @@ class _ShellState extends State<Shell> {
         ],
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xF0FFFFFF),
-          border: Border(top: BorderSide(color: Tk.line, width: .5)),
+        decoration: BoxDecoration(
+          color: Tk.card.withValues(alpha: 240 / 255),
+          border: const Border(top: BorderSide(color: Tk.line, width: .5)),
         ),
         child: SafeArea(
           top: false,
@@ -380,4 +577,79 @@ class _ShellState extends State<Shell> {
       ),
     );
   }
+}
+
+/// Shown when the app could not start (the ring or its store did not
+/// open), so the screen is never left blank.
+class StartFailed extends StatefulWidget {
+  const StartFailed({super.key, required this.retry});
+
+  /// Tries the start again; what it returns replaces this page.
+  final Future<Widget> Function() retry;
+
+  @override
+  State<StartFailed> createState() => _StartFailedState();
+}
+
+class _StartFailedState extends State<StartFailed> {
+  Widget? _app;
+  bool _busy = false;
+
+  Future<void> _retry() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final app = await widget.retry();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (app is! StartFailed) _app = app;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _app ??
+      MaterialApp(
+        title: 'VOLTGEN',
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ja'),
+        theme: buildTheme(),
+        home: Scaffold(
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('アプリを開始できませんでした',
+                      textAlign: TextAlign.center,
+                      style:
+                          TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    button: true,
+                    enabled: !_busy,
+                    child: GestureDetector(
+                      onTap: _retry,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                            color: _busy ? Tk.grey2 : Tk.ink,
+                            borderRadius: BorderRadius.circular(24)),
+                        child: const Text('もう一度試す',
+                            style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

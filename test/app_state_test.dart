@@ -63,6 +63,31 @@ void main() {
     expect(r.monitor(Monitor.spo2), Monitor.spo2.initial);
   });
 
+  test('an interval saved for an on/off-only monitor comes back on', () {
+    final r = AppSettings()
+      ..restore({
+        'monitor': {
+          'spo2': '睡眠中',
+          'hrv': '30 分ごと',
+          'stress': '日中 1 時間ごと',
+          'heartRate': '睡眠中',
+        },
+      });
+    expect(r.monitor(Monitor.spo2), 'オン');
+    expect(r.monitor(Monitor.hrv), 'オン');
+    expect(r.monitor(Monitor.stress), 'オン');
+    // Heart rate never offered 睡眠中: it keeps its default.
+    expect(r.monitor(Monitor.heartRate), Monitor.heartRate.initial);
+    final off = AppSettings()
+      ..restore({
+        'monitor': {'spo2': 'オフ', 'hrv': 'オフ', 'stress': 'オフ'},
+      });
+    for (final m in [Monitor.spo2, Monitor.hrv, Monitor.stress]) {
+      expect(off.monitor(m), 'オフ', reason: m.name);
+      expect(m.options, ['オフ', 'オン']);
+    }
+  });
+
   test('broken values read as never saved', () async {
     final kv = MemoryKeyValues()
       ..values[AppState.profileKey] = '{not json'
@@ -124,4 +149,7 @@ class _Failing implements KeyValues {
   @override
   Future<void> write(String key, String value) async =>
       throw StateError('no disk');
+
+  @override
+  Future<void> clear() async {}
 }

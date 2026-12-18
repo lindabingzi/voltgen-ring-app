@@ -102,12 +102,17 @@ class CycleEstimate {
   /// The shortest and longest cycle the app works with.
   static const minLength = 21, maxLength = 40;
 
+  /// Two starts closer than this are not two cycles. Well under the
+  /// shortest cycle, so an early period still counts; the store uses the
+  /// same number to tell a new period from days of the same one.
+  static const minGap = 15;
+
   static CycleEstimate from(List<DateTime> starts, {required int usual}) {
     final sorted = [...starts]..sort();
     var gaps = [
       for (var i = 1; i < sorted.length; i++)
         CycleInfo.daysBetween(sorted[i - 1], sorted[i]),
-    ].where((g) => g >= 15 && g <= 60).toList();
+    ].where((g) => g >= minGap && g <= 60).toList();
     if (gaps.length >= 3) {
       final m = ([...gaps]..sort())[gaps.length ~/ 2];
       // About double the usual length: a period was not recorded.

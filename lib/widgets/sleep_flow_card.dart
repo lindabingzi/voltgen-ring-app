@@ -14,10 +14,10 @@ class SleepFlowCard extends StatefulWidget {
 
   static const names = ['覚醒', 'レム睡眠', '浅い睡眠', '深い睡眠'];
   static const colors = [
-    Color(0xFFD1D1D6),
+    Tk.sleepAwake,
     Tk.sleepRem,
     Tk.sleepLight,
-    Tk.hrv,
+    Tk.sleepDeep,
   ];
 
   @override
@@ -75,9 +75,11 @@ class _SleepFlowCardState extends State<SleepFlowCard> {
                         shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 8),
-                  Text(SleepFlowCard.names[s.stage.index],
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600)),
+                  Flexible(
+                    child: Text(SleepFlowCard.names[s.stage.index],
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
                   const SizedBox(width: 8),
                   Text('${s.minutes}',
                       style: const TextStyle(

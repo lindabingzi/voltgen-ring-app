@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:voltgen_ring/main.dart';
+import 'package:voltgen_ring/profile.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/models.dart';
@@ -12,10 +13,13 @@ import 'package:voltgen_ring/screens/cycle_screen.dart';
 import 'package:voltgen_ring/screens/detail/all_data_screen.dart';
 import 'package:voltgen_ring/screens/detail/metric_detail_screen.dart';
 import 'package:voltgen_ring/screens/detail/metrics.dart';
+import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
 import 'package:voltgen_ring/screens/settings/data_ai_screen.dart';
+import 'package:voltgen_ring/screens/settings/health_consent_screen.dart';
 import 'package:voltgen_ring/screens/settings/help_screen.dart';
 import 'package:voltgen_ring/screens/settings/monitoring_screen.dart';
 import 'package:voltgen_ring/screens/settings/notify_screen.dart';
+import 'package:voltgen_ring/screens/settings/profile_screens.dart';
 import 'package:voltgen_ring/screens/settings/settings_state.dart';
 
 // Every screen must lay out without overflow on a small phone and with
@@ -48,6 +52,8 @@ void main() {
     'notify': () => MaterialApp(home: NotifyScreen(settings: AppSettings())),
     'help': () => const MaterialApp(home: HelpScreen()),
     'dataAi': () => MaterialApp(home: DataAiScreen(ring: MockRingDevice(), today: today)),
+    'account': () => MaterialApp(home: AccountScreen(profile: Profile(signIn: SignInMethod.email))),
+    'consent': () => MaterialApp(home: HealthConsentScreen(profile: Profile())),
   };
   for (final size in const [Size(320, 568), Size(390, 844)]) {
     for (final scale in const [1.0, 1.3]) {

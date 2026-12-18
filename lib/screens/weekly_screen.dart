@@ -15,11 +15,12 @@ Future<(int, int)> weekAverages(RingDevice ring, DateTime today) async {
   return (averageAsleep(now), averageAsleep(before));
 }
 
-/// One short line: how this week's sleep moved against last week's.
+/// One short line: how the last seven nights moved against the seven
+/// before them. Not calendar weeks, so the line names no 先週.
 String weekSentence(int thisWeek, int lastWeek) {
   if (thisWeek == 0 || lastWeek == 0) return '記録がたまると表示されます';
   final diff = thisWeek - lastWeek;
-  if (diff.abs() < 5) return '睡眠は先週とほぼ同じです';
+  if (diff.abs() < 5) return '睡眠はほぼ変わりません';
   return diff > 0 ? '睡眠が $diff 分伸びました' : '睡眠が ${-diff} 分短くなりました';
 }
 
@@ -120,7 +121,11 @@ class WeeklyScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SleepWeekView(ring: ring, today: today),
+            SyncCount(
+              ring: ring,
+              builder: (_, synced) =>
+                  SleepWeekView(ring: ring, today: today, synced: synced),
+            ),
           ],
         ),
       ),

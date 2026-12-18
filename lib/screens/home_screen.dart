@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/cycle_store.dart';
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
+import '../sync_policy.dart';
 import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/sleep_stage_chart.dart';
 import '../widgets/sub_page.dart';
-import 'detail/all_data_screen.dart';
 import 'detail/metric_detail_screen.dart';
 import 'detail/metrics.dart';
 import 'cycle_screen.dart';
@@ -40,9 +42,11 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver {
   late Future<DailySummary> _summary = widget.ring.summaryFor(widget.today);
   late final Stream<RingStatus> _status = widget.ring.status;
+  late SyncPolicy _sync;
   RingLink? _lastLink;
 
   /// Counts finished syncs, so the weekly line is read again too.
@@ -53,8 +57,33 @@ class _HomeScreenState extends State<HomeScreen> {
   CycleStore? get cycle => widget.cycle;
 
   @override
+  void initState() {
+    super.initState();
+    _sync = SyncPolicy(widget.ring);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sync.dispose();
+    super.dispose();
+  }
+
+  /// Back in the foreground: today's numbers are read from the ring
+  /// again when they are old.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync.resumed();
+  }
+
+  @override
   void didUpdateWidget(HomeScreen old) {
     super.didUpdateWidget(old);
+    if (old.ring != widget.ring) {
+      _sync.dispose();
+      _sync = SyncPolicy(widget.ring);
+    }
     if (old.ring != widget.ring || old.today != widget.today) {
       _summary = widget.ring.summaryFor(widget.today);
     }
@@ -98,7 +127,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? const _NoNightHero()
                       : const SizedBox.shrink(),
             };
-            return ListView(
+            // Pulling down asks the ring; the sync card shows the rest.
+            return RefreshIndicator(
+              color: Tk.ink,
+              backgroundColor: Tk.card,
+              onRefresh: () async => unawaited(_sync.refresh()),
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: [
                 Padding(
@@ -123,7 +158,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (link == RingLink.disconnected)
                         const _OfflineChip()
                       else
-                        _BatteryChip(status),
+                        // The ring reports its battery over a live link
+                        // only; while it is being looked for, the last
+                        // value is old.
+                        _BatteryChip(link == RingLink.connecting
+                            ? null
+                            : status),
                     ],
                   ),
                 ),
@@ -148,6 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       key: ValueKey(_synced), ring: ring, today: today),
                 ],
               ],
+              ),
             );
           },
         ),
@@ -161,7 +202,7 @@ class _OfflineChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 28,
+        constraints: const BoxConstraints(minHeight: 28),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -274,7 +315,7 @@ class _BatteryChip extends StatelessWidget {
     final b = status?.batteryPercent;
     if (b == null) return const SizedBox(height: 28);
     return Container(
-      height: 28,
+      constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.center,
       decoration: BoxDecoration(
@@ -422,8 +463,10 @@ class _StatsCard extends StatelessWidget {
                   MetricDetailScreen(
                       ring: ring, today: today, metric: Metric.rhr))),
           _Stat('HRV', v(s?.hrvMs), 'ms', Tk.hrv,
-              onTap: () =>
-                  pushSub(context, AllDataScreen(ring: ring, today: today))),
+              onTap: () => pushSub(
+                  context,
+                  MetricDetailScreen(
+                      ring: ring, today: today, metric: Metric.hrv))),
           _Stat('歩数', stepsText, '歩', Tk.activity,
               onTap: () => pushSub(
                   context,
@@ -444,7 +487,10 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
+      child: MergeSemantics(
+        child: Semantics(
+        button: true,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Padding(
@@ -489,6 +535,8 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      ),
       ),
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
-import 'setup_flow.dart';
+import 'ring_steps.dart';
 import 'setup_services.dart';
 import 'setup_widgets.dart';
 
@@ -9,7 +9,7 @@ import 'setup_widgets.dart';
 /// has the same height and the same 接続 button; the nearest is outlined.
 class SelectScreen extends StatefulWidget {
   const SelectScreen({super.key, required this.flow, required this.rings});
-  final SetupFlow flow;
+  final RingSteps flow;
   final List<FoundRing> rings;
 
   @override
@@ -21,6 +21,8 @@ class _SelectScreenState extends State<SelectScreen> {
   bool _failed = false;
 
   Future<void> _connect(FoundRing r) async {
+    // Two taps in one frame both reach here; connect once.
+    if (_connecting != null) return;
     setState(() {
       _connecting = r.serial;
       _failed = false;
@@ -45,8 +47,13 @@ class _SelectScreenState extends State<SelectScreen> {
   @override
   Widget build(BuildContext context) {
     return SetupPage(
+      top: widget.flow.top(context),
       children: [
-        const StepHeading(4, 'リングを選ぶ', lead: 'リングの内側に刻印された 4 桁と同じものを選んでください。'),
+        widget.flow.heading(
+          4,
+          'リングを選ぶ',
+          lead: 'リングの内側に刻印された 4 桁と同じものを選んでください。',
+        ),
         const Spacer(),
         for (final (i, r) in widget.rings.indexed) ...[
           if (i > 0) const SizedBox(height: 10),
@@ -152,13 +159,16 @@ class _RingRow extends StatelessWidget {
                           color: highlight ? Colors.white : Tk.ink,
                         ),
                       )
-                    : Text(
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
                         '接続',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: highlight ? Colors.white : Tk.ink,
                         ),
+                      ),
                       ),
               ),
             ),

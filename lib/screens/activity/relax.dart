@@ -63,7 +63,8 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
                             onTap: () => setState(() => _minutes = m),
                             child: AnimatedContainer(
                               duration: Tk.tabFade,
-                              height: 48,
+                              constraints:
+                                  const BoxConstraints(minHeight: 48),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: m == _minutes ? Tk.ink : Tk.card,
@@ -71,6 +72,7 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
                               ),
                               child: Text(
                                 '$m 分',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
@@ -87,10 +89,9 @@ class _RelaxStartScreenState extends State<RelaxStartScreen> {
               const Spacer(),
               PillButton(
                 'はじめる',
-                onTap: () => Navigator.of(context).push(
-                  fadeRoute<void>(
-                    RelaxSessionScreen(total: Duration(minutes: _minutes)),
-                  ),
+                onTap: () => openSession(
+                  context,
+                  RelaxSessionScreen(total: Duration(minutes: _minutes)),
                 ),
               ),
             ],
@@ -122,10 +123,10 @@ class _BreathPainter extends CustomPainter {
     final r = size.width / 2 * (.56 + .38 * t);
     final shader = const SweepGradient(
       colors: [
-        Color(0xFF6E6AF0),
-        Color(0xFFC9A8FF),
-        Color(0xFF64D2FF),
-        Color(0xFF6E6AF0),
+        Tk.sleepDeep,
+        Tk.sleepLight,
+        Tk.sleepRem,
+        Tk.sleepDeep,
       ],
       transform: GradientRotation(-math.pi / 2),
     ).createShader(Rect.fromCircle(center: c, radius: r));
@@ -200,6 +201,8 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
 
   void _finish() {
     _tick?.cancel();
+    // Left with back just before the end: the page is only fading out.
+    if (ModalRoute.of(context)?.isCurrent == false) return;
     Navigator.of(
       context,
     ).pushReplacement(fadeRoute<void>(RelaxResultScreen(done: widget.total)));
@@ -254,29 +257,33 @@ class _RelaxSessionScreenState extends State<RelaxSessionScreen>
                 ],
               ),
             ),
-            Semantics(
-              button: true,
-              child: GestureDetector(
-                onTap: () {
-                  _tick?.cancel();
-                  Navigator.of(context).pop();
-                },
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF3A3A3C)),
-                  ),
-                  child: const Text(
-                    'おわる',
-                    style: TextStyle(fontSize: 15, color: Tk.grey3),
+            // Inset like the buttons of the other sessions.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Semantics(
+                button: true,
+                child: GestureDetector(
+                  onTap: () {
+                    _tick?.cancel();
+                    Navigator.of(context).pop();
+                  },
+                  child: Container(
+                    key: const ValueKey('relax-end'),
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: Tk.grey1),
+                    ),
+                    child: const Text(
+                      'おわる',
+                      style: TextStyle(fontSize: 15, color: Tk.grey3),
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
           ],
         ),
       ),

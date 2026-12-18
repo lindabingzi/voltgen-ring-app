@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../ring/models.dart';
 import '../../ring/ring_device.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
@@ -30,12 +31,20 @@ class MetricDetailScreen extends StatefulWidget {
 }
 
 class _MetricDetailScreenState extends State<MetricDetailScreen> {
-  late final Future<List<DayMetrics>> _days = loadMetrics(
-    widget.ring,
-    widget.today,
+  late final Future<List<DayMetrics>> _days = _load();
+
+  /// One day that cannot be read counts as a day without a record, so it
+  /// does not blank the page.
+  Future<List<DayMetrics>> _load() async {
     // Six calendar months are 184 days at most.
-    184,
-  );
+    const n = 184;
+    try {
+      return await loadMetrics(widget.ring, widget.today, n);
+    } catch (_) {
+      return loadMetrics(_EmptyOnError(widget.ring), widget.today, n);
+    }
+  }
+  late final bool _hourly = hasHourly(widget.ring, widget.metric);
   late DetailRange _range =
       widget.initial ??
       (widget.metric == Metric.rhr ? DetailRange.day : DetailRange.week);
@@ -43,6 +52,9 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final k = widget.metric;
+    if (!hasSource(widget.ring, k)) {
+      return SubPage(title: k.label, children: const [_SoonCard()]);
+    }
     final ranges = [
       if (k.intraday) DetailRange.day,
       DetailRange.week,
@@ -70,7 +82,12 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
             ),
             const SizedBox(height: 12),
             if (days != null) ...[
-              _ChartCard(metric: k, range: _range, days: days),
+              _ChartCard(
+                metric: k,
+                range: _range,
+                days: days,
+                hourly: _hourly,
+              ),
               ..._extras(k, days),
             ],
           ],
@@ -103,6 +120,8 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
             const SizedBox(height: 12),
             _TextCard('歩数と眠り', '8,000 歩を超えた日は、深い睡眠が平均 $ins 分長くなっています。'),
           ],
+          // A real ring gives neither yet: no rows of dashes.
+          if (hasSource(widget.ring, Metric.kcal)) ...[
           const SizedBox(height: 12),
           RowGroup([
             for (final m in [Metric.kcal, Metric.distance])
@@ -115,6 +134,7 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
                 ),
               ),
           ]),
+          ],
           const FootNote('歩数は、手の動きから数えた目安です。'),
         ];
       case Metric.kcal:
@@ -125,6 +145,27 @@ class _MetricDetailScreenState extends State<MetricDetailScreen> {
         return const [FootNote('推定した参考値です。医療機器ではありません。')];
       default:
         return const [];
+    }
+  }
+}
+
+/// Reads through to [ring]; a day that throws comes back empty.
+class _EmptyOnError implements RingDevice {
+  const _EmptyOnError(this.ring);
+  final RingDevice ring;
+
+  @override
+  Stream<RingStatus> get status => ring.status;
+
+  @override
+  Future<void> sync() => ring.sync();
+
+  @override
+  Future<DailySummary> summaryFor(DateTime day) async {
+    try {
+      return await ring.summaryFor(day);
+    } catch (_) {
+      return DailySummary(day: day);
     }
   }
 }
@@ -148,10 +189,15 @@ class _ChartCard extends StatelessWidget {
     required this.metric,
     required this.range,
     required this.days,
+    this.hourly = true,
   });
   final Metric metric;
   final DetailRange range;
   final List<DayMetrics> days;
+
+  /// False when there are no hour-by-hour values: the day view is the
+  /// number alone.
+  final bool hourly;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +215,7 @@ class _ChartCard extends StatelessWidget {
         caption = '今日の${k.label}';
         shown = [today];
         final v = k.value(today)?.round();
-        bars = v == null
+        bars = v == null || !hourly
             ? List.filled(24, null)
             : (k == Metric.rhr ? hourlyHeartRate(v) : hourlySteps(v));
         labels = [for (var h = 0; h < 24; h++) h % 6 == 0 ? '$h時' : ''];
@@ -260,18 +306,39 @@ class _ChartCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            BarChart(
-              values: bars,
-              labels: labels,
-              color: k.color,
-              zeroBased: k.zeroBased || range == DetailRange.day,
-            ),
+            if (hourly || range != DetailRange.day) ...[
+              const SizedBox(height: 16),
+              BarChart(
+                values: bars,
+                labels: labels,
+                color: k.color,
+                zeroBased: k.zeroBased || range == DetailRange.day,
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+/// A value the ring gives nothing for yet.
+class _SoonCard extends StatelessWidget {
+  const _SoonCard();
+
+  @override
+  Widget build(BuildContext context) => const CardBox(
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+      child: Center(
+        child: Text(
+          'この項目は準備中です',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ),
+  );
 }
 
 class _TextCard extends StatelessWidget {
@@ -361,7 +428,8 @@ class BarChart extends StatelessWidget {
         if (hasLabels) ...[
           const SizedBox(height: 6),
           SizedBox(
-            height: 16,
+            // One line of 11 px labels, at the user's text size.
+            height: MediaQuery.textScalerOf(context).scale(16),
             child: Row(
               children: [
                 for (var i = 0; i < labels.length; i++) ...[
@@ -369,7 +437,7 @@ class BarChart extends StatelessWidget {
                   Expanded(
                     child: OverflowBox(
                       minWidth: 0,
-                      maxWidth: 48,
+                      maxWidth: MediaQuery.textScalerOf(context).scale(48),
                       child: Text(
                         labels[i],
                         textAlign: TextAlign.center,

@@ -326,7 +326,7 @@ void main() {
     test('sport search: kana, spaces, case', () {
       const all = [...frequentSports, 'HIIT'];
       expect(filterSports(all, 'らん'), ['ランニング']);
-      expect(filterSports(all, 'きんりょく'), isEmpty);
+      expect(filterSports(all, 'きんりょく'), ['筋力トレーニング']);
       expect(filterSports(all, ' ヨガ　'), ['ヨガ']);
       expect(filterSports(all, 'hiit'), ['HIIT']);
       expect(filterSports(all, 'ー'), ['ウォーキング', '筋力トレーニング']);
@@ -485,13 +485,9 @@ void main() {
         await seg(t, '日');
         expect(find.text('今日の歩数'), findsOneWidget);
         expect(bigText(t), '${grouped(today.day * 100)} 歩');
-        final dc = t.widget<BarChart>(find.byType(BarChart));
-        expect(dc.values.length, 24);
-        expect(dc.labels.where((l) => l.isNotEmpty), ['0時', '6時', '12時', '18時']);
-        expect(
-          dc.values.whereType<num>().reduce((a, b) => a + b),
-          lessThanOrEqualTo(today.day * 100),
-        );
+        // Not the demo ring: there are no hour-by-hour values to draw
+        // (the demo's chart is checked in bug3_real_ring_test.dart).
+        expect(find.byType(BarChart), findsNothing);
       });
     }
 
@@ -822,7 +818,10 @@ void main() {
     testWidgets('every monitor keeps its interval while navigating', (t) async {
       final st = AppSettings();
       await t.pumpWidget(app(MonitoringScreen(settings: st)));
-      for (final m in Monitor.values) {
+      // 体表温 is not listed: the ring has no setting for it.
+      final listed = Monitor.values.where((m) => m != Monitor.temp);
+      expect(find.byKey(const ValueKey('monitor-temp')), findsNothing);
+      for (final m in listed) {
         final pick = m.options.firstWhere((o) => o != m.initial);
         await t.tap(find.byKey(ValueKey('monitor-${m.name}')));
         await t.pumpAndSettle();
@@ -843,7 +842,7 @@ void main() {
       }
       // A new page on the same settings still shows them.
       await t.pumpWidget(app(MonitoringScreen(key: UniqueKey(), settings: st)));
-      for (final m in Monitor.values) {
+      for (final m in listed) {
         expect(
           find.descendant(
             of: find.byKey(ValueKey('monitor-${m.name}')),
@@ -854,10 +853,43 @@ void main() {
       }
     });
 
+    testWidgets('SpO2, HRV and stress offer only オフ / オン', (t) async {
+      final st = AppSettings();
+      await t.pumpWidget(app(MonitoringScreen(settings: st)));
+      for (final m in [Monitor.spo2, Monitor.hrv, Monitor.stress]) {
+        final row = find.byKey(ValueKey('monitor-${m.name}'));
+        expect(find.descendant(of: row, matching: find.text('オン')),
+            findsOneWidget, reason: m.name);
+        await t.tap(row);
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('option-オフ')), findsOneWidget);
+        expect(find.byKey(const ValueKey('option-オン')), findsOneWidget);
+        expect(find.textContaining('ごと'), findsNothing, reason: m.name);
+        expect(find.text('睡眠中'), findsNothing);
+        await t.tap(find.byKey(const ValueKey('back')).last);
+        await t.pumpAndSettle();
+      }
+      // The switch-only rows look like the heart rate row.
+      final heights = {
+        for (final m in [
+          Monitor.heartRate,
+          Monitor.spo2,
+          Monitor.hrv,
+          Monitor.stress,
+        ])
+          t.getSize(find.byKey(ValueKey('monitor-${m.name}'))).height,
+      };
+      expect(heights.length, 1, reason: 'peer rows share one height');
+    });
+
     testWidgets('notices: the switch and the row each toggle once', (t) async {
       final st = AppSettings();
       await t.pumpWidget(app(NotifyScreen(settings: st)));
-      for (final n in Notice.values) {
+      final offered = [
+        for (final n in Notice.values)
+          if (n != Notice.line) n,
+      ];
+      for (final n in offered) {
         final row = find.byKey(ValueKey('notice-${n.name}'));
         final sw = find.descendant(of: row, matching: find.byType(Switch));
         await t.tap(sw);
@@ -872,7 +904,7 @@ void main() {
       await t.pumpWidget(app(NotifyScreen(key: UniqueKey(), settings: st)));
       expect(
         t.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
-        [for (final n in Notice.values) n.initial],
+        [for (final n in offered) n.initial],
       );
     });
   });
