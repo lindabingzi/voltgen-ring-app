@@ -8,7 +8,9 @@ import 'package:voltgen_ring/screens/activity/record_workout.dart';
 import 'package:voltgen_ring/screens/sleep_range_views.dart';
 import 'package:voltgen_ring/screens/sleep_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:clock/clock.dart';
 import 'package:voltgen_ring/widgets/nav.dart';
+import 'package:voltgen_ring/widgets/run_clock.dart';
 
 void main() {
   test('sleep night totals exclude awake time', () async {
@@ -331,6 +333,72 @@ void main() {
       // All four phases are listed, as in the approved prototype.
       expect(find.text('生理前'), findsOneWidget);
       expect(find.text('少しずつ、ゆっくりペースに。'), findsOneWidget);
+    });
+  });
+
+  group('review fixes', () {
+    test('run clock follows the wall clock and banks paused time', () {
+      var now = DateTime(2026, 12, 12, 7);
+      withClock(Clock(() => now), () {
+        final c = RunClock()..start();
+        // The app sits in the background for ten minutes: no timer fires.
+        now = now.add(const Duration(minutes: 10));
+        expect(c.elapsed, const Duration(minutes: 10));
+        c.pause();
+        now = now.add(const Duration(minutes: 5));
+        expect(c.elapsed, const Duration(minutes: 10));
+        c.start();
+        now = now.add(const Duration(seconds: 30));
+        expect(c.elapsed, const Duration(minutes: 10, seconds: 30));
+      });
+    });
+
+    testWidgets('a reconnect is still shown after leaving the tab',
+        (tester) async {
+      await tester.pumpWidget(VoltgenApp(
+          ring: MockRingDevice(
+              initial:
+                  const RingStatus(link: RingLink.disconnected, name: 'ルナ')),
+          now: DateTime(2026, 12, 12)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('もう一度つなぐ'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('未接続'), findsNothing);
+      await tester.tap(find.text('マイページ'));
+      await tester.pumpAndSettle();
+      expect(find.text('接続中'), findsOneWidget);
+      await tester.tap(find.text('ホーム'));
+      await tester.pumpAndSettle();
+      expect(find.text('未接続'), findsNothing);
+      expect(find.text('昨夜の眠り'), findsOneWidget);
+    });
+
+    testWidgets('a tab keeps its state while another is shown',
+        (tester) async {
+      await tester.pumpWidget(
+          VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('睡眠').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('range-week')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ホーム'));
+      await tester.pumpAndSettle();
+      expect(find.text('今週の平均'), findsNothing);
+      await tester.tap(find.text('睡眠').last);
+      await tester.pumpAndSettle();
+      expect(find.text('今週の平均'), findsOneWidget);
+    });
+
+    test('a long period in a short cycle leaves no empty phase', () {
+      final c = CycleInfo(
+          lastStart: DateTime(2026, 12, 2), cycleLength: 21, periodLength: 10);
+      for (final (_, a, b) in c.ranges) {
+        expect(b, greaterThanOrEqualTo(a));
+      }
+      expect(c.ranges.length, 3);
     });
   });
 }

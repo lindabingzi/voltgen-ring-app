@@ -142,7 +142,7 @@ class CycleScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
                     decoration: BoxDecoration(
                       color: p == now ? Tk.cycle.withValues(alpha: .1) : null,
-                      border: p == CyclePhase.period
+                      border: p == cycle.ranges.first.$1
                           ? null
                           : const Border(
                               top: BorderSide(color: Tk.line, width: .5)),
