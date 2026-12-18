@@ -75,10 +75,13 @@ class SetupFlow {
       Navigator.of(context)
           .pushAndRemoveUntil(fadeRoute<void>(page), (_) => false);
 
-  void _next(BuildContext context, Widget page) =>
-      Navigator.of(context).push(fadeRoute<void>(page));
+  void _next(BuildContext context, Widget page) {
+    if (!onTop(context)) return;
+    Navigator.of(context).push(fadeRoute<void>(page));
+  }
 
   void signedIn(BuildContext context, Account a) {
+    if (!onTop(context)) return;
     account = a;
     if (a.returning) {
       gender = a.gender;
@@ -97,6 +100,7 @@ class SetupFlow {
       _next(context, BluetoothScreen(flow: this));
 
   void chooseGender(BuildContext context, Gender g) {
+    if (!onTop(context)) return;
     gender = g;
     _next(context, BluetoothScreen(flow: this));
   }
@@ -106,15 +110,20 @@ class SetupFlow {
 
   /// Bluetooth postponed: no ring now, go straight to the consent step.
   void skipRing(BuildContext context) {
+    if (!onTop(context)) return;
     ring = null;
     _toConsent(context);
   }
 
-  void found(BuildContext context, List<FoundRing> list) => Navigator.of(
-    context,
-  ).pushReplacement(fadeRoute<void>(SelectScreen(flow: this, rings: list)));
+  void found(BuildContext context, List<FoundRing> list) {
+    if (!onTop(context)) return;
+    Navigator.of(
+      context,
+    ).pushReplacement(fadeRoute<void>(SelectScreen(flow: this, rings: list)));
+  }
 
   void connected(BuildContext context, FoundRing r) {
+    if (!onTop(context)) return;
     ring = r;
     final a = account;
     final known = a != null && a.ringSerial == r.serial && a.ringName != null;
@@ -127,26 +136,36 @@ class SetupFlow {
   }
 
   void named(BuildContext context, String? name) {
+    if (!onTop(context)) return;
     ringName = (name == null || name.trim().isEmpty) ? null : name.trim();
     _toConsent(context);
   }
 
-  void _toConsent(BuildContext context) =>
-      _next(context, ConsentScreen(flow: this));
+  /// Already agreed and no ring to import from: nothing to ask.
+  void _toConsent(BuildContext context) => _next(
+    context,
+    consent && ring == null
+        ? DoneScreen(flow: this)
+        : ConsentScreen(flow: this),
+  );
 
   void consentDecided(BuildContext context, bool agreed) {
+    if (!onTop(context)) return;
     consent = agreed;
     _next(context, DoneScreen(flow: this));
   }
 
-  void finish(BuildContext context) => onDone(
-    context,
-    SetupResult(
-      account: account!,
-      gender: gender!,
-      healthConsent: consent,
-      ringSerial: ring?.serial,
-      ringName: ring == null ? null : ringName,
-    ),
-  );
+  void finish(BuildContext context) {
+    if (!onTop(context)) return;
+    onDone(
+      context,
+      SetupResult(
+        account: account!,
+        gender: gender!,
+        healthConsent: consent,
+        ringSerial: ring?.serial,
+        ringName: ring == null ? null : ringName,
+      ),
+    );
+  }
 }
