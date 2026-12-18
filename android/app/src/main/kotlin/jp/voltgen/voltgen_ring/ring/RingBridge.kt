@@ -20,11 +20,14 @@ import com.oudmon.ble.base.communication.CommandHandle
 import com.oudmon.ble.base.communication.Constants
 import com.oudmon.ble.base.communication.ICommandResponse
 import com.oudmon.ble.base.communication.LargeDataHandler
+import com.oudmon.ble.base.communication.entity.BleStepDetails
 import com.oudmon.ble.base.communication.req.DeviceSupportReq
 import com.oudmon.ble.base.communication.req.SetTimeReq
 import com.oudmon.ble.base.communication.req.SimpleKeyReq
 import com.oudmon.ble.base.communication.rsp.BatteryRsp
 import com.oudmon.ble.base.communication.rsp.DeviceSupportFunctionRsp
+import com.oudmon.ble.base.communication.rsp.HRVRsp
+import com.oudmon.ble.base.communication.rsp.ReadHeartRateRsp
 import com.oudmon.ble.base.communication.rsp.SetTimeRsp
 import com.oudmon.ble.base.scan.BleScannerHelper
 import com.oudmon.ble.base.scan.ScanRecord
@@ -39,11 +42,13 @@ import io.flutter.plugin.common.MethodChannel
  *
  * Channel contract (see lib/ring/qc_ring_device.dart):
  *   methods  jp.voltgen/ring         requestPermission, scan, stopScan, connect{id},
- *                                    forget, boundId, battery, sleep{dayIndex}
+ *                                    forget, boundId, battery, sleep{dayIndex},
+ *                                    steps{dayIndex}, heartRate{dayIndex}, hrv{dayIndex}
  *   events   jp.voltgen/ring/events  {type: link|battery|scan, ...}
  *
  * Sleep segments are sent raw ({start, end: unix seconds, type: SDK code});
- * Dart decodes the stage codes.
+ * Dart decodes the stage codes. Steps, heart rate and HRV are sent raw too
+ * and decoded in lib/ring/vitals_codec.dart.
  *
  * Not verified on a real ring yet.
  */
@@ -198,6 +203,9 @@ object RingBridge {
             "boundId" -> result.success(prefs().getString(KEY_BOUND, null))
             "battery" -> withReady(result) { battery(result) }
             "sleep" -> withReady(result) { sleep(call.argument<Int>("dayIndex") ?: 0, result) }
+            "steps" -> withReady(result) { steps(call.argument<Int>("dayIndex") ?: 0, result) }
+            "heartRate" -> withReady(result) { heartRate(call.argument<Int>("dayIndex") ?: 0, result) }
+            "hrv" -> withReady(result) { hrv(call.argument<Int>("dayIndex") ?: 0, result) }
             else -> result.notImplemented()
         }
     }
@@ -260,6 +268,79 @@ object RingBridge {
 
                 override fun onError(code: Int, message: String?) {
                     once.error("sleep_$code", message ?: "sleep read failed")
+                }
+            },
+        )
+    }
+
+    /** 15-minute slots of one day (dayIndex 0..6). An empty list is a day without data. */
+    private fun steps(dayIndex: Int, result: MethodChannel.Result) {
+        val once = Once(result)
+        BleOperateManager.getInstance().getStepDetail(
+            dayIndex,
+            object : BleOperateManager.HealthDataCallback<List<BleStepDetails>> {
+                override fun onSuccess(data: List<BleStepDetails>?) {
+                    val list = data.orEmpty().map {
+                        mapOf(
+                            "year" to it.year,
+                            "month" to it.month,
+                            "day" to it.day,
+                            "timeIndex" to it.timeIndex,
+                            "steps" to it.walkSteps,
+                            "calorie" to it.calorie,
+                            "distance" to it.distance,
+                        )
+                    }
+                    once.success(list)
+                }
+
+                override fun onError(code: Int, message: String?) {
+                    once.error("steps_$code", message ?: "steps read failed")
+                }
+            },
+        )
+    }
+
+    /** Scheduled heart rate of one day: one value per slot from midnight, interval in minutes. */
+    private fun heartRate(dayIndex: Int, result: MethodChannel.Result) {
+        val once = Once(result)
+        BleOperateManager.getInstance().getHeartRate(
+            dayIndex,
+            object : BleOperateManager.HealthDataCallback<ReadHeartRateRsp> {
+                override fun onSuccess(data: ReadHeartRateRsp?) {
+                    once.success(
+                        mapOf(
+                            "interval" to (data?.interval ?: 0),
+                            "utc" to (data?.getmUtcTime() ?: 0),
+                            "values" to data?.array.orEmpty().toList(),
+                        )
+                    )
+                }
+
+                override fun onError(code: Int, message: String?) {
+                    once.error("heart_rate_$code", message ?: "heart rate read failed")
+                }
+            },
+        )
+    }
+
+    /** HRV of one day in ms on the SDK's 5-minute grid; interval is the ring's own spacing. */
+    private fun hrv(dayIndex: Int, result: MethodChannel.Result) {
+        val once = Once(result)
+        BleOperateManager.getInstance().getHrv(
+            dayIndex,
+            object : BleOperateManager.HealthDataCallback<HRVRsp> {
+                override fun onSuccess(data: HRVRsp?) {
+                    once.success(
+                        mapOf(
+                            "interval" to (data?.range ?: 0),
+                            "values" to data?.array.orEmpty().toList(),
+                        )
+                    )
+                }
+
+                override fun onError(code: Int, message: String?) {
+                    once.error("hrv_$code", message ?: "hrv read failed")
                 }
             },
         )
