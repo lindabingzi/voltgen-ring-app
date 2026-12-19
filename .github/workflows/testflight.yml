@@ -2,7 +2,7 @@
 # Run it by hand (Actions → testflight → Run workflow); macOS minutes cost 10x.
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
-#   APPLE_TEAM_ID      paid team id (10 characters, App Store Connect → Membership)
+#   APPLE_TEAM_ID      paid team id: ZDW5SSNK4V (GRACE.CO., LTD.)
 #   ASC_KEY_ID         App Store Connect API key id
 #   ASC_ISSUER_ID      App Store Connect API issuer id
 #   ASC_KEY_P8         contents of the downloaded AuthKey_XXXX.p8 file
