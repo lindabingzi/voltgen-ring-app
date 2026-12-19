@@ -21,7 +21,8 @@ class SetupResult {
     this.ringName,
   });
 
-  final Account account;
+  /// Null when the setup ran without login ([SetupFlow.login] off).
+  final Account? account;
   final Gender gender;
   final bool healthConsent;
 
@@ -42,7 +43,12 @@ class SetupFlow extends RingSteps {
     required this.rings,
     required this.onDone,
     this.isIOS,
+    this.login = true,
   });
+
+  /// Off until there is a server to sign in to: はじめる goes straight
+  /// to the first question and nothing is asked about an account.
+  final bool login;
 
   final AuthService auth;
   @override
@@ -96,6 +102,13 @@ class SetupFlow extends RingSteps {
           ? WelcomeBackScreen(flow: this)
           : GenderScreen(flow: this),
     );
+  }
+
+  /// はじめる with [login] off.
+  void startWithoutLogin(BuildContext context) {
+    if (!onTop(context)) return;
+    account = null;
+    _next(context, GenderScreen(flow: this));
   }
 
   void reconnect(BuildContext context) =>
@@ -155,7 +168,7 @@ class SetupFlow extends RingSteps {
     onDone(
       context,
       SetupResult(
-        account: account!,
+        account: account,
         gender: gender!,
         healthConsent: consent,
         ringSerial: ring?.serial,

@@ -63,7 +63,7 @@ class Profile extends ChangeNotifier {
   }
 
   void signedIn(
-    SignInMethod method,
+    SignInMethod? method,
     Gender g, {
     String? ringName,
     bool healthConsent = false,

@@ -28,6 +28,13 @@ import 'theme/look.dart';
 import 'theme/tokens.dart';
 import 'widgets/tab_icon.dart';
 
+/// Login asks for a code that only a server can send. There is no server
+/// yet, so a build for the real ring skips it (`LOGIN=true` turns it on).
+const _loginReady = bool.fromEnvironment(
+  'LOGIN',
+  defaultValue: !bool.fromEnvironment('REAL_RING'),
+);
+
 /// `--dart-define=REAL_RING=true` talks to a real ring; otherwise fixtures.
 /// Setup shows until it was finished once (sign-in is still the fake
 /// one). A finished setup with no ring bound opens the app: the home
@@ -179,10 +186,11 @@ class _VoltgenAppState extends State<VoltgenApp> {
   /// A setup with no answers yet, starting at ようこそ.
   Widget _newSetup() => SetupFlow(
     auth: widget.auth ?? FakeAuthService(),
+    login: widget.auth != null || _loginReady,
     rings: _rings,
     onDone: (context, result) {
       _profile.signedIn(
-        result.account.method,
+        result.account?.method,
         result.gender,
         ringName: result.ringName,
         healthConsent: result.healthConsent,

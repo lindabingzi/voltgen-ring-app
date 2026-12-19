@@ -1311,7 +1311,7 @@ void main() {
     expect(lastResult!.ringSerial, 'A1F3');
     expect(lastResult!.ringName, 'ルナ');
     expect(lastResult!.healthConsent, isTrue);
-    expect(lastResult!.account.method, SignInMethod.email);
+    expect(lastResult!.account!.method, SignInMethod.email);
 
     // One page of each step under 完了, no duplicates.
     var pages = 0;
