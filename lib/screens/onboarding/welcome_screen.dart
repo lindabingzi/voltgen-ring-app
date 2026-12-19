@@ -1,6 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../theme/tokens.dart';
 import 'login_screen.dart';
@@ -16,29 +15,7 @@ class WelcomeScreen extends StatefulWidget {
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
-  late final _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 14),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _spin.stop();
-    } else if (!_spin.isAnimating) {
-      _spin.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
-  }
-
+class _WelcomeScreenState extends State<WelcomeScreen> {
   void _login() {
     if (!onTop(context)) return;
     if (!widget.flow.login) return widget.flow.startWithoutLogin(context);
@@ -54,13 +31,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       children: [
         Expanded(
           child: Center(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: AnimatedBuilder(
-                animation: _spin,
-                builder: (_, _) =>
-                    CustomPaint(painter: _RingPainter(_spin.value)),
-              ),
+            child: FractionallySizedBox(
+              widthFactor: .95,
+              child: AspectRatio(aspectRatio: 1, child: RingVideo()),
             ),
           ),
         ),
@@ -87,52 +60,83 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 }
 
-/// A ring seen at an angle: a thick ellipse band with a highlight that
-/// travels around it.
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.t);
-  final double t;
+/// The R1, turning slowly: the same render as the design. The still
+/// frame shows first, and stays when motion is reduced or the video
+/// cannot play. The edges fade into the page like the prototype's mask.
+class RingVideo extends StatefulWidget {
+  const RingVideo({super.key});
+
+  static const video = 'assets/ring-spin.mp4', still = 'assets/ring-spin.jpg';
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final w = size.width * .62;
-    final rect = Rect.fromCenter(center: c, width: w, height: w * .42);
-    final band = size.width * .05;
+  State<RingVideo> createState() => _RingVideoState();
+}
 
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = band
-      ..color = Tk.heroTop;
-    canvas.drawOval(rect, base);
+class _RingVideoState extends State<RingVideo> {
+  VideoPlayerController? _video;
+  bool _ready = false;
 
-    final a = t * 2 * math.pi;
-    final shine = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = band
-      ..strokeCap = StrokeCap.round
-      ..shader = SweepGradient(
-        center: Alignment.center,
-        transform: GradientRotation(a),
-        colors: const [
-          Colors.transparent,
-          Tk.grey1,
-          Colors.white,
-          Tk.grey1,
-          Colors.transparent,
-        ],
-        stops: const [0, .12, .2, .28, .45],
-      ).createShader(rect);
-    canvas.drawOval(rect, shine);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still) {
+      _video?.pause();
+    } else if (_video == null) {
+      _start();
+    } else if (_ready) {
+      _video!.play();
+    }
+  }
 
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Tk.grey1.withValues(alpha: .5);
-    canvas.drawOval(rect.inflate(band / 2), edge);
-    canvas.drawOval(rect.deflate(band / 2), edge);
+  Future<void> _start() async {
+    final v = VideoPlayerController.asset(
+      RingVideo.video,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video = v;
+    try {
+      await v.initialize();
+      await v.setLooping(true);
+      await v.setVolume(0);
+      if (!mounted) return;
+      if (!MediaQuery.disableAnimationsOf(context)) await v.play();
+      if (mounted) setState(() => _ready = true);
+    } catch (_) {
+      // No video on this platform: the still frame stays.
+    }
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.t != t;
+  void dispose() {
+    _video?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => const RadialGradient(
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0, .74, 1],
+      ).createShader(r),
+      // The design's brightness(1.1) contrast(1.15).
+      child: ColorFiltered(
+        colorFilter: const ColorFilter.matrix([
+          1.265, 0, 0, 0, -19, //
+          0, 1.265, 0, 0, -19, //
+          0, 0, 1.265, 0, -19, //
+          0, 0, 0, 1, 0,
+        ]),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(RingVideo.still, fit: BoxFit.cover),
+            if (_ready) VideoPlayer(_video!),
+          ],
+        ),
+      ),
+    ),
+  );
 }
