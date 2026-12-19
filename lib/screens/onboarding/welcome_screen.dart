@@ -41,6 +41,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   void _login() {
     if (!onTop(context)) return;
+    if (!widget.flow.login) return widget.flow.startWithoutLogin(context);
     Navigator.of(context).push(pushRoute<void>(LoginScreen(flow: widget.flow)));
   }
 
@@ -49,9 +50,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     return SetupPage(
       dark: true,
       // One way in: a returning account is found after login.
-      actions: [
-        Pill('はじめる', style: PillStyle.light, onPressed: _login),
-      ],
+      actions: [Pill('はじめる', style: PillStyle.light, onPressed: _login)],
       children: [
         Expanded(
           child: Center(
