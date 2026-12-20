@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>リラックスの時間</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F7; color: #0A0A0C; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-push" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 24px 30px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; height: 44px; margin: -6px 0 6px"><a href="Sport.dc.html" aria-label="戻る" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0A0A0C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></a></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6E6E73">運動＆休憩</span>
+<h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">リラックスの時間</h1>
+<p style="margin: 0; font-size: 15px; line-height: 23px; color: #6E6E73">光の粒をながめながら、ゆっくり息をします。はじめは速め、だんだんゆっくりになります。</p></div>
+<div style="position: relative; overflow: hidden; border-radius: 28px; background: linear-gradient(160deg, #42679F 0%, #2F4E80 100%); height: 184px"><svg width="100%" height="184" viewBox="0 0 342 184" role="img" aria-label="光の粒が、ゆらゆらと漂う"><sc-for list="{{ pdots }}" as="p" hint-placeholder-count="90"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="{{ p.r }}" fill="{{ p.c }}" opacity="{{ p.o }}"></circle></sc-for></svg></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+<span style="font-size: 13px; font-weight: 600; color: #6E6E73; padding: 0 4px">時間</span>
+<div role="radiogroup" aria-label="時間" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ lengths }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}" style="height: 48px; border: 0; border-radius: 16px; font-size: 16px; font-weight: 600; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button></sc-for>
+</div></div>
+<div style="display: flex; gap: 10px; align-items: flex-start; background: #FFFFFF; border-radius: 18px; padding: 14px 16px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z"></path></svg>
+<span style="font-size: 14px; line-height: 21px; color: #3A3A3C">ルナが心拍と HRV を見守ります。終わったあとに、はじめとの変化をお知らせします。</span></div>
+<div style="flex: 1"></div>
+<p style="margin: 0; font-size: 12px; line-height: 18px; color: #6E6E73; text-align: center">気分が悪くなったら、すぐにやめてください。</p>
+<a href="RelaxSession.dc.html" style="height: 52px; border-radius: 26px; background: #0A0A0C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">はじめる</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    let seed = 1217;
+    const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    this.P = Array.from({ length: 90 }, () => ({ bx: 14 + rnd() * 314, by: 14 + rnd() * 156, s1: 0.08 + rnd() * 0.18, s2: 0.08 + rnd() * 0.18, p1: rnd() * 6.283, p2: rnd() * 6.283, amp: 8 + rnd() * 14, w: rnd() < 0.18 }));
+    this.t0 = Date.now(); this.last = this.t0; this.ph = 0;
+    const loop = () => {
+      const now = Date.now(), dt = Math.min((now - this.last) / 1000, 0.1); this.last = now;
+      this.setState({ pt: (now - this.t0) / 1000 });
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const st = this.state || {};
+    const sel = st.sel || 3;
+    const lengths = [1, 3, 5].map((m) => ({
+      label: m + ' 分', on: sel === m ? 'true' : 'false',
+      bg: sel === m ? '#0A0A0C' : '#FFFFFF', fg: sel === m ? '#FFFFFF' : '#0A0A0C',
+      pick: () => this.setState({ sel: m })
+    }));
+    // loose dots floating on their own; they only start to breathe together in the session
+    const t = st.pt || 0;
+    const pdots = (this.P || []).map((p) => {
+      return { x: (p.bx + Math.sin(t * p.s1 * 6.283 + p.p1) * p.amp).toFixed(1), y: (p.by + Math.cos(t * p.s2 * 6.283 + p.p2) * p.amp * 0.6).toFixed(1),
+        r: p.w ? 2.2 : 1.6, c: p.w ? '#F2C38B' : '#C9D6EA', o: p.w ? 0.95 : 0.75 };
+    });
+    return { lengths, pdots };
+  }
+}
+</script>
+</body>
+</html>

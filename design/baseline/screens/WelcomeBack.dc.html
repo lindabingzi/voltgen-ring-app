@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>おかえりなさい</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.field:focus-within{box-shadow:inset 0 0 0 2px #0A0A0C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F7; color: #0A0A0C; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-fade" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 20px 30px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 40px"><span style="width: 56px; height: 56px; border-radius: 28px; background: #0A0A0C; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><h1 style="margin: 12px 0 0; font-size: 28px; line-height: 36px; font-weight: 700">おかえりなさい</h1><p style="margin: 0; font-size: 15px; line-height: 23px; color: #6E6E73">アカウントが見つかりました。<br>これまでの記録と設定を引き継ぎました。</p><div style="background: #FFFFFF; border-radius: 20px; padding: 4px 20px; margin-top: 12px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; "><span style="font-size: 15px; color: #6E6E73">記録</span><span style="font-size: 15px; font-weight: 600; text-align: right"><span class="num" style="letter-spacing: 0">289</span> 日分</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-top: 0.5px solid #E8E8ED;"><span style="font-size: 15px; color: #6E6E73">前回のリング</span><span style="font-size: 15px; font-weight: 600; text-align: right">ルナ（A1F3）</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-top: 0.5px solid #E8E8ED;"><span style="font-size: 15px; color: #6E6E73">性別</span><span style="font-size: 15px; font-weight: 600; text-align: right">男性</span></div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; border-top: 0.5px solid #E8E8ED;"><span style="font-size: 15px; color: #6E6E73">健康データの同意</span><span style="font-size: 15px; font-weight: 600; text-align: right">済み</span></div></div><p style="margin: 4px 4px 0; font-size: 13px; line-height: 20px; color: #6E6E73">このスマホで使うには、リングとつなぎ直してください。同じリングなら、名前もそのまま使えます。</p></div><div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 4px"><a href="RingNameHas.dc.html" style="padding: 6px 10px; border: 1px dashed #AEAEB2; border-radius: 10px; font-size: 12px; line-height: 18px; color: #6E6E73">プロトタイプ用：名前あり</a><a href="RingNameNone.dc.html" style="padding: 6px 10px; border: 1px dashed #AEAEB2; border-radius: 10px; font-size: 12px; line-height: 18px; color: #6E6E73">プロトタイプ用：名前なし</a></div><a href="Onb2.dc.html" style="height: 52px; border-radius: 26px; background: #0A0A0C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">リングとつなぐ</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

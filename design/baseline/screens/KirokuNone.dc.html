@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>睡眠</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#6E6E73}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F7; color: #0A0A0C; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-tab" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px 8px"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 15px; line-height: 26px; font-weight: 600; white-space: nowrap; font-weight: 700; letter-spacing: 0.01em">12月5日(土) の夜</h1></div><span style="display: flex; gap: 8px"><span style="width: 32px; height: 32px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; color: #0A0A0C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></span><span style="width: 32px; height: 32px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; color: #0A0A0C"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"></path></svg></span></span></div><div style="display: flex; background: #E8E8ED; border-radius: 10px; padding: 2px"><a href="KirokuNone.dc.html" style="flex: 1; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.08); font-weight: 600">日</a><a href="KirokuWeek.dc.html" style="flex: 1; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E6E73">週</a><a href="KirokuMonth.dc.html" style="flex: 1; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E6E73">月</a></div><div style="background: #FFFFFF; border-radius: 28px; padding: 40px 24px 36px; display: flex; flex-direction: column; align-items: center; text-align: center"><span style="width: 64px; height: 64px; border-radius: 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1.5px solid #DCDCE0; color: #A1A1A6"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"></path></svg></span><span style="margin-top: 18px; font-size: 20px; line-height: 28px; font-weight: 700">この夜の記録はありません</span><span style="margin-top: 8px; font-size: 15px; line-height: 23px; color: #6E6E73">ルナをつけて眠ると、<br>次の朝に記録が届きます。</span></div><p style="margin: 0; padding: 0 18px; font-size: 12px; line-height: 18px; color: #6E6E73">記録のない夜は、今月の平均には入りません。</p><div style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><a href="Help.dc.html" style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="width: 24px; flex-shrink: 0; display: flex; justify-content: center; color: #0A0A0C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5M12 7.6v.1"></path></svg></span><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; "><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">つけていたのに記録がないとき</span></span><span style="display: flex; align-items: center; gap: 6px"><span style="color: #C7C7CC; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"></path></svg></span></span></span></a></div>
+</div>
+<nav style="height: 84px; flex-shrink: 0; background: rgba(255,255,255,0.94); border-top: 0.5px solid #E8E8ED; display: flex; padding: 8px 8px 28px; box-sizing: border-box">
+<a href="Today.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #A1A1A6"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.2"></circle></svg>ホーム</a>
+<a href="Kiroku.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: #0A0A0C"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M10.78 3.96A8.2 8.2 0 1 0 19.77 15.59A7.4 7.4 0 0 1 10.78 3.96z"></path></svg>睡眠</a>
+<a href="Sport.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #A1A1A6"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12q3-7.5 6 0t6 0 6 0"></path></svg>運動＆休憩</a>
+<a href="Me.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #A1A1A6"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.2"></circle><path d="M5.6 19.4a6.4 6.4 0 0 1 12.8 0"></path></svg>マイページ</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

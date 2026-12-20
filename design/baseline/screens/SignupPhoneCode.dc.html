@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>SMS の確認コード</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.field:focus-within{box-shadow:inset 0 0 0 2px #0A0A0C}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F7; color: #0A0A0C; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-push" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 20px 30px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; margin: -6px 0 6px"><a href="SignupPhone.dc.html" aria-label="戻る" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0A0A0C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></a><a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 4px; font-size: 15px; font-weight: 500; color: #6E6E73">キャンセル</a></div><div style="display: flex; flex-direction: column; gap: 10px; padding: 4px 4px 0"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6E6E73">電話番号で続ける</span><h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">届いたコードを<br>入力してください</h1><p style="margin: 0; font-size: 15px; line-height: 23px; color: #6E6E73">090-****-5678 に<br>SMS で 6 桁のコードを送りました。</p></div><div style="position: relative; display: flex; justify-content: space-between; margin-top: 20px"><sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span class="num" style="width: 48px; height: 58px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; box-shadow: {{ b.ring }}; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; letter-spacing: 0">{{ b.d }}</span></sc-for><input aria-label="確認コード（6 桁）" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onChange="{{ set }}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; cursor: text"></div><div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><span style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #8E8E93">コードを再送する（<span class="num" style="letter-spacing: 0">0:45</span>）</span><a href="SignupPhone.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: #0A0A0C; text-decoration: underline">電話番号を変更する</a></div><div style="flex: 1"></div><div style="display: flex; flex-direction: column; gap: 10px"><sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><a href="OnbGender.dc.html" style="height: 52px; border-radius: 26px; background: #0A0A0C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">確認して続ける</a></sc-if><sc-if value="{{ not_ok }}" hint-placeholder-val="{{ true }}"><span aria-disabled="true" style="height: 52px; border-radius: 26px; background: #0A0A0C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; opacity: 0.3">確認して続ける</span></sc-if><p style="margin: 0 4px; font-size: 12px; line-height: 18px; color: #6E6E73; text-align: center">コードの有効期限は 10 分です。</p><a href="WelcomeBack.dc.html" style="align-self: center; padding: 6px 12px; border: 1px dashed #AEAEB2; border-radius: 10px; font-size: 12px; line-height: 18px; color: #6E6E73">プロトタイプ用：登録済みの人の場合を見る</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const code = (this.state && this.state.code) || '';
+    const ok = code.length === 6;
+    const boxes = [0, 1, 2, 3, 4, 5].map((i) => ({
+      d: code[i] || '',
+      ring: i === Math.min(code.length, 5) && !ok ? 'inset 0 0 0 2px #0A0A0C' : 'inset 0 0 0 1px #E5E5EA'
+    }));
+    return { code, boxes, ok, not_ok: !ok,
+      set: (e) => this.setState({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }) };
+  }
+}
+</script>
+</body>
+</html>

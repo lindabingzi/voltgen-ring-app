@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>通知</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#7B6A70}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF3EF; color: #33262B; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-push" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 16px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; margin: -6px 0 6px"><a href="FMe.dc.html" aria-label="戻る" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #33262B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></a><span style="font-size: 17px; font-weight: 600">通知</span><span style="width: 36px"></span></div><p style="margin: 0 4px 4px; font-size: 15px; line-height: 22px; color: #7B6A70">まとめは週に 1 回。<br>そのほかは、必要なときだけお知らせするね。</p><span style="font-size: 13px; line-height: 18px; font-weight: 500; color: #7B6A70; padding: 8px 18px 0; margin-bottom: -4px">ルナからのお知らせ</span><div style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; "><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">今週のまとめ</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">毎週月曜の朝</span></span><span style="display: flex; align-items: center; gap: 6px"><button aria-label="今週のまとめ" aria-pressed="true" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E5788F; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 21px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></span></span></div><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #EFE3DE;"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">いつもと違う変化</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">気づいたときだけ</span></span><span style="display: flex; align-items: center; gap: 6px"><button aria-label="いつもと違う変化" aria-pressed="true" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E5788F; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 21px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></span></span></div><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #EFE3DE;"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">充電のお知らせ</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">バッテリーが 24 時間もたないとき、寝る前に</span></span><span style="display: flex; align-items: center; gap: 6px"><button aria-label="充電のお知らせ" aria-pressed="true" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E5788F; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 21px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></span></span></div><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #EFE3DE;"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">LINE でも受け取る</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">まとめを LINE に届けるよ</span></span><span style="display: flex; align-items: center; gap: 6px"><button aria-label="LINE でも受け取る" aria-pressed="false" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E8DAD8; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></span></span></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

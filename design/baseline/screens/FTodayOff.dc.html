@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ホーム</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes hypdraw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes floww{from{clip-path:inset(-20px 100% -20px -20px)}to{clip-path:inset(-20px -20px -20px -20px)}}.flow-w{animation:floww 1.1s cubic-bezier(.4,0,.2,1) .1s both}@media (prefers-reduced-motion:reduce){.flow-w{animation:none}}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF3EF; color: #33262B; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-tab" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px 6px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h1 style="margin: 0; font-size: 15px; line-height: 26px; font-weight: 600; white-space: nowrap; font-weight: 700">12月12日(土)</h1><div style="display: flex; align-items: center; gap: 6px"><a href="FRing.dc.html" aria-label="バッテリー 42%（12/9 時点）" style="height: 26px; padding: 0 10px; border-radius: 13px; background: #FFFFFF; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: #9A8A90; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="16" height="9" rx="2"></rect><path d="M21 10.5v3"></path><rect x="5.2" y="9.7" width="5.7" height="4.6" rx="0.6" fill="currentColor" stroke="none"></rect></svg><span class="num" style="letter-spacing: 0">42%</span><span style="font-size: 12px">12/9 時点</span></a><span style="height: 26px; padding: 0 10px; border-radius: 13px; background: #FDECEA; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #D92D20; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D92D20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"></path></svg>未接続</span></div></div></div><div style="background: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 20px; line-height: 28px; font-weight: 700">3 日間、ルナとつながっていないよ</span><div style="display: flex; flex-direction: column; gap: 2px; margin-top: 6px"><button style="height: 52px; border: 0; border-radius: 26px; background: #3D2438; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit">もう一度つなぐ</button><a href="FHelp.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: #7B6A70">つながらないときは</a></div></div><a href="Cycle.dc.html" style="background: #fff; border-radius: 24px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; gap: 6px; height: 18px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #E5788F"></span><span style="flex: 1; font-size: 13px; font-weight: 600; color: #7B6A70">生理周期</span><span style="color: #D8C8CE; display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"></path></svg></span></span><span style="display: flex; align-items: center; gap: 8px; height: 26px"><span class="num" style="font-size: 22px; line-height: 26px; font-weight: 600">11<span style="font-size: 12px; font-weight: 500; color: #7B6A70; letter-spacing: 0; margin-left: 2px">日目</span></span><span style="height: 22px; padding: 0 9px; border-radius: 11px; background: #FBE9EA; color: #A63D55; display: flex; align-items: center; font-size: 12px; font-weight: 600; white-space: nowrap">生理のあと</span><span style="flex: 1; text-align: right; font-size: 13px; line-height: 18px; color: #7B6A70; white-space: nowrap">次は 12月30日ごろ</span></span><span style="font-size: 14px; line-height: 21px">体が軽く感じやすいころ。<br>好きなこと、やってみない？</span></a><div style="background: #fff; border-radius: 20px; padding: 16px 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))"><a href="FDetail.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 2px 14px;"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: #7B6A70; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E5484D"></span>安静時心拍数</span><span class="num" style="font-size: 26px; line-height: 30px; font-weight: 600; color: #A89AA0">59<span style="font-size: 13px; color: #7B6A70; letter-spacing: 0; margin-left: 2px">bpm</span></span></a><a href="FAllData.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 2px 14px; border-left: 0.5px solid #EFE3DE;"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: #7B6A70; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #9A4F78"></span>HRV</span><span class="num" style="font-size: 26px; line-height: 30px; font-weight: 600; color: #A89AA0">40<span style="font-size: 13px; color: #7B6A70; letter-spacing: 0; margin-left: 2px">ms</span></span></a><a href="FDetailSteps.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 2px 14px; border-left: 0.5px solid #EFE3DE;"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; font-weight: 600; color: #7B6A70; white-space: nowrap"><span style="width: 6px; height: 6px; border-radius: 3px; background: #F2662F"></span>歩数</span><span class="num" style="font-size: 26px; line-height: 30px; font-weight: 600; color: #A89AA0">5,210<span style="font-size: 13px; color: #7B6A70; letter-spacing: 0; margin-left: 2px">歩</span></span></a></div>
+</div>
+<nav style="height: 84px; flex-shrink: 0; background: rgba(255,255,255,0.94); border-top: 0.5px solid #EFE3DE; display: flex; padding: 8px 8px 28px; box-sizing: border-box">
+<a href="FToday.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: #3D2438"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.2"></circle></svg>ホーム</a>
+<a href="FKiroku.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #B9AAB0"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M9.81 4.22A8.2 8.2 0 1 0 19.15 16.66A7.8 7.8 0 0 1 9.81 4.22z"></path></svg>睡眠</a>
+<a href="FSport.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #B9AAB0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12q3-7.5 6 0t6 0 6 0"></path></svg><span>運動＆休憩</span></a>
+<a href="FMe.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 500; color: #B9AAB0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.2"></circle><path d="M5.6 19.4a6.4 6.4 0 0 1 12.8 0"></path></svg>マイページ</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

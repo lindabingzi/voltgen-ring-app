@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>記録を保存</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#7B6A70}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF3EF; color: #33262B; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-fade" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 24px 30px; display: flex; flex-direction: column; gap: 0px">
+<div style="display: flex; gap: 6px"><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span><span style="flex: 1; height: 3px; border-radius: 2px; background: #3D2438"></span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 28px">
+<span class="num" style="font-size: 13px; font-weight: 600; color: #A89AA0; letter-spacing: 0">6 / 6</span>
+<sc-if value="{{ notStarted }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">健康データの<br>保存と分析</h1>
+<p style="margin: 0; font-size: 15px; line-height: 23px; color: #7B6A70">ルナの記録を保存して分析するには、あなたの同意が必要です。</p></div></sc-if>
+<sc-if value="{{ started }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">記録を<br>同期しているよ</h1>
+<p style="margin: 0; font-size: 15px; line-height: 23px; color: #7B6A70">アプリを閉じても大丈夫。<br>次に開いたとき、続きから保存するね。</p></div></sc-if>
+</div>
+<sc-if value="{{ notStarted }}" hint-placeholder-val="{{ true }}"><div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 0"><div style="background: #FFFFFF; border-radius: 20px; padding: 4px 18px"><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="font-size: 12px; line-height: 17px; font-weight: 600; color: #7B6A70">保存する項目</span><span style="font-size: 15px; line-height: 22px">心拍・血中酸素・HRV・睡眠・歩数・生理周期の記録</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 0.5px solid #EFE3DE"><span style="font-size: 12px; line-height: 17px; font-weight: 600; color: #7B6A70">利用目的</span><span style="font-size: 15px; line-height: 22px">毎朝のひとこと、運動の目安づくり、周期のリズム</span></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 0.5px solid #EFE3DE"><span style="font-size: 12px; line-height: 17px; font-weight: 600; color: #7B6A70">保存先</span><span style="font-size: 15px; line-height: 22px">ログインしたアカウント（クラウド）</span></div></div><a href="#" style="padding: 0 4px; font-size: 13px; line-height: 19px; color: #7B6A70; text-decoration: underline">プライバシーポリシーを詳しく見る</a><label for="hc" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; font-size: 15px; line-height: 22px; font-weight: 600"><input id="hc" type="checkbox" checked="{{ agreed }}" onChange="{{ toggle }}" style="width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: #A63D55"><span>健康データの保存と分析に同意する</span></label><p style="margin: 0; padding: 0 4px; font-size: 12px; line-height: 18px; color: #7B6A70">医師の診断に代わるものではありません。同意は設定からいつでも取り消せます。同意しない場合、記録はこのスマホにだけ残ります。</p></div></sc-if>
+<sc-if value="{{ started }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; align-items: center; justify-content: center"><div style="display: flex; flex-direction: column; align-items: center; gap: 32px; width: 100%">
+<div style="position: relative; width: 156px; height: 156px"><svg width="156" height="156" viewBox="0 0 156 156" role="img" aria-label="保存 64%"><circle cx="78.0" cy="78.0" r="75.0" fill="none" stroke="#EFE3DE" stroke-width="6"></circle><circle cx="78.0" cy="78.0" r="75.0" fill="none" stroke="#E5788F" stroke-width="6" stroke-linecap="round" stroke-dasharray="301.6 471.2" transform="rotate(-90 78.0 78.0)"></circle></svg><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><span class="num" style="font-size: 40px; line-height: 42px; font-weight: 600">64<span style="font-size: 15px; font-weight: 500; color: #7B6A70; margin-left: 4px; letter-spacing: 0">%</span></span></div></div>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 12px; font-size: 15px; color: #33262B"><span style="width: 22px; height: 22px; border-radius: 11px; background: #3D2438; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>ルナとつながったよ</div><div style="display: flex; align-items: center; gap: 12px; font-size: 15px; color: #33262B"><span style="width: 22px; height: 22px; border-radius: 11px; background: #3D2438; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>時刻を合わせたよ</div><div style="display: flex; align-items: center; gap: 12px; font-size: 15px; color: #7B6A70"><span style="width: 22px; height: 22px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #E5788F; border-top-color: transparent; animation: spin 1s linear infinite"></span></span>7 日分の記録を保存しているよ</div></div></div></div></sc-if>
+<sc-if value="{{ notStarted }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px"><sc-if value="{{ agreed }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ start }}" style="height: 52px; border: 0; border-radius: 26px; background: #3D2438; color: #FFFFFF; font-size: 16px; font-weight: 600; font-family: inherit">同意して保存をはじめる</button></sc-if><sc-if value="{{ notAgreed }}" hint-placeholder-val="{{ true }}"><span aria-disabled="true" style="height: 52px; border-radius: 26px; background: #3D2438; color: #FFFFFF; opacity: 0.35; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600">同意して保存をはじめる</span></sc-if><a href="FOnb6.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: #7B6A70">同意せずに進む</a></div></sc-if>
+<sc-if value="{{ started }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><a href="FOnb6.dc.html" style="height: 52px; border: 0; border-radius: 26px; background: #FFFFFF; color: #0A0A0C; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit">次へ</a></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const agreed = !!st.agreed, started = !!st.started;
+    return { agreed, notAgreed: !agreed, started, notStarted: !started,
+      toggle: () => this.setState({ agreed: !agreed }),
+      start: () => this.setState({ started: true }) };
+  }
+}
+</script>
+</body>
+</html>
