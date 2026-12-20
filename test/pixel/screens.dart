@@ -1,7 +1,13 @@
 // Rebuilt screens, keyed by design screen name (design/reference/<name>.png).
 // Add a screen here and set its status to "gated" in design/coverage.json.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:voltgen_ring/ui/screens/today.dart';
+
+import '../ui/fixtures.dart';
+
+/// Images screens load; decoded up front because decoding runs off the fake clock.
+const pixelAssets = [AssetImage('assets/ring-spin.jpg')];
 
 class PixelScreen {
   const PixelScreen(this.build, {this.settle = _settleDefault});
@@ -10,9 +16,20 @@ class PixelScreen {
 }
 
 Future<void> _settleDefault(WidgetTester t) async {
+  // Asset images decode off the fake clock.
+  final ctx = t.element(find.byType(MaterialApp));
+  for (final p in pixelAssets) {
+    await t.runAsync(() => precacheImage(p, ctx));
+  }
+  await t.pump();
   for (var i = 0; i < 8; i++) {
     await t.pump(const Duration(milliseconds: 250));
   }
 }
 
-final rebuiltScreens = <String, PixelScreen>{};
+Widget _host(Widget child) =>
+    MaterialApp(debugShowCheckedModeBanner: false, home: Scaffold(body: child));
+
+final rebuiltScreens = <String, PixelScreen>{
+  'Today': PixelScreen(() => _host(TodayView(data: todayFixture))),
+};

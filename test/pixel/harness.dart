@@ -13,9 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 const fontFile = 'test/pixel/fonts/NotoSansJP.ttf';
 
-/// A pixel counts as different when any channel differs by more than this.
-/// Absorbs anti-aliasing differences between Chromium and Flutter.
+/// A pixel counts as different when any channel differs by more than this
+/// from every reference pixel within [shiftTolerance] (Chebyshev distance).
+/// Together they absorb anti-aliasing and the sub-pixel glyph placement that
+/// differs between Chromium and Flutter, while a misplaced, missing or
+/// wrongly coloured element still counts.
 const channelTolerance = 24;
+const shiftTolerance = 1;
 
 Future<void> loadPixelFonts() async {
   final bytes = ByteData.sublistView(File(fontFile).readAsBytesSync());
@@ -88,12 +92,29 @@ Future<PixelResult> compareWithReference(WidgetTester t, String name) async {
     var bad = 0;
     for (var i = 0; i < w * h; i++) {
       final o = i * 4;
-      var m = 0;
-      for (var c = 0; c < 3; c++) {
-        final d = (app.getUint8(o + c) - ref.getUint8(o + c)).abs();
-        if (d > m) m = d;
+      final x = i % w, y = i ~/ w;
+      var best = 1 << 30;
+      for (
+        var dy = -shiftTolerance;
+        dy <= shiftTolerance && best > channelTolerance;
+        dy++
+      ) {
+        final yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (var dx = -shiftTolerance; dx <= shiftTolerance; dx++) {
+          final xx = x + dx;
+          if (xx < 0 || xx >= w) continue;
+          final r = (yy * w + xx) * 4;
+          var m = 0;
+          for (var c = 0; c < 3; c++) {
+            final d = (app.getUint8(o + c) - ref.getUint8(r + c)).abs();
+            if (d > m) m = d;
+          }
+          if (m < best) best = m;
+          if (best <= channelTolerance) break;
+        }
       }
-      if (m > channelTolerance) {
+      if (best > channelTolerance) {
         bad++;
         diff[o] = 255;
         diff[o + 3] = 255;

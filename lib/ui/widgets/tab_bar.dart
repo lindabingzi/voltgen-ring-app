@@ -1,0 +1,82 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/design_tokens.g.dart';
+import '../icons.dart';
+
+enum VTab { home, sleep, move, me }
+
+/// Bottom tab bar (prototype `<nav>`: 84 high on a 34 pt home-indicator phone).
+class VTabBar extends StatelessWidget {
+  const VTabBar({super.key, required this.current, required this.onTap});
+  final VTab current;
+  final ValueChanged<VTab> onTap;
+
+  static const _items = [
+    (VTab.home, 'ホーム'),
+    (VTab.sleep, '睡眠'),
+    (VTab.move, '運動＆休憩'),
+    (VTab.me, 'マイページ'),
+  ];
+
+  VIcon _icon(VTab t) => switch (t) {
+    VTab.home => current == VTab.home ? VIcon.tabHomeOn : VIcon.tabHome,
+    VTab.sleep => VIcon.tabSleep,
+    VTab.move => VIcon.tabMove,
+    VTab.me => VIcon.tabMe,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 84,
+      padding: const EdgeInsets.fromLTRB(
+        DSpace.s8,
+        DSpace.s8,
+        DSpace.s8,
+        DSpace.s28,
+      ),
+      decoration: const BoxDecoration(
+        color: DColors.cF0FFFFFF,
+        border: Border(top: BorderSide(color: DColors.cFFE8E8ED, width: 0.5)),
+      ),
+      child: Row(
+        children: [
+          for (final (tab, label) in _items)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: tab == current,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(tab),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      VIconView(
+                        _icon(tab),
+                        size: 24,
+                        color: tab == current
+                            ? DColors.cFF0A0A0C
+                            : DColors.cFFA1A1A6,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        style: (tab == current ? DText.s10w600 : DText.s10w500)
+                            .copyWith(
+                              color: tab == current
+                                  ? DColors.cFF0A0A0C
+                                  : DColors.cFFA1A1A6,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
