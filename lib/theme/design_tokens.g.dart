@@ -247,670 +247,1014 @@ abstract final class DColors {
   static const cFFEDEDF1 = Color(0xFFEDEDF1);
 }
 
-/// Text styles: s{size}w{weight}[h{line height}][l{letter spacing}].
+/// Text styles: s{size}w{weight}[h{line height}][l{letter spacing}]. Without h, the height is CSS line-height: normal.
 abstract final class DText {
   /// 35 screens
-  static const s16w600 = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+  static const s16w600 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 30 screens
   static const s15w400h23 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 23 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 24 screens
   static const s12w400h18 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 18 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 24 screens
-  static const s13w600 = TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
+  static const s13w600 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 23 screens
-  static const s17w600 = TextStyle(fontSize: 17, fontWeight: FontWeight.w600);
+  static const s17w600 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 22 screens
   static const s28w700h36 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 36 / 28,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 17 screens
-  static const s15w400 = TextStyle(fontSize: 15, fontWeight: FontWeight.w400);
+  static const s15w400 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 16 screens
-  static const s13w400 = TextStyle(fontSize: 13, fontWeight: FontWeight.w400);
+  static const s13w400 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 15 screens
   static const s13w600h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 15 screens
-  static const s15w500 = TextStyle(fontSize: 15, fontWeight: FontWeight.w500);
+  static const s15w500 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 15 screens
-  static const s15w600 = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+  static const s15w600 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
-  static const s10w500 = TextStyle(fontSize: 10, fontWeight: FontWeight.w500);
+  static const s10w500 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
-  static const s10w600 = TextStyle(fontSize: 10, fontWeight: FontWeight.w600);
+  static const s10w600 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
   static const s13w400h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 13 screens
   static const s16w400h22 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 22 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 12 screens
-  static const s12w400 = TextStyle(fontSize: 12, fontWeight: FontWeight.w400);
+  static const s12w400 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 12 screens
   static const s15w700h26 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 26 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 9 screens
   static const s15w400h22 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 22 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 7 screens
-  static const s11w400 = TextStyle(fontSize: 11, fontWeight: FontWeight.w400);
+  static const s11w400 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 7 screens
   static const s12w600h16 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 6 screens
-  static const s13w500 = TextStyle(fontSize: 13, fontWeight: FontWeight.w500);
+  static const s13w500 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 6 screens
   static const s13w600h32 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 6 screens
   static const s27w600h32 = TextStyle(
     fontSize: 27,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 27,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 5 screens
   static const s13w400h19 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 19 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 5 screens
   static const s14w400h21 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 21 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
-  static const s12w600 = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+  static const s12w600 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 4 screens
-  static const s16w400 = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
+  static const s16w400 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 4 screens
   static const s17w500h56 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 56 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s17w700h22 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 22 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s20w700h28 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 28 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s52w600h56 = TextStyle(
     fontSize: 52,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 56 / 52,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s11w400h14 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 14 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s12w400h16 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s13w500h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
-  static const s14w400 = TextStyle(fontSize: 14, fontWeight: FontWeight.w400);
+  static const s14w400 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 3 screens
   static const s22w700h31 = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 31 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s48w600h56 = TextStyle(
     fontSize: 48,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 56 / 48,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s11w400h17 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 17 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s11w600 = TextStyle(fontSize: 11, fontWeight: FontWeight.w600);
+  static const s11w600 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s11w500h12 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 12 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s12w500h26 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 26 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s13w500h28 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 28 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s14w500h40 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 40 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s14w600 = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+  static const s14w600 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s15w600h22 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s15w500h50 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 50 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s16w600h22 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s17w400 = TextStyle(fontSize: 17, fontWeight: FontWeight.w400);
+  static const s17w400 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s17w600h24 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 24 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s17w600h25 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 25 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s19w500h64 = TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 64 / 19,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s19w600h27 = TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 27 / 19,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s20w700h26 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 26 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s20w600 = TextStyle(fontSize: 20, fontWeight: FontWeight.w600);
+  static const s20w600 = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 27 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s22w600h26 = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 26 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s24w600h28 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 28 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s26w600 = TextStyle(fontSize: 26, fontWeight: FontWeight.w600);
+  static const s26w600 = TextStyle(
+    fontSize: 26,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 35 / 26,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s34w600h40 = TextStyle(
     fontSize: 34,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 40 / 34,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s44w600h52 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 52 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s48w600h50 = TextStyle(
     fontSize: 48,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 50 / 48,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s60w600h64 = TextStyle(
     fontSize: 60,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 64 / 60,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s64w700h76 = TextStyle(
     fontSize: 64,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 76 / 64,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s10w400 = TextStyle(fontSize: 10, fontWeight: FontWeight.w400);
+  static const s10w400 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s11w600h22 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s11w500 = TextStyle(fontSize: 11, fontWeight: FontWeight.w500);
+  static const s11w500 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s11w700h14 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 14 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s12w700 = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
+  static const s12w700 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s12w400h17 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w700h16 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w400h19 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 19 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w600h17 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w500h22 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 22 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s13w400h20 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 20 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s13w600h34 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s13w700 = TextStyle(fontSize: 13, fontWeight: FontWeight.w700);
+  static const s13w700 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s14w400h60 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 60 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s14w700 = TextStyle(fontSize: 14, fontWeight: FontWeight.w700);
+  static const s14w700 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s14w400h20 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 20 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s14w500h38 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 38 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w600h21 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 21 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w600h18 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 18 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w400h24 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 24 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w500h42 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 42 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s16w600h24 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s16w700 = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+  static const s16w700 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
-  static const s16w500 = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
+  static const s16w500 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s17w600h22 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s17w700 = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+  static const s17w700 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s17w400h26 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 26 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s17w500 = TextStyle(fontSize: 17, fontWeight: FontWeight.w500);
+  static const s17w500 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s18w600h34 = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s19w700h27 = TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 27 / 19,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s20w600h76 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 76 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s20w600h28 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 28 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s22w600 = TextStyle(fontSize: 22, fontWeight: FontWeight.w600);
+  static const s22w600 = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 30 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s24w600h32 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s24w700h33 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 33 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s28w600h32 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 28,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s30w600h34 = TextStyle(
     fontSize: 30,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 30,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s32w700h44 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 44 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s32w700h42 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 42 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s32w700h40 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 40 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s34w600h38 = TextStyle(
     fontSize: 34,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 38 / 34,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s40w600h42 = TextStyle(
     fontSize: 40,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 42 / 40,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s44w600h48 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 48 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s44w700h56 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 56 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s52w600h60 = TextStyle(
     fontSize: 52,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 60 / 52,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s72w600h76 = TextStyle(
     fontSize: 72,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 76 / 72,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s80w600h88 = TextStyle(
     fontSize: 80,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 88 / 80,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s84w600h90 = TextStyle(
     fontSize: 84,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 90 / 84,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s104w600h108 = TextStyle(
     fontSize: 104,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 108 / 104,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s168w600h168 = TextStyle(
     fontSize: 168,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 168 / 168,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 }
 
@@ -1133,626 +1477,942 @@ abstract final class DFColors {
   static const cFFE0D2D4 = Color(0xFFE0D2D4);
 }
 
-/// Text styles: s{size}w{weight}[h{line height}][l{letter spacing}].
+/// Text styles: s{size}w{weight}[h{line height}][l{letter spacing}]. Without h, the height is CSS line-height: normal.
 abstract final class DFText {
   /// 28 screens
-  static const s16w600 = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+  static const s16w600 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 24 screens
-  static const s13w600 = TextStyle(fontSize: 13, fontWeight: FontWeight.w600);
+  static const s13w600 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 24 screens
   static const s15w400h23 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 23 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 20 screens
-  static const s17w600 = TextStyle(fontSize: 17, fontWeight: FontWeight.w600);
+  static const s17w600 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 19 screens
   static const s12w400h18 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 18 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 16 screens
-  static const s13w400 = TextStyle(fontSize: 13, fontWeight: FontWeight.w400);
+  static const s13w400 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 16 screens
   static const s28w700h36 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 36 / 28,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 15 screens
   static const s13w400h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 14 screens
   static const s13w600h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 14 screens
-  static const s15w600 = TextStyle(fontSize: 15, fontWeight: FontWeight.w600);
+  static const s15w600 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 14 screens
-  static const s15w400 = TextStyle(fontSize: 15, fontWeight: FontWeight.w400);
+  static const s15w400 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
-  static const s10w500 = TextStyle(fontSize: 10, fontWeight: FontWeight.w500);
+  static const s10w500 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
-  static const s10w600 = TextStyle(fontSize: 10, fontWeight: FontWeight.w600);
+  static const s10w600 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 13 screens
   static const s16w400h22 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 22 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 12 screens
-  static const s12w400 = TextStyle(fontSize: 12, fontWeight: FontWeight.w400);
+  static const s12w400 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 12 screens
   static const s15w700h26 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 26 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 12 screens
   static const s15w400h22 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 22 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 10 screens
-  static const s12w600 = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+  static const s12w600 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 10 screens
   static const s14w400h21 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 21 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 10 screens
-  static const s15w500 = TextStyle(fontSize: 15, fontWeight: FontWeight.w500);
+  static const s15w500 = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 19 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 8 screens
   static const s12w600h16 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 6 screens
   static const s12w500h26 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 26 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 6 screens
-  static const s13w500 = TextStyle(fontSize: 13, fontWeight: FontWeight.w500);
+  static const s13w500 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 6 screens
   static const s22w600h26 = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 26 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 6 screens
   static const s26w600h30 = TextStyle(
     fontSize: 26,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 30 / 26,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 5 screens
-  static const s11w400 = TextStyle(fontSize: 11, fontWeight: FontWeight.w400);
+  static const s11w400 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 5 screens
   static const s13w600h30 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 30 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s13w400h19 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 19 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s17w500h56 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 56 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s17w700h22 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 22 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s17w600h25 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 25 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s20w700h28 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 28 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 4 screens
   static const s52w600h56 = TextStyle(
     fontSize: 52,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 56 / 52,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s13w500h18 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s22w700h31 = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 31 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 3 screens
   static const s48w600h56 = TextStyle(
     fontSize: 48,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 56 / 48,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s11w600 = TextStyle(fontSize: 11, fontWeight: FontWeight.w600);
+  static const s11w600 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s11w400h14 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 14 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s11w500h12 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 12 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s12w400h16 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s13w500h28 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 28 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s14w500h40 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 40 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s14w600 = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
+  static const s14w600 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
-  static const s14w400 = TextStyle(fontSize: 14, fontWeight: FontWeight.w400);
+  static const s14w400 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s15w600h22 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s15w600h21 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 21 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s15w500h50 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 50 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s16w600h22 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s17w600h24 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 24 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s17w500h52 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 52 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s20w700h26 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 26 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
-  static const s20w600 = TextStyle(fontSize: 20, fontWeight: FontWeight.w600);
+  static const s20w600 = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 27 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 2 screens
   static const s24w600h28 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 28 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s34w600h40 = TextStyle(
     fontSize: 34,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 40 / 34,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s44w600h52 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 52 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s48w600h50 = TextStyle(
     fontSize: 48,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 50 / 48,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s48w600h52 = TextStyle(
     fontSize: 48,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 52 / 48,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 2 screens
   static const s64w700h76 = TextStyle(
     fontSize: 64,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 76 / 64,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s10w400 = TextStyle(fontSize: 10, fontWeight: FontWeight.w400);
+  static const s10w400 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 14 / 10,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s11w400h17 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 17 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s11w600h22 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s11w500 = TextStyle(fontSize: 11, fontWeight: FontWeight.w500);
+  static const s11w500 = TextStyle(
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 15 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s11w700h14 = TextStyle(
     fontSize: 11,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 14 / 11,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s12w700 = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
+  static const s12w700 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s12w400h17 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w600h22 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w400h19 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 19 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w600h17 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 17 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s12w500h22 = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 22 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s13w700 = TextStyle(fontSize: 13, fontWeight: FontWeight.w700);
+  static const s13w700 = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 18 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s13w600h34 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s13w400h20 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 20 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s13w600h32 = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s14w400h20 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 20 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s14w500 = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+  static const s14w500 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 18 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s14w500h38 = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 38 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w600h18 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 18 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s15w500h42 = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
     height: 42 / 15,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s16w400 = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
+  static const s16w400 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
-  static const s16w500 = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
+  static const s16w500 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 21 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s17w600h22 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 22 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s17w700 = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+  static const s17w700 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s17w400h26 = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w400,
+    fontVariations: [FontVariation.weight(400)],
     height: 26 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s17w500 = TextStyle(fontSize: 17, fontWeight: FontWeight.w500);
+  static const s17w500 = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w500,
+    fontVariations: [FontVariation.weight(500)],
+    height: 23 / 17,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s18w600h34 = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s19w700h27 = TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 27 / 19,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s20w600h76 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 76 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s20w600h28 = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 28 / 20,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
-  static const s22w600 = TextStyle(fontSize: 22, fontWeight: FontWeight.w600);
+  static const s22w600 = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
+    height: 30 / 22,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 
   /// 1 screens
   static const s24w600h32 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s24w700h33 = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 33 / 24,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s28w600h32 = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 32 / 28,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s30w600h34 = TextStyle(
     fontSize: 30,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 34 / 30,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s32w700h44 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 44 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s32w700h40 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 40 / 32,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s34w600h38 = TextStyle(
     fontSize: 34,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 38 / 34,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s40w600h42 = TextStyle(
     fontSize: 40,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 42 / 40,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s44w600h48 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 48 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s44w700h56 = TextStyle(
     fontSize: 44,
     fontWeight: FontWeight.w700,
+    fontVariations: [FontVariation.weight(700)],
     height: 56 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s72w600h76 = TextStyle(
     fontSize: 72,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 76 / 72,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s80w600h88 = TextStyle(
     fontSize: 80,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 88 / 80,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s84w600h90 = TextStyle(
     fontSize: 84,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 90 / 84,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s104w600h108 = TextStyle(
     fontSize: 104,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 108 / 104,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// 1 screens
   static const s168w600h168 = TextStyle(
     fontSize: 168,
     fontWeight: FontWeight.w600,
+    fontVariations: [FontVariation.weight(600)],
     height: 168 / 168,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 }
 
