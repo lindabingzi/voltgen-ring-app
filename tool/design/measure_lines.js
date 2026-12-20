@@ -15,11 +15,18 @@ const sizes = [...new Set(Object.values(tokens).flatMap((t) => t.text.map((x) =>
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();
-  await p.setContent(
+  // A file:// page, so the file:// font is allowed to load (about:blank
+  // silently falls back to a system font with other metrics).
+  const tmp = path.join(require('os').tmpdir(), 'vg_measure_lines.html');
+  fs.writeFileSync(
+    tmp,
     `<style>@font-face{font-family:V;src:url('file://${font}');font-weight:100 900}*{font-family:V;margin:0}</style>` +
       sizes.map((s) => `<div style="font-size:${s}px">ルナ7Ag</div>`).join(''),
   );
+  await p.goto('file://' + tmp);
   await p.evaluate(() => document.fonts.ready);
+  const loaded = await p.evaluate(() => document.fonts.check('16px V'));
+  if (!loaded) throw new Error('reference font did not load');
   await p.waitForTimeout(300);
   const h = await p.evaluate(() =>
     Object.fromEntries([...document.querySelectorAll('div')].map((d) => [d.style.fontSize.replace('px', ''), d.getBoundingClientRect().height])),

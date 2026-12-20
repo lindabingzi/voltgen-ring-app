@@ -20,9 +20,9 @@ class VTabBar extends StatelessWidget {
 
   VIcon _icon(VTab t) => switch (t) {
     VTab.home => current == VTab.home ? VIcon.tabHomeOn : VIcon.tabHome,
-    VTab.sleep => VIcon.tabSleep,
-    VTab.move => VIcon.tabMove,
-    VTab.me => VIcon.tabMe,
+    VTab.sleep => current == VTab.sleep ? VIcon.tabSleepOn : VIcon.tabSleep,
+    VTab.move => current == VTab.move ? VIcon.tabMoveOn : VIcon.tabMove,
+    VTab.me => current == VTab.me ? VIcon.tabMeOn : VIcon.tabMe,
   };
 
   @override
@@ -39,43 +39,48 @@ class VTabBar extends StatelessWidget {
         color: DColors.cF0FFFFFF,
         border: Border(top: BorderSide(color: DColors.cFFE8E8ED, width: 0.5)),
       ),
-      child: Row(
-        children: [
-          for (final (tab, label) in _items)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: tab == current,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onTap(tab),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      VIconView(
-                        _icon(tab),
-                        size: 24,
-                        color: tab == current
-                            ? DColors.cFF0A0A0C
-                            : DColors.cFFA1A1A6,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        style: (tab == current ? DText.s10w600 : DText.s10w500)
-                            .copyWith(
-                              color: tab == current
-                                  ? DColors.cFF0A0A0C
-                                  : DColors.cFFA1A1A6,
-                            ),
-                      ),
-                    ],
+      // Labels grow at most 1.2x so the bar keeps the prototype's height.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Row(
+          children: [
+            for (final (tab, label) in _items)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: tab == current,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(tab),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        VIconView(
+                          _icon(tab),
+                          size: 24,
+                          color: tab == current
+                              ? DColors.cFF0A0A0C
+                              : DColors.cFFA1A1A6,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          style:
+                              (tab == current ? DText.s10w600 : DText.s10w500)
+                                  .copyWith(
+                                    color: tab == current
+                                        ? DColors.cFF0A0A0C
+                                        : DColors.cFFA1A1A6,
+                                  ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

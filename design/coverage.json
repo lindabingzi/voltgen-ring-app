@@ -680,7 +680,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-day-mock"
  },
  "KirokuMonth": {
