@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>データと AI 連携</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#7B6A70}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF3EF; color: #33262B; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-push" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; margin: -6px 0 6px"><a href="FMe.dc.html" aria-label="戻る" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #33262B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></a><span style="font-size: 17px; font-weight: 600">データと AI 連携</span><span style="width: 36px"></span></div><p style="margin: 0 4px 4px; font-size: 15px; line-height: 22px; color: #7B6A70">あなたのデータは、あなたのものだよ。</p><div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 17px; font-weight: 700">自分の AI に相談する</span>
+<p style="margin: 0; font-size: 14px; line-height: 21px; color: #7B6A70">直近 30 日の眠り・心拍・歩数を文章にまとめてコピーするよ。ChatGPT や Claude に貼り付けて質問できるよ。</p>
+<div style="background: #FAF3EF; border-radius: 14px; padding: 12px 14px; font-size: 12px; line-height: 19px; color: #7B6A70">12/1〜12/30 の記録: 平均睡眠 6時間58分、就寝 23:42 (±24分)、安静時心拍数 59 bpm、1日平均 7,120 歩…</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 2px 0"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 21px; font-weight: 600">生理周期も含める</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">オフのあいだは、周期の記録は入らないよ</span></span><button aria-label="生理周期も含める" aria-pressed="false" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E8DAD8; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button style="height: 52px; border: 0; border-radius: 26px; background: #3D2438; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"></rect><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"></path></svg>コピー</button><button style="height: 52px; border: 0; border-radius: 26px; background: #FAF3EF; color: #33262B; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"></path></svg>共有</button></div></div><div style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column"><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="width: 24px; flex-shrink: 0; display: flex; justify-content: center; color: #33262B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10z"></path></svg></span><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; "><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px">Apple ヘルスケアに保存</span></span><span style="display: flex; align-items: center; gap: 6px"><button aria-label="Apple ヘルスケア" aria-pressed="true" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 16px; background: #E5788F; position: relative; padding: 0"><span style="position: absolute; top: 2px; left: 21px; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.16)"></span></button></span></span></div><div style="display: flex; align-items: center; gap: 14px; padding-left: 18px"><span style="width: 24px; flex-shrink: 0; display: flex; justify-content: center; color: #A89AA0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></span><span style="flex: 1; min-width: 0; min-height: 54px; box-sizing: border-box; padding: 12px 18px 12px 0; display: flex; align-items: center; gap: 8px; border-top: 0.5px solid #EFE3DE;"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px; color: #A89AA0">自分の AI とつなぐ（MCP）</span></span><span style="display: flex; align-items: center; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: #7B6A70; background: #FAF3EF; border-radius: 10px; padding: 4px 10px">準備中</span></span></span></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

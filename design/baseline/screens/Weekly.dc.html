@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>今週のまとめ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#6E6E73}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F5F7; color: #0A0A0C; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-push" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; margin: -6px 0 6px"><a href="Today.dc.html" aria-label="戻る" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0A0A0C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"></path></svg></a><span style="font-size: 17px; font-weight: 600">今週のまとめ</span><span style="width: 36px"></span></div><div style="background: linear-gradient(160deg, #1C1C1E 0%, #0A0A0C 100%); color: #fff; border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #C7C7CC">12月6日〜12日</span>
+<span style="font-size: 22px; line-height: 31px; font-weight: 700">寝る時刻がそろって、<br>睡眠が 18 分伸びました。</span>
+<span style="font-size: 14px; line-height: 21px; color: #EDEDF0">水曜日だけ短めでしたが、週末にしっかり取り戻せています。</span></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><div style="background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #6E6E73"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5B57E8"></span>平均睡眠</span><span class="num" style="font-size: 28px; line-height: 32px; font-weight: 600">7:02<span style="font-size: 13px; color: #6E6E73; letter-spacing: 0; margin-left: 2px"></span></span><span style="font-size: 12px; color: #A1A1A6">先週より +18分</span></div><div style="background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #6E6E73"><span style="width: 7px; height: 7px; border-radius: 4px; background: #5B57E8"></span>就寝時刻</span><span class="num" style="font-size: 28px; line-height: 32px; font-weight: 600">23:38<span style="font-size: 13px; color: #6E6E73; letter-spacing: 0; margin-left: 2px"></span></span><span style="font-size: 12px; color: #A1A1A6">ばらつき ±18分</span></div><div style="background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #6E6E73"><span style="width: 7px; height: 7px; border-radius: 4px; background: #E5484D"></span>安静時心拍数</span><span class="num" style="font-size: 28px; line-height: 32px; font-weight: 600">59<span style="font-size: 13px; color: #6E6E73; letter-spacing: 0; margin-left: 2px">bpm</span></span><span style="font-size: 12px; color: #A1A1A6">先週より −2</span></div><div style="background: #fff; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #6E6E73"><span style="width: 7px; height: 7px; border-radius: 4px; background: #F2662F"></span>消費カロリー</span><span class="num" style="font-size: 28px; line-height: 32px; font-weight: 600">298<span style="font-size: 13px; color: #6E6E73; letter-spacing: 0; margin-left: 2px">kcal</span></span><span style="font-size: 12px; color: #6E6E73">1 日平均 ・ 先週より +6%</span></div></div><div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #6E6E73">ルナから、来週のおすすめ</span><span style="font-size: 17px; line-height: 25px; font-weight: 600">よく歩いた日ほど深く眠れていました。ひと駅分、歩いて帰ってみませんか。</span></div><a href="DataAI.dc.html" style="height: 52px; border: 0; border-radius: 26px; background: #FFFFFF; color: #0A0A0C; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"></path></svg>自分の AI で詳しく見る</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

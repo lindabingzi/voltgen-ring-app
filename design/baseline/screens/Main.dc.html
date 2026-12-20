@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ようこそ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#6E6E73}
+.night .dim{color:#9A9AA2}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="night" style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; color: #F5F5F7; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 24px 30px; display: flex; flex-direction: column; gap: 0px">
+<style>
+@keyframes ringspin{to{transform:rotate(360deg)}}
+@keyframes ringglow{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:.85;transform:scale(1.04)}}
+@keyframes ringin{from{opacity:0;transform:translateX(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes sweep{0%{transform:rotate(-30deg);opacity:0}15%{opacity:1}45%{opacity:0}100%{transform:rotate(330deg);opacity:0}}
+</style><style>
+@keyframes draw{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes dot{0%{offset-distance:0%}100%{offset-distance:100%}}
+</style>
+<div aria-hidden="true" style="position: absolute; z-index: 0; left: 10px; top: 95px; width: 370px; height: 370px; pointer-events: none; animation: ringin 2.4s cubic-bezier(.2,.8,.2,1) both">
+<video src="ring-spin.mp4" poster="ring-spin.jpg" autoplay="" muted="" loop="" playsinline="" style="width: 370px; height: 370px; display: block; mix-blend-mode: screen; filter: contrast(1.15) brightness(1.1); -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); mask-image: radial-gradient(closest-side, #000 74%, transparent 100%)"></video></div>
+<div aria-hidden="true" style="position: absolute; z-index: 0; left: 0; right: 0; top: 305px; height: 240px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.9) 40%, #000 62%); pointer-events: none"></div>
+<div style="flex: 1"></div>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; margin-bottom: 100px">
+<svg width="342" height="56" viewBox="0 0 342 56" style="overflow: visible; display: block" aria-label="ひと晩の眠りの流れ">
+<defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#6E6AF0" stop-opacity=".5"></stop><stop offset=".5" stop-color="#9C98FF"></stop><stop offset="1" stop-color="#64D2FF"></stop></linearGradient>
+<filter id="gl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="3" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs>
+<path d="M0.0,4 L6.8,4 L6.8,26 L41.0,26 L41.0,37 L85.5,37 L85.5,26 L112.9,26 L112.9,15 L140.2,15 L140.2,26 L174.4,26 L174.4,37 L198.4,37 L198.4,26 L232.6,26 L232.6,15 L266.8,15 L266.8,4 L273.6,4 L273.6,26 L307.8,26 L307.8,15 L338.6,15 L338.6,4 L342.0,4 " fill="none" stroke="url(#hg)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl)" stroke-dasharray="1200" style="animation: draw 3.2s cubic-bezier(.45,0,.2,1) .6s both"></path></svg>
+<div class="num" style="display: flex; justify-content: space-between; font-size: 11px; color: #6E6E73; letter-spacing: .04em"><span>23:40</span><span>6:52</span></div></div>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 34px; text-align: center; animation: fadeup 1.2s ease .9s both">
+<h1 style="margin: 0; font-size: 32px; line-height: 42px; font-weight: 700; letter-spacing: .02em">眠りを、<br>わかりやすく。</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: #A1A1A6">指輪をつけて眠るだけ。<br>毎朝、昨夜の眠りをひとことで伝えます。</p></div>
+<div style="position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; animation: fadeup 1.2s ease 1.2s both"><a href="OnbLogin.dc.html" style="height: 52px; border: 0; border-radius: 26px; background: #FFFFFF; color: #0A0A0C; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; font-family: inherit">はじめる</a><a href="OnbLogin.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: #9A9AA2">ログインして記録を引き継ぐ</a></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

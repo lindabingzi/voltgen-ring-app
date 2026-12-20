@@ -1,0 +1,936 @@
+{
+ "OnbLogin": {
+  "title": "1a ログイン",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "login-ios"
+ },
+ "SignupMail": {
+  "title": "1b メールアドレスで続ける",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "contact-email"
+ },
+ "SignupMailCode": {
+  "title": "1c メールの確認コード",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "code-email"
+ },
+ "SignupPhone": {
+  "title": "1b 電話番号で続ける",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "contact-phone"
+ },
+ "SignupPhoneCode": {
+  "title": "1c SMS の確認コード",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "code-phone"
+ },
+ "WelcomeBack": {
+  "title": "1d おかえりなさい（再ログイン）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "welcomeBack"
+ },
+ "RingNameHas": {
+  "title": "5b 名前の確認（再ログイン・名前あり）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "nameConfirm"
+ },
+ "RingNameNone": {
+  "title": "5b 名前の確認（再ログイン・名前なし）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRingNameHas": {
+  "title": "5b 名前の確認（再ログイン・名前あり）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRingNameNone": {
+  "title": "5b 名前の確認（再ログイン・名前なし）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "RelaxStart": {
+  "title": "リラックスの時間 1 はじめる",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "relaxStart"
+ },
+ "RelaxSession": {
+  "title": "リラックスの時間 2 セッション（光の粒）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "relaxRun"
+ },
+ "RelaxResult": {
+  "title": "リラックスの時間 3 結果",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "relaxDone"
+ },
+ "KirokuWeek": {
+  "title": "睡眠 ・ 週",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "sleep-week-mock"
+ },
+ "KirokuLow": {
+  "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FKirokuWeek": {
+  "title": "睡眠 ・ 週",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FKirokuLow": {
+  "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRelaxStart": {
+  "title": "リラックスの時間 1 はじめる",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRelaxSession": {
+  "title": "リラックスの時間 2 セッション（光の粒）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRelaxResult": {
+  "title": "リラックスの時間 3 結果",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FWelcomeBack": {
+  "title": "1d おかえりなさい（再ログイン）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FLogin": {
+  "title": "ログイン（マイページから）",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "AllData": {
+  "title": "すべてのデータ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "allData"
+ },
+ "Cycle": {
+  "title": "生理周期",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "cycle"
+ },
+ "DataAI": {
+  "title": "データと AI 連携",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "dataAi"
+ },
+ "Detail": {
+  "title": "指標の詳細 (心拍)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "detail-rhr-day"
+ },
+ "DetailSteps": {
+  "title": "歩数",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "detail-steps-day"
+ },
+ "FAllData": {
+  "title": "すべてのデータ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FDataAI": {
+  "title": "データと AI 連携",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FDetail": {
+  "title": "指標の詳細 (心拍)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FDetailSteps": {
+  "title": "歩数",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FGender": {
+  "title": "性別",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FHeartRate": {
+  "title": "心拍の間隔",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FHelp": {
+  "title": "つながらないとき",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwCheck": {
+  "title": "はじめて 1 体力チェック",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwCheckDone": {
+  "title": "はじめて 3 目安が決まる",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwCheckRun": {
+  "title": "はじめて 2 計測中",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwCountdown": {
+  "title": "1 カウントダウン (5 秒)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwFast": {
+  "title": "2 速歩き (黒)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwIntro": {
+  "title": "説明",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwPause": {
+  "title": "一時停止",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwSlow": {
+  "title": "3 ゆっくり (白)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FIwSummary": {
+  "title": "4 記録",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FKiroku": {
+  "title": "睡眠",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FKirokuMonth": {
+  "title": "睡眠 ・ カレンダー",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FKirokuNone": {
+  "title": "睡眠 ・ 記録なし",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FLockNotify": {
+  "title": "通知 (ロック画面)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FMe": {
+  "title": "マイページ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FMonitoring": {
+  "title": "健康モニタリング",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FNotifySettings": {
+  "title": "通知",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnb2": {
+  "title": "3 Bluetooth",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnb3": {
+  "title": "4 探す",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnb4": {
+  "title": "5 選ぶ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnb5": {
+  "title": "7 記録を保存",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnb6": {
+  "title": "8 完了",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FOnbName": {
+  "title": "6 名前をつける",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FRing": {
+  "title": "指輪",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FSport": {
+  "title": "運動＆休憩",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "activity-soft"
+ },
+ "FSportList": {
+  "title": "1 運動をえらぶ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FSportRec": {
+  "title": "2 記録中 (例: 筋力トレーニング)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FSportRecDone": {
+  "title": "3 記録 (運動)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FSportRecPause": {
+  "title": "一時停止 (運動)",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FToday": {
+  "title": "ホーム",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "home-cycle"
+ },
+ "FTodayFirst": {
+  "title": "ホーム ・ 初日",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FTodayLow": {
+  "title": "ホーム ・ 電池少なめ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FTodayNone": {
+  "title": "ホーム ・ きのうの記録なし",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FTodayOff": {
+  "title": "ホーム ・ 未接続",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FTodaySync": {
+  "title": "ホーム ・ 同期中",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "FWeekly": {
+  "title": "今週のまとめ",
+  "gender": "female",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "Gender": {
+  "title": "性別",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "genderSetting"
+ },
+ "HeartRate": {
+  "title": "心拍の間隔",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "interval-heartRate"
+ },
+ "Help": {
+  "title": "つながらないとき",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "help"
+ },
+ "IwCheck": {
+  "title": "はじめて 1 体力チェック",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "IwCheckDone": {
+  "title": "はじめて 3 目安が決まる",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "IwCheckRun": {
+  "title": "はじめて 2 計測中",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "IwCountdown": {
+  "title": "1 カウントダウン (5 秒)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwCountdown"
+ },
+ "IwFast": {
+  "title": "2 速歩き (黒)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwBrisk"
+ },
+ "IwIntro": {
+  "title": "説明",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwIntro"
+ },
+ "IwPause": {
+  "title": "一時停止",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwPaused"
+ },
+ "IwSlow": {
+  "title": "3 ゆっくり (白)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwEasy"
+ },
+ "IwSummary": {
+  "title": "4 記録",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "iwSummary"
+ },
+ "Kiroku": {
+  "title": "睡眠",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "sleep-day-mock"
+ },
+ "KirokuMonth": {
+  "title": "睡眠 ・ カレンダー",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "sleep-month-mock"
+ },
+ "KirokuNone": {
+  "title": "睡眠 ・ 記録なし",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "sleep-day-noNight"
+ },
+ "LockNotify": {
+  "title": "通知 (ロック画面)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "Login": {
+  "title": "ログイン（マイページから）",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "account-guest"
+ },
+ "Main": {
+  "title": "1 ようこそ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "welcome"
+ },
+ "Me": {
+  "title": "マイページ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "me"
+ },
+ "Monitoring": {
+  "title": "健康モニタリング",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "monitoring"
+ },
+ "NotifySettings": {
+  "title": "通知",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "notify"
+ },
+ "Onb2": {
+  "title": "3 Bluetooth",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "bluetooth"
+ },
+ "Onb3": {
+  "title": "4 探す",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "search"
+ },
+ "Onb4": {
+  "title": "5 選ぶ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "select"
+ },
+ "Onb5": {
+  "title": "7 記録を保存",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "consent"
+ },
+ "Onb6": {
+  "title": "8 完了",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "done-paired-ios"
+ },
+ "OnbGender": {
+  "title": "2 性別",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "gender"
+ },
+ "OnbName": {
+  "title": "6 名前をつける",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "name"
+ },
+ "Ring": {
+  "title": "指輪",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "ring-known"
+ },
+ "Sport": {
+  "title": "運動＆休憩",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "activity-fixtures"
+ },
+ "SportList": {
+  "title": "1 運動をえらぶ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "picker"
+ },
+ "SportRec": {
+  "title": "2 記録中 (例: 筋力トレーニング)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "recording"
+ },
+ "SportRecDone": {
+  "title": "3 記録 (運動)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "workoutDone"
+ },
+ "SportRecPause": {
+  "title": "一時停止 (運動)",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "recording-paused"
+ },
+ "Today": {
+  "title": "ホーム",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "app-m"
+ },
+ "TodayFirst": {
+  "title": "ホーム ・ 初日",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "home-real"
+ },
+ "TodayLow": {
+  "title": "ホーム ・ 電池少なめ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "todo"
+ },
+ "TodayNone": {
+  "title": "ホーム ・ きのうの記録なし",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "home-noNight"
+ },
+ "TodayOff": {
+  "title": "ホーム ・ 未接続",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "home-off"
+ },
+ "TodaySync": {
+  "title": "ホーム ・ 同期中",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "home-sync"
+ },
+ "Weekly": {
+  "title": "今週のまとめ",
+  "gender": "shared",
+  "threshold": 0.03,
+  "data": "fixture",
+  "device": false,
+  "status": "baseline",
+  "legacy": "weekly"
+ }
+}

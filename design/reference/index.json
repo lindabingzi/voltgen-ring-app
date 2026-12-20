@@ -1,0 +1,882 @@
+[
+ {
+  "name": "OnbLogin",
+  "file": "OnbLogin.dc.html",
+  "title": "1a ログイン",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SignupMail",
+  "file": "SignupMail.dc.html",
+  "title": "1b メールアドレスで続ける",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SignupMailCode",
+  "file": "SignupMailCode.dc.html",
+  "title": "1c メールの確認コード",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SignupPhone",
+  "file": "SignupPhone.dc.html",
+  "title": "1b 電話番号で続ける",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SignupPhoneCode",
+  "file": "SignupPhoneCode.dc.html",
+  "title": "1c SMS の確認コード",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "WelcomeBack",
+  "file": "WelcomeBack.dc.html",
+  "title": "1d おかえりなさい（再ログイン）",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "RingNameHas",
+  "file": "RingNameHas.dc.html",
+  "title": "5b 名前の確認（再ログイン・名前あり）",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "RingNameNone",
+  "file": "RingNameNone.dc.html",
+  "title": "5b 名前の確認（再ログイン・名前なし）",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "FRingNameHas",
+  "file": "FRingNameHas.dc.html",
+  "title": "5b 名前の確認（再ログイン・名前あり）",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FRingNameNone",
+  "file": "FRingNameNone.dc.html",
+  "title": "5b 名前の確認（再ログイン・名前なし）",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "RelaxStart",
+  "file": "RelaxStart.dc.html",
+  "title": "リラックスの時間 1 はじめる",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "RelaxSession",
+  "file": "RelaxSession.dc.html",
+  "title": "リラックスの時間 2 セッション（光の粒）",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "RelaxResult",
+  "file": "RelaxResult.dc.html",
+  "title": "リラックスの時間 3 結果",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "KirokuWeek",
+  "file": "KirokuWeek.dc.html",
+  "title": "睡眠 ・ 週",
+  "w": 390,
+  "h": 1380,
+  "gender": "shared"
+ },
+ {
+  "name": "KirokuLow",
+  "file": "KirokuLow.dc.html",
+  "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
+  "w": 390,
+  "h": 1720,
+  "gender": "shared"
+ },
+ {
+  "name": "FKirokuWeek",
+  "file": "FKirokuWeek.dc.html",
+  "title": "睡眠 ・ 週",
+  "w": 390,
+  "h": 1400,
+  "gender": "female"
+ },
+ {
+  "name": "FKirokuLow",
+  "file": "FKirokuLow.dc.html",
+  "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
+  "w": 390,
+  "h": 1760,
+  "gender": "female"
+ },
+ {
+  "name": "FRelaxStart",
+  "file": "FRelaxStart.dc.html",
+  "title": "リラックスの時間 1 はじめる",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FRelaxSession",
+  "file": "FRelaxSession.dc.html",
+  "title": "リラックスの時間 2 セッション（光の粒）",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FRelaxResult",
+  "file": "FRelaxResult.dc.html",
+  "title": "リラックスの時間 3 結果",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FWelcomeBack",
+  "file": "FWelcomeBack.dc.html",
+  "title": "1d おかえりなさい（再ログイン）",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FLogin",
+  "file": "FLogin.dc.html",
+  "title": "ログイン（マイページから）",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "AllData",
+  "file": "AllData.dc.html",
+  "title": "すべてのデータ",
+  "w": 390,
+  "h": 1060,
+  "gender": "shared"
+ },
+ {
+  "name": "Cycle",
+  "file": "Cycle.dc.html",
+  "title": "生理周期",
+  "w": 390,
+  "h": 1850,
+  "gender": "shared"
+ },
+ {
+  "name": "DataAI",
+  "file": "DataAI.dc.html",
+  "title": "データと AI 連携",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Detail",
+  "file": "Detail.dc.html",
+  "title": "指標の詳細 (心拍)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "DetailSteps",
+  "file": "DetailSteps.dc.html",
+  "title": "歩数",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "FAllData",
+  "file": "FAllData.dc.html",
+  "title": "すべてのデータ",
+  "w": 390,
+  "h": 992,
+  "gender": "female"
+ },
+ {
+  "name": "FDataAI",
+  "file": "FDataAI.dc.html",
+  "title": "データと AI 連携",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FDetail",
+  "file": "FDetail.dc.html",
+  "title": "指標の詳細 (心拍)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FDetailSteps",
+  "file": "FDetailSteps.dc.html",
+  "title": "歩数",
+  "w": 390,
+  "h": 851,
+  "gender": "female"
+ },
+ {
+  "name": "FGender",
+  "file": "FGender.dc.html",
+  "title": "性別",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FHeartRate",
+  "file": "FHeartRate.dc.html",
+  "title": "心拍の間隔",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FHelp",
+  "file": "FHelp.dc.html",
+  "title": "つながらないとき",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwCheck",
+  "file": "FIwCheck.dc.html",
+  "title": "はじめて 1 体力チェック",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwCheckDone",
+  "file": "FIwCheckDone.dc.html",
+  "title": "はじめて 3 目安が決まる",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwCheckRun",
+  "file": "FIwCheckRun.dc.html",
+  "title": "はじめて 2 計測中",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwCountdown",
+  "file": "FIwCountdown.dc.html",
+  "title": "1 カウントダウン (5 秒)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwFast",
+  "file": "FIwFast.dc.html",
+  "title": "2 速歩き (黒)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwIntro",
+  "file": "FIwIntro.dc.html",
+  "title": "説明",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwPause",
+  "file": "FIwPause.dc.html",
+  "title": "一時停止",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwSlow",
+  "file": "FIwSlow.dc.html",
+  "title": "3 ゆっくり (白)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FIwSummary",
+  "file": "FIwSummary.dc.html",
+  "title": "4 記録",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FKiroku",
+  "file": "FKiroku.dc.html",
+  "title": "睡眠",
+  "w": 390,
+  "h": 1666,
+  "gender": "female"
+ },
+ {
+  "name": "FKirokuMonth",
+  "file": "FKirokuMonth.dc.html",
+  "title": "睡眠 ・ カレンダー",
+  "w": 390,
+  "h": 903,
+  "gender": "female"
+ },
+ {
+  "name": "FKirokuNone",
+  "file": "FKirokuNone.dc.html",
+  "title": "睡眠 ・ 記録なし",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FLockNotify",
+  "file": "FLockNotify.dc.html",
+  "title": "通知 (ロック画面)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FMe",
+  "file": "FMe.dc.html",
+  "title": "マイページ",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FMonitoring",
+  "file": "FMonitoring.dc.html",
+  "title": "健康モニタリング",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FNotifySettings",
+  "file": "FNotifySettings.dc.html",
+  "title": "通知",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnb2",
+  "file": "FOnb2.dc.html",
+  "title": "3 Bluetooth",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnb3",
+  "file": "FOnb3.dc.html",
+  "title": "4 探す",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnb4",
+  "file": "FOnb4.dc.html",
+  "title": "5 選ぶ",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnb5",
+  "file": "FOnb5.dc.html",
+  "title": "7 記録を保存",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnb6",
+  "file": "FOnb6.dc.html",
+  "title": "8 完了",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FOnbName",
+  "file": "FOnbName.dc.html",
+  "title": "6 名前をつける",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FRing",
+  "file": "FRing.dc.html",
+  "title": "指輪",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FSport",
+  "file": "FSport.dc.html",
+  "title": "運動＆休憩",
+  "w": 390,
+  "h": 1156,
+  "gender": "female"
+ },
+ {
+  "name": "FSportList",
+  "file": "FSportList.dc.html",
+  "title": "1 運動をえらぶ",
+  "w": 390,
+  "h": 1308,
+  "gender": "female"
+ },
+ {
+  "name": "FSportRec",
+  "file": "FSportRec.dc.html",
+  "title": "2 記録中 (例: 筋力トレーニング)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FSportRecDone",
+  "file": "FSportRecDone.dc.html",
+  "title": "3 記録 (運動)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FSportRecPause",
+  "file": "FSportRecPause.dc.html",
+  "title": "一時停止 (運動)",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FToday",
+  "file": "FToday.dc.html",
+  "title": "ホーム",
+  "w": 390,
+  "h": 912,
+  "gender": "female"
+ },
+ {
+  "name": "FTodayFirst",
+  "file": "FTodayFirst.dc.html",
+  "title": "ホーム ・ 初日",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FTodayLow",
+  "file": "FTodayLow.dc.html",
+  "title": "ホーム ・ 電池少なめ",
+  "w": 390,
+  "h": 912,
+  "gender": "female"
+ },
+ {
+  "name": "FTodayNone",
+  "file": "FTodayNone.dc.html",
+  "title": "ホーム ・ きのうの記録なし",
+  "w": 390,
+  "h": 900,
+  "gender": "female"
+ },
+ {
+  "name": "FTodayOff",
+  "file": "FTodayOff.dc.html",
+  "title": "ホーム ・ 未接続",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FTodaySync",
+  "file": "FTodaySync.dc.html",
+  "title": "ホーム ・ 同期中",
+  "w": 390,
+  "h": 844,
+  "gender": "female"
+ },
+ {
+  "name": "FWeekly",
+  "file": "FWeekly.dc.html",
+  "title": "今週のまとめ",
+  "w": 390,
+  "h": 896,
+  "gender": "female"
+ },
+ {
+  "name": "Gender",
+  "file": "Gender.dc.html",
+  "title": "性別",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "HeartRate",
+  "file": "HeartRate.dc.html",
+  "title": "心拍の間隔",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Help",
+  "file": "Help.dc.html",
+  "title": "つながらないとき",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwCheck",
+  "file": "IwCheck.dc.html",
+  "title": "はじめて 1 体力チェック",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwCheckDone",
+  "file": "IwCheckDone.dc.html",
+  "title": "はじめて 3 目安が決まる",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwCheckRun",
+  "file": "IwCheckRun.dc.html",
+  "title": "はじめて 2 計測中",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwCountdown",
+  "file": "IwCountdown.dc.html",
+  "title": "1 カウントダウン (5 秒)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwFast",
+  "file": "IwFast.dc.html",
+  "title": "2 速歩き (黒)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwIntro",
+  "file": "IwIntro.dc.html",
+  "title": "説明",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwPause",
+  "file": "IwPause.dc.html",
+  "title": "一時停止",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwSlow",
+  "file": "IwSlow.dc.html",
+  "title": "3 ゆっくり (白)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "IwSummary",
+  "file": "IwSummary.dc.html",
+  "title": "4 記録",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Kiroku",
+  "file": "Kiroku.dc.html",
+  "title": "睡眠",
+  "w": 390,
+  "h": 1558,
+  "gender": "shared"
+ },
+ {
+  "name": "KirokuMonth",
+  "file": "KirokuMonth.dc.html",
+  "title": "睡眠 ・ カレンダー",
+  "w": 390,
+  "h": 903,
+  "gender": "shared"
+ },
+ {
+  "name": "KirokuNone",
+  "file": "KirokuNone.dc.html",
+  "title": "睡眠 ・ 記録なし",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "LockNotify",
+  "file": "LockNotify.dc.html",
+  "title": "通知 (ロック画面)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Login",
+  "file": "Login.dc.html",
+  "title": "ログイン（マイページから）",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Main",
+  "file": "Main.dc.html",
+  "title": "1 ようこそ",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Me",
+  "file": "Me.dc.html",
+  "title": "マイページ",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Monitoring",
+  "file": "Monitoring.dc.html",
+  "title": "健康モニタリング",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "NotifySettings",
+  "file": "NotifySettings.dc.html",
+  "title": "通知",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Onb2",
+  "file": "Onb2.dc.html",
+  "title": "3 Bluetooth",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Onb3",
+  "file": "Onb3.dc.html",
+  "title": "4 探す",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Onb4",
+  "file": "Onb4.dc.html",
+  "title": "5 選ぶ",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Onb5",
+  "file": "Onb5.dc.html",
+  "title": "7 記録を保存",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Onb6",
+  "file": "Onb6.dc.html",
+  "title": "8 完了",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "OnbGender",
+  "file": "OnbGender.dc.html",
+  "title": "2 性別",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "OnbName",
+  "file": "OnbName.dc.html",
+  "title": "6 名前をつける",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Ring",
+  "file": "Ring.dc.html",
+  "title": "指輪",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Sport",
+  "file": "Sport.dc.html",
+  "title": "運動＆休憩",
+  "w": 390,
+  "h": 1160,
+  "gender": "shared"
+ },
+ {
+  "name": "SportList",
+  "file": "SportList.dc.html",
+  "title": "1 運動をえらぶ",
+  "w": 390,
+  "h": 1308,
+  "gender": "shared"
+ },
+ {
+  "name": "SportRec",
+  "file": "SportRec.dc.html",
+  "title": "2 記録中 (例: 筋力トレーニング)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SportRecDone",
+  "file": "SportRecDone.dc.html",
+  "title": "3 記録 (運動)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "SportRecPause",
+  "file": "SportRecPause.dc.html",
+  "title": "一時停止 (運動)",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Today",
+  "file": "Today.dc.html",
+  "title": "ホーム",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "TodayFirst",
+  "file": "TodayFirst.dc.html",
+  "title": "ホーム ・ 初日",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "TodayLow",
+  "file": "TodayLow.dc.html",
+  "title": "ホーム ・ 電池少なめ",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "TodayNone",
+  "file": "TodayNone.dc.html",
+  "title": "ホーム ・ きのうの記録なし",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "TodayOff",
+  "file": "TodayOff.dc.html",
+  "title": "ホーム ・ 未接続",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "TodaySync",
+  "file": "TodaySync.dc.html",
+  "title": "ホーム ・ 同期中",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ },
+ {
+  "name": "Weekly",
+  "file": "Weekly.dc.html",
+  "title": "今週のまとめ",
+  "w": 390,
+  "h": 844,
+  "gender": "shared"
+ }
+]

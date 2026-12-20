@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>体力チェック</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.num{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans JP',sans-serif;font-feature-settings:"tnum";letter-spacing:-0.03em}
+.col>*{flex-shrink:0}
+@keyframes pgfade{from{opacity:0}to{opacity:1}}
+@keyframes pgpush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.pg-tab{animation:pgfade .2s ease-out both}
+.pg-fade{animation:pgfade .3s ease-out both}
+.pg-push{animation:pgpush .34s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){.pg-tab,.pg-fade,.pg-push{animation:none}}
+.serif{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Hiragino Sans','Noto Sans JP',sans-serif}
+.dim{color:#7B6A70}
+.night .dim{color:#C7C7CC}
+@keyframes br{0%,100%{transform:scale(.72)}40%{transform:scale(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+</style>
+</helmet>
+<div class="" style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF3EF; color: #33262B; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Noto Sans JP', sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<div class="col pg-fade" style="flex: 1; min-height: 0; overflow: hidden; padding: 62px 24px 30px; display: flex; flex-direction: column; gap: 0px">
+<div style="display: flex; align-items: center; height: 44px; margin: -6px 0 0 -8px"><a href="FSport.dc.html" aria-label="閉じる" style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #33262B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></div><div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #7B6A70">体力チェック</span><h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 700">あなたの目安が<br>決まったよ</h1><p style="margin: 0; font-size: 15px; line-height: 23px; color: #7B6A70">歩いたあと、記録の画面で<br>この目安に届いたかを確かめられるよ。</p></div><div style="flex: 1; display: flex; align-items: center; justify-content: center"><div style="width: 100%; background: #FFFFFF; border-radius: 24px; padding: 24px 8px; box-sizing: border-box; display: flex"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0;"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #7B6A70">早歩き</span><span class="num" style="font-size: 44px; line-height: 48px; font-weight: 600">114</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">bpm 以上</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border-left: 0.5px solid #EFE3DE;"><span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #7B6A70">ゆっくり</span><span class="num" style="font-size: 44px; line-height: 48px; font-weight: 600">90</span><span style="font-size: 13px; line-height: 18px; color: #7B6A70">bpm 以下</span></div></div></div><div style="display: flex; flex-direction: column; gap: 6px"><a href="FIwCountdown.dc.html" style="height: 52px; border-radius: 26px; background: #3D2438; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">メリハリウォークをはじめる</a><a href="FSport.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: #7B6A70">あとで</a></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
