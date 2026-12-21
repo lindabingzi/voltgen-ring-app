@@ -5,74 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'sh_look.dart';
 import 'sleep_flow.dart';
-
-/// Date title and battery chip at the top of a tab root page.
-class DateHeader extends StatelessWidget {
-  const DateHeader({
-    super.key,
-    required this.date,
-    this.battery,
-    this.onBattery,
-  });
-  final String date;
-  final int? battery;
-  final VoidCallback? onBattery;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
-    child: Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              date,
-              maxLines: 1,
-              style: DText.s15w700h26.css.tint(DColors.cFF0A0A0C),
-            ),
-          ),
-        ),
-        if (battery != null)
-          GestureDetector(
-            onTap: onBattery,
-            child: Semantics(
-              label: 'バッテリー $battery%',
-              button: true,
-              excludeSemantics: true,
-              child: Container(
-                height: 26,
-                padding: const EdgeInsets.symmetric(horizontal: DSpace.s10),
-                decoration: BoxDecoration(
-                  color: DColors.cFFFFFFFF,
-                  borderRadius: BorderRadius.circular(DRadius.r13),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const VIconView(
-                      VIcon.battery,
-                      size: 18,
-                      color: DColors.cFF6E6E73,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      '$battery%',
-                      style: DText.s13w500.numeric.copyWith(
-                        letterSpacing: 0,
-                        color: DColors.cFF6E6E73,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
 
 /// Last night on the home page: who watched, hours and minutes, one line, the
 /// night as four lanes, and bed and wake times.
@@ -95,23 +29,25 @@ class SleepHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = DText.s19w500h64.copyWith(
-      color: DColors.cFFC7C7CC,
+    final f = context.female;
+    final soft = f ? DFColors.cFFD2BCCB : DColors.cFFC7C7CC;
+    final unit = (f ? DFText.s17w500h52 : DText.s19w500h64).copyWith(
+      color: soft,
       letterSpacing: 0,
     );
-    final laneLabel = DText.s11w500h12.tint(DColors.cFFA9B8D6);
+    final unitPad = f
+        ? const EdgeInsets.fromLTRB(3, 0, 6, 0)
+        : const EdgeInsets.fromLTRB(4, 0, 8, 0);
+    final laneLabel = DText.s11w500h12.tint(
+      f ? DFColors.cFFB79FB1 : DColors.cFFA9B8D6,
+    );
     return GestureDetector(
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(DRadius.r28),
-          gradient: const LinearGradient(
-            // CSS 160deg
-            begin: Alignment(-0.34, -0.94),
-            end: Alignment(0.34, 0.94),
-            colors: [DColors.cFF2F4C82, DColors.cFF1C2E5C],
-          ),
+          gradient: shHeroGradient(f),
         ),
         child: Stack(
           children: [
@@ -123,12 +59,14 @@ class SleepHeroCard extends StatelessWidget {
               child: _RingGlow(),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
+              padding: f
+                  ? const EdgeInsets.fromLTRB(22, 22, 22, 18)
+                  : const EdgeInsets.fromLTRB(24, 26, 24, 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: DText.s13w600.tint(DColors.cFFC7C7CC)),
-                  const SizedBox(height: 12),
+                  Text(label, style: DText.s13w600.tint(soft)),
+                  SizedBox(height: f ? 8 : 12),
                   Text.rich(
                     TextSpan(
                       children: [
@@ -137,7 +75,7 @@ class SleepHeroCard extends StatelessWidget {
                           alignment: PlaceholderAlignment.baseline,
                           baseline: TextBaseline.alphabetic,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
+                            padding: unitPad,
                             child: Text('時間', style: unit),
                           ),
                         ),
@@ -146,18 +84,23 @@ class SleepHeroCard extends StatelessWidget {
                           alignment: PlaceholderAlignment.baseline,
                           baseline: TextBaseline.alphabetic,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(4, 0, 8, 0),
+                            padding: unitPad,
                             child: Text('分', style: unit),
                           ),
                         ),
                       ],
                     ),
-                    style: DText.s60w600h64.numeric.css.tint(DColors.cFFFFFFFF),
+                    style: (f ? DFText.s48w600h52 : DText.s60w600h64)
+                        .numeric
+                        .css
+                        .tint(DColors.cFFFFFFFF),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: f ? 6 : 10),
                   Text(
                     line,
-                    style: DText.s19w600h27.css.tint(DColors.cFFFFFFFF),
+                    style: (f ? DFText.s17w600h25 : DText.s19w600h27).css.tint(
+                      DColors.cFFFFFFFF,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   ExcludeSemantics(
@@ -189,13 +132,13 @@ class SleepHeroCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: f ? 8 : 10),
                   Padding(
                     padding: const EdgeInsets.only(left: 42),
                     child: DefaultTextStyle.merge(
                       style: DText.s12w400.numeric.copyWith(
                         letterSpacing: 0.48,
-                        color: DColors.cFFC7C7CC,
+                        color: f ? DFColors.cFFB79FB1 : DColors.cFFC7C7CC,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -300,113 +243,8 @@ class _GlowPainter extends CustomPainter {
   bool shouldRepaint(_GlowPainter old) => old.image != image;
 }
 
-class Metric {
-  const Metric(this.label, this.dot, this.value, this.unit, {this.onTap});
-  final String label, value, unit;
-  final Color dot;
-  final VoidCallback? onTap;
-}
-
-/// Three numbers side by side in one white card.
-class MetricTrio extends StatelessWidget {
-  const MetricTrio({super.key, required this.metrics});
-  final List<Metric> metrics;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 4),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r20),
-    ),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, m) in metrics.indexed)
-            Expanded(
-              child: GestureDetector(
-                onTap: m.onTap,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 2,
-                    horizontal: 12,
-                  ),
-                  decoration: i == 0
-                      ? null
-                      : const BoxDecoration(
-                          border: Border(
-                            left: BorderSide(
-                              color: DColors.cFFE8E8ED,
-                              width: 0.5,
-                            ),
-                          ),
-                        ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: m.dot,
-                              borderRadius: BorderRadius.circular(DRadius.r3),
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              m.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: DText.s12w600h16.css.tint(
-                                DColors.cFF6E6E73,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text.rich(
-                        TextSpan(
-                          text: m.value,
-                          children: [
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.baseline,
-                              baseline: TextBaseline.alphabetic,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 2),
-                                child: Text(
-                                  m.unit,
-                                  style: DText.s13w600.copyWith(
-                                    height: 32 / 13,
-                                    letterSpacing: 0,
-                                    color: DColors.cFF6E6E73,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        maxLines: 1,
-                        style: DText.s27w600h32.numeric.css.tint(
-                          DColors.cFF0A0A0C,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// A 60-high white row: title, a short line, chevron.
+/// A 60-high white row: title, a short line, chevron (female: 52 high, on
+/// the page background).
 class SummaryRow extends StatelessWidget {
   const SummaryRow({
     super.key,
@@ -418,30 +256,46 @@ class SummaryRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(
-        color: DColors.cFFFFFFFF,
-        borderRadius: BorderRadius.circular(DRadius.r20),
-      ),
-      child: Row(
-        children: [
-          Text(title, style: DText.s15w600.tint(DColors.cFF0A0A0C)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              line,
-              maxLines: 1,
-              style: DText.s13w400.tint(DColors.cFF6E6E73),
+  Widget build(BuildContext context) {
+    final f = context.female;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: f ? 52 : 60,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: f
+            ? null
+            : BoxDecoration(
+                color: DColors.cFFFFFFFF,
+                borderRadius: BorderRadius.circular(DRadius.r20),
+              ),
+        child: Row(
+          children: [
+            Text(
+              title,
+              style: DText.s15w600.tint(
+                f ? DFColors.cFF33262B : DColors.cFF0A0A0C,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          const VIconView(VIcon.chevron, size: 16, color: DColors.cFFC7C7CC),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                line,
+                maxLines: 1,
+                style: DText.s13w400.tint(
+                  f ? DFColors.cFF7B6A70 : DColors.cFF6E6E73,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            VIconView(
+              VIcon.chevron,
+              size: 16,
+              color: f ? DFColors.cFFD8C8CE : DColors.cFFC7C7CC,
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

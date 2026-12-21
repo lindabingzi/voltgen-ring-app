@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'sh_look.dart';
 
 /// Battery outline whose charge bar is [fill] wide (prototype: 10.6 full).
 String shBatterySvg(double fill) =>
@@ -99,10 +100,11 @@ class ShBatteryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (kind) {
-      ShBattery.normal => DColors.cFF6E6E73,
+      ShBattery.normal => context.fm(DColors.cFF6E6E73, DFColors.cFF7B6A70),
       ShBattery.low => DColors.cFFD92D20,
-      ShBattery.stale => DColors.cFF86868B,
+      ShBattery.stale => context.fm(DColors.cFF86868B, DFColors.cFF9A8A90),
     };
+    final f = context.female;
     final base = (kind == ShBattery.low ? DText.s13w600 : DText.s13w500).tint(
       color,
     );
@@ -110,7 +112,7 @@ class ShBatteryChip extends StatelessWidget {
       background: kind == ShBattery.low ? DColors.cFFFDECEA : DColors.cFFFFFFFF,
       onTap: onTap,
       label: switch (kind) {
-        ShBattery.low => 'バッテリー $level%、充電してください',
+        ShBattery.low => 'バッテリー $level%、${f ? '充電してね' : '充電してください'}',
         ShBattery.stale => 'バッテリー $level%（$since 時点）',
         ShBattery.normal => 'バッテリー $level%',
       },
@@ -122,7 +124,7 @@ class ShBatteryChip extends StatelessWidget {
           color: color,
         ),
         Text('$level%', style: base.numeric.copyWith(letterSpacing: 0)),
-        if (kind == ShBattery.low) Text('充電してください', style: base),
+        if (kind == ShBattery.low) Text(f ? '充電してね' : '充電してください', style: base),
         if (kind == ShBattery.stale && since != null)
           Text(
             '$since 時点',
@@ -155,7 +157,12 @@ class ShSyncChip extends StatelessWidget {
   Widget build(BuildContext context) => ShChip(
     children: [
       const ShSpinner(),
-      Text('同期中', style: DText.s13w500.tint(DColors.cFF6E6E73)),
+      Text(
+        '同期中',
+        style: DText.s13w500.tint(
+          context.fm(DColors.cFF6E6E73, DFColors.cFF7B6A70),
+        ),
+      ),
     ],
   );
 }
@@ -186,13 +193,19 @@ class _ShSpinnerState extends State<ShSpinner>
   Widget build(BuildContext context) => ExcludeSemantics(
     child: RotationTransition(
       turns: _c,
-      child: const CustomPaint(size: Size(14, 14), painter: _SpinPainter()),
+      child: CustomPaint(
+        size: const Size(14, 14),
+        painter: _SpinPainter(
+          context.fm(DColors.cFF0A0A0C, DFColors.cFF33262B),
+        ),
+      ),
     ),
   );
 }
 
 class _SpinPainter extends CustomPainter {
-  const _SpinPainter();
+  const _SpinPainter(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -202,14 +215,14 @@ class _SpinPainter extends CustomPainter {
       math.pi * 1.5,
       false,
       Paint()
-        ..color = DColors.cFF0A0A0C
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
   }
 
   @override
-  bool shouldRepaint(_SpinPainter old) => false;
+  bool shouldRepaint(_SpinPainter old) => old.color != color;
 }
 
 /// Date title with chips on the right (home page header).
@@ -229,7 +242,9 @@ class ShDateHeader extends StatelessWidget {
             child: Text(
               date,
               maxLines: 1,
-              style: DText.s15w700h26.css.tint(DColors.cFF0A0A0C),
+              style: DText.s15w700h26.css.tint(
+                context.fm(DColors.cFF0A0A0C, DFColors.cFF33262B),
+              ),
             ),
           ),
         ),
@@ -258,98 +273,313 @@ class ShMetricTrio extends StatelessWidget {
   final bool muted;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 4),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r20),
-    ),
-    child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, m) in metrics.indexed)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: m.onTap,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 2,
-                    horizontal: 12,
-                  ),
-                  decoration: i == 0
-                      ? null
-                      : const BoxDecoration(
-                          border: Border(
-                            left: BorderSide(
-                              color: DColors.cFFE8E8ED,
-                              width: 0.5,
-                            ),
-                          ),
-                        ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: m.dot,
-                              borderRadius: BorderRadius.circular(DRadius.r3),
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              m.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: DText.s12w600h16.css.tint(
-                                DColors.cFF6E6E73,
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final sub = f ? DFColors.cFF7B6A70 : DColors.cFF6E6E73;
+    final line = f ? 30.0 : 32.0;
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: f ? 16 : 22, horizontal: 4),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r20),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, m) in metrics.indexed)
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: m.onTap,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      vertical: 2,
+                      horizontal: f ? 14 : 12,
+                    ),
+                    decoration: i == 0
+                        ? null
+                        : BoxDecoration(
+                            border: Border(
+                              left: BorderSide(
+                                color: f
+                                    ? DFColors.cFFEFE3DE
+                                    : DColors.cFFE8E8ED,
+                                width: 0.5,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text.rich(
-                        TextSpan(
-                          text: m.value,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            if (m.unit case final unit?)
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.baseline,
-                                baseline: TextBaseline.alphabetic,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 2),
-                                  child: Text(
-                                    unit,
-                                    style: DText.s13w600.copyWith(
-                                      height: 32 / 13,
-                                      letterSpacing: 0,
-                                      color: DColors.cFF6E6E73,
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: m.dot,
+                                borderRadius: BorderRadius.circular(DRadius.r3),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                m.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DText.s12w600h16.css.tint(sub),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: f ? 8 : 10),
+                        Text.rich(
+                          TextSpan(
+                            text: m.value,
+                            children: [
+                              if (m.unit case final unit?)
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.baseline,
+                                  baseline: TextBaseline.alphabetic,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 2),
+                                    child: Text(
+                                      unit,
+                                      style: DText.s13w600.copyWith(
+                                        height: line / 13,
+                                        letterSpacing: 0,
+                                        color: sub,
+                                      ),
                                     ),
                                   ),
                                 ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          style: (f ? DFText.s26w600h30 : DText.s27w600h32)
+                              .numeric
+                              .css
+                              .tint(
+                                muted
+                                    ? (f
+                                          ? DFColors.cFFA89AA0
+                                          : DColors.cFFA1A1A6)
+                                    : (f
+                                          ? DFColors.cFF33262B
+                                          : DColors.cFF0A0A0C),
                               ),
-                          ],
                         ),
-                        maxLines: 1,
-                        style: DText.s27w600h32.numeric.css.tint(
-                          muted ? DColors.cFFA1A1A6 : DColors.cFF0A0A0C,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 生理周期 on the female home page: day of the cycle, phase, next period, a
+/// line about the phase.
+class ShCycle {
+  const ShCycle({
+    required this.day,
+    required this.phase,
+    required this.next,
+    required this.line,
+  });
+  final int day;
+  final String phase, next, line;
+}
+
+class ShCycleCard extends StatelessWidget {
+  const ShCycleCard({super.key, required this.cycle, this.onTap});
+  final ShCycle cycle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        decoration: BoxDecoration(
+          color: DFColors.cFFFFFFFF,
+          borderRadius: BorderRadius.circular(DRadius.r24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 18,
+              child: Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: DFColors.cFFE5788F,
+                      borderRadius: BorderRadius.circular(DRadius.r4),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '生理周期',
+                      style: DFText.s13w600.tint(DFColors.cFF7B6A70),
+                    ),
+                  ),
+                  const VIconView(
+                    VIcon.chevron,
+                    size: 16,
+                    color: DFColors.cFFD8C8CE,
+                  ),
+                ],
+              ),
             ),
-        ],
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 26,
+              child: Row(
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      text: '${cycle.day}',
+                      children: [
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.baseline,
+                          baseline: TextBaseline.alphabetic,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 2),
+                            child: Text(
+                              '日目',
+                              style: DFText.s12w500h26.css
+                                  .tint(DFColors.cFF7B6A70)
+                                  .copyWith(letterSpacing: 0),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: DFText.s22w600h26.numeric.css.tint(
+                      DFColors.cFF33262B,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ShPhaseChip(cycle.phase),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      cycle.next,
+                      maxLines: 1,
+                      textAlign: TextAlign.right,
+                      style: DFText.s13w400h18.tint(DFColors.cFF7B6A70),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              cycle.line,
+              style: DFText.s14w400h21.css.tint(DFColors.cFF33262B),
+            ),
+          ],
+        ),
       ),
     ),
+  );
+}
+
+/// A cycle note on female pages (周期と眠り, 来週のからだ): label, the
+/// cycle phase and a line about it.
+class ShCycleNoteCard extends StatelessWidget {
+  const ShCycleNoteCard({
+    super.key,
+    required this.label,
+    required this.phase,
+    required this.line,
+    this.radius = DRadius.r22,
+    this.onTap,
+  });
+  final String label, phase, line;
+  final double radius;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
+        decoration: BoxDecoration(
+          color: DFColors.cFFFFFFFF,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: DFColors.cFFE5788F,
+                          borderRadius: BorderRadius.circular(DRadius.r4),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        label,
+                        style: DFText.s13w600h18.css.tint(DFColors.cFF7B6A70),
+                      ),
+                      const SizedBox(width: 8),
+                      ShPhaseChip(phase),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    line,
+                    style: DFText.s15w400h22.css.tint(DFColors.cFF33262B),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            const VIconView(VIcon.chevron, size: 16, color: DFColors.cFFD8C8CE),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Pink 22-high chip with the cycle phase (生理のあと).
+class ShPhaseChip extends StatelessWidget {
+  const ShPhaseChip(this.phase, {super.key});
+  final String phase;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.symmetric(horizontal: 9),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: DFColors.cFFFBE9EA,
+      borderRadius: BorderRadius.circular(DRadius.r11),
+    ),
+    child: Text(phase, style: DFText.s12w600.tint(DFColors.cFFA63D55)),
   );
 }
 
@@ -371,15 +601,11 @@ class ShNoticeHero extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(DRadius.r28),
-        gradient: const LinearGradient(
-          begin: Alignment(-0.34, -0.94),
-          end: Alignment(0.34, 0.94),
-          colors: [DColors.cFF2F4C82, DColors.cFF1C2E5C],
-        ),
+        gradient: shHeroGradient(context.female),
       ),
       child: Stack(
         children: [
-          const Positioned(
+          Positioned(
             right: -60,
             top: -70,
             width: 250,
@@ -390,7 +616,12 @@ class ShNoticeHero extends StatelessWidget {
                   gradient: RadialGradient(
                     radius: 0.5,
                     stops: [0, 0.7],
-                    colors: [DColors.c1AFFFFFF, Color(0x00FFFFFF)],
+                    colors: [
+                      context.fm(DColors.c1AFFFFFF, DFColors.c6BE5788F),
+                      context
+                          .fm(DColors.c1AFFFFFF, DFColors.c6BE5788F)
+                          .withValues(alpha: 0),
+                    ],
                   ),
                 ),
               ),
@@ -403,7 +634,9 @@ class ShNoticeHero extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: DText.s13w600h18.css.tint(DColors.cFFC7C7CC),
+                  style: DText.s13w600h18.css.tint(
+                    context.fm(DColors.cFFC7C7CC, DFColors.cFFD2BCCB),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -431,59 +664,74 @@ class ShLastRecordRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
-        decoration: BoxDecoration(
-          color: DColors.cFFFFFFFF,
-          borderRadius: BorderRadius.circular(DRadius.r20),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: DColors.cFF0A0A0C,
-                borderRadius: BorderRadius.circular(DRadius.r4),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text('最後の記録', style: DText.s14w600.tint(DColors.cFF3A3A3C)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: duration,
-                      style: DText.s17w600.numeric.copyWith(
-                        letterSpacing: 0,
-                        color: DColors.cFF0A0A0C,
-                      ),
-                    ),
-                    TextSpan(text: ' ・ $when'),
-                  ],
+  Widget build(BuildContext context) {
+    final f = context.female;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.fromLTRB(18, 0, 16, 0),
+          decoration: BoxDecoration(
+            color: DColors.cFFFFFFFF,
+            borderRadius: BorderRadius.circular(DRadius.r20),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: f ? DFColors.cFF9A4F78 : DColors.cFF0A0A0C,
+                  borderRadius: BorderRadius.circular(DRadius.r4),
                 ),
-                textAlign: TextAlign.right,
-                style: DText.s14w400.tint(DColors.cFF6E6E73),
               ),
-            ),
-            const SizedBox(width: 8),
-            const VIconView(VIcon.chevron, size: 16, color: DColors.cFFC7C7CC),
-          ],
+              const SizedBox(width: 8),
+              Text(
+                '最後の記録',
+                style: DText.s14w600.tint(
+                  f ? DFColors.cFF33262B : DColors.cFF3A3A3C,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: duration,
+                        style: DText.s17w600.numeric.copyWith(
+                          letterSpacing: 0,
+                          color: f ? DFColors.cFF33262B : DColors.cFF0A0A0C,
+                        ),
+                      ),
+                      TextSpan(text: ' ・ $when'),
+                    ],
+                  ),
+                  textAlign: TextAlign.right,
+                  style: DText.s14w400.tint(
+                    f ? DFColors.cFF7B6A70 : DColors.cFF6E6E73,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              VIconView(
+                VIcon.chevron,
+                size: 16,
+                color: f ? DFColors.cFFD8C8CE : DColors.cFFC7C7CC,
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
+  /// Black 52-high pill button.
 }
 
-/// Black 52-high pill button.
 class ShPrimaryButton extends StatelessWidget {
   const ShPrimaryButton({super.key, required this.label, this.onTap});
   final String label;
@@ -498,7 +746,7 @@ class ShPrimaryButton extends StatelessWidget {
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: DColors.cFF0A0A0C,
+          color: context.fm(DColors.cFF0A0A0C, DFColors.cFF3D2438),
           borderRadius: BorderRadius.circular(DRadius.r26),
         ),
         child: Text(label, style: DText.s16w600.tint(DColors.cFFFFFFFF)),
@@ -528,7 +776,12 @@ class ShOfflineCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: DText.s20w700h28.css.tint(DColors.cFF0A0A0C)),
+        Text(
+          title,
+          style: DText.s20w700h28.css.tint(
+            context.fm(DColors.cFF0A0A0C, DFColors.cFF33262B),
+          ),
+        ),
         const SizedBox(height: 16),
         ShPrimaryButton(label: 'もう一度つなぐ', onTap: onReconnect),
         const SizedBox(height: 2),
@@ -542,7 +795,9 @@ class ShOfflineCard extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 'つながらないときは',
-                style: DText.s15w500.tint(DColors.cFF6E6E73),
+                style: DText.s15w500.tint(
+                  context.fm(DColors.cFF6E6E73, DFColors.cFF7B6A70),
+                ),
               ),
             ),
           ),
@@ -558,63 +813,69 @@ class ShSyncCard extends StatelessWidget {
   final int percent;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r20),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: DColors.cFF0A0A0C,
-                borderRadius: BorderRadius.circular(DRadius.r4),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                '昨夜の眠り',
-                style: DText.s13w600.tint(DColors.cFF6E6E73),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text('同期中 $percent%', style: DText.s13w400.tint(DColors.cFF6E6E73)),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text(
-          '昨夜の記録を\n同期しています',
-          style: DText.s20w700h28.css.tint(DColors.cFF0A0A0C),
-        ),
-        const SizedBox(height: 14),
-        Semantics(
-          value: '$percent%',
-          child: Container(
-            height: 4,
-            alignment: Alignment.centerLeft,
-            decoration: BoxDecoration(
-              color: DColors.cFFEDEDF1,
-              borderRadius: BorderRadius.circular(DRadius.r2),
-            ),
-            child: FractionallySizedBox(
-              widthFactor: percent / 100,
-              child: Container(
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final sub = f ? DFColors.cFF7B6A70 : DColors.cFF6E6E73;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
                 decoration: BoxDecoration(
-                  color: DColors.cFF1C1C1E,
-                  borderRadius: BorderRadius.circular(DRadius.r2),
+                  color: f ? DFColors.cFF9A4F78 : DColors.cFF0A0A0C,
+                  borderRadius: BorderRadius.circular(DRadius.r4),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  f ? 'きのうの眠り' : '昨夜の眠り',
+                  style: DText.s13w600.tint(sub),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text('同期中 $percent%', style: DText.s13w400.tint(sub)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            f ? 'きのうの記録を\n同期しているよ' : '昨夜の記録を\n同期しています',
+            style: DText.s20w700h28.css.tint(
+              f ? DFColors.cFF33262B : DColors.cFF0A0A0C,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Semantics(
+            value: '$percent%',
+            child: Container(
+              height: 4,
+              alignment: Alignment.centerLeft,
+              decoration: BoxDecoration(
+                color: f ? DFColors.cFFF2E8E4 : DColors.cFFEDEDF1,
+                borderRadius: BorderRadius.circular(DRadius.r2),
+              ),
+              child: FractionallySizedBox(
+                widthFactor: percent / 100,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: f ? DFColors.cFF3D2438 : DColors.cFF1C1C1E,
+                    borderRadius: BorderRadius.circular(DRadius.r2),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

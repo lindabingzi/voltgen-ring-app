@@ -136,7 +136,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuLow": {
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
@@ -144,7 +144,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxStart": {
   "title": "リラックスの時間 1 はじめる",
@@ -237,7 +237,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDataAI": {
   "title": "データと AI 連携",
@@ -253,7 +253,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDetailSteps": {
   "title": "歩数",
@@ -261,7 +261,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FGender": {
   "title": "性別",
@@ -365,7 +365,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuMonth": {
   "title": "睡眠 ・ カレンダー",
@@ -373,7 +373,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuNone": {
   "title": "睡眠 ・ 記録なし",
@@ -381,7 +381,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FLockNotify": {
   "title": "通知 (ロック画面)",
@@ -518,7 +518,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-cycle"
  },
  "FTodayFirst": {
@@ -527,7 +527,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayLow": {
   "title": "ホーム ・ 電池少なめ",
@@ -535,7 +535,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayNone": {
   "title": "ホーム ・ きのうの記録なし",
@@ -543,7 +543,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayOff": {
   "title": "ホーム ・ 未接続",
@@ -551,7 +551,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodaySync": {
   "title": "ホーム ・ 同期中",
@@ -559,7 +559,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FWeekly": {
   "title": "今週のまとめ",
@@ -567,7 +567,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "Gender": {
   "title": "性別",

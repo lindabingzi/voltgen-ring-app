@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/design_tokens.g.dart';
 import '../../text.dart';
 import '../../widgets/sh_common.dart';
+import '../../widgets/sh_home.dart';
+import '../../widgets/sh_look.dart';
 
 const _periods = ['日', '週', '月', '6か月'];
 
@@ -13,8 +15,12 @@ class HeartDetailData {
     required this.hourly,
     required this.status,
     required this.line,
+    this.cycle,
   });
   final String value, status, line;
+
+  /// 周期と心拍 (female only): the cycle phase and a line.
+  final ({String phase, String line})? cycle;
 
   /// Bar heights in px, one per hour from 0時.
   final List<double> hourly;
@@ -27,10 +33,18 @@ class HeartDetailView extends StatefulWidget {
     this.onBack,
     this.onMeasure,
     this.onPeriod,
+    this.onOpen,
+    this.female = false,
   });
   final HeartDetailData data;
   final VoidCallback? onBack, onMeasure;
   final ValueChanged<int>? onPeriod;
+
+  /// Called with the design screen to go to (Cycle).
+  final ValueChanged<String>? onOpen;
+
+  /// The female version (design: FDetail).
+  final bool female;
 
   @override
   State<HeartDetailView> createState() => _HeartDetailViewState();
@@ -42,13 +56,17 @@ class _HeartDetailViewState extends State<HeartDetailView> {
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
+    final f = widget.female;
+    final k = f ? ShInk.female : ShInk.male;
+    final cycle = f ? d.cycle : null;
     final axis = DText.s11w400.numeric.copyWith(
       letterSpacing: 0,
-      color: DColors.cFFA1A1A6,
+      color: k.faint,
     );
     return ShPushedPage(
       title: '安静時心拍数',
       onBack: widget.onBack,
+      female: f,
       children: [
         ShSegment(
           labels: _periods,
@@ -62,7 +80,7 @@ class _HeartDetailViewState extends State<HeartDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('今日の安静時心拍数', style: DText.s13w600.tint(DColors.cFF6E6E73)),
+              Text('今日の安静時心拍数', style: DText.s13w600.tint(k.sub)),
               const SizedBox(height: 4),
               ShBigNumber(value: d.value, unit: 'bpm'),
               const SizedBox(height: 14),
@@ -93,22 +111,27 @@ class _HeartDetailViewState extends State<HeartDetailView> {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 9),
                 decoration: BoxDecoration(
-                  color: DColors.cFFF5F5F7,
+                  color: f ? k.soft : k.page,
                   borderRadius: BorderRadius.circular(DRadius.r10),
                 ),
-                child: Text(
-                  d.status,
-                  style: DText.s12w600h16.css.tint(DColors.cFF0A0A0C),
-                ),
+                child: Text(d.status, style: DText.s12w600h16.css.tint(k.ink)),
               ),
               const SizedBox(height: 12),
-              Text(d.line, style: DText.s15w400h23.css.tint(DColors.cFF6E6E73)),
+              Text(d.line, style: DText.s15w400h23.css.tint(k.sub)),
             ],
           ),
         ),
+        if (cycle != null)
+          ShCycleNoteCard(
+            label: '周期と心拍',
+            phase: cycle.phase,
+            line: cycle.line,
+            radius: DRadius.r20,
+            onTap: () => widget.onOpen?.call('Cycle'),
+          ),
         ShPillButton(
           icon: ShIcons.heartBold,
-          label: 'いま測る',
+          label: f ? 'いま記録する' : 'いま測る',
           onTap: widget.onMeasure,
         ),
       ],
@@ -139,8 +162,12 @@ class StepsDetailView extends StatefulWidget {
     required this.data,
     this.onBack,
     this.onPeriod,
+    this.female = false,
   });
   final StepsDetailData data;
+
+  /// The female version (design: FDetailSteps).
+  final bool female;
   final VoidCallback? onBack;
   final ValueChanged<int>? onPeriod;
 
@@ -154,9 +181,11 @@ class _StepsDetailViewState extends State<StepsDetailView> {
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
+    final f = widget.female;
     return ShPushedPage(
       title: '歩数',
       onBack: widget.onBack,
+      female: f,
       children: [
         ShSegment(
           labels: _periods,
@@ -170,7 +199,12 @@ class _StepsDetailViewState extends State<StepsDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(d.caption, style: DText.s13w600.tint(DColors.cFF6E6E73)),
+              Text(
+                d.caption,
+                style: DText.s13w600.tint(
+                  f ? ShInk.female.sub : ShInk.male.sub,
+                ),
+              ),
               const SizedBox(height: 4),
               ShBigNumber(value: d.average, unit: '歩'),
               const SizedBox(height: 16),
@@ -206,7 +240,7 @@ class _StepsDetailViewState extends State<StepsDetailView> {
             ),
           ],
         ),
-        const ShInfoNote('歩数は、手の動きから数えた目安です。'),
+        ShInfoNote(f ? '歩数は、手の動きから数えた目安だよ。' : '歩数は、手の動きから数えた目安です。'),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import 'sh_look.dart';
 
 enum FlowStage { awake, rem, light, deep }
 
@@ -21,13 +22,30 @@ class SleepFlowChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: height,
-    child: CustomPaint(painter: _FlowPainter(parts), size: Size.infinite),
+    child: CustomPaint(
+      painter: _FlowPainter(parts, context.female ? _female : _male),
+      size: Size.infinite,
+    ),
   );
 }
 
+const _male = {
+  FlowStage.awake: DColors.cFFF7C6A5,
+  FlowStage.rem: DColors.cFF64D2FF,
+  FlowStage.light: DColors.cFF9C98FF,
+  FlowStage.deep: DColors.cFF6E6AF0,
+};
+const _female = {
+  FlowStage.awake: DFColors.cFFF7C6A5,
+  FlowStage.rem: DFColors.cFFB9A0E6,
+  FlowStage.light: DFColors.cFFF2A3B3,
+  FlowStage.deep: DFColors.cFFC2679E,
+};
+
 class _FlowPainter extends CustomPainter {
-  _FlowPainter(this.parts);
+  _FlowPainter(this.parts, this._color);
   final List<FlowPart> parts;
+  final Map<FlowStage, Color> _color;
 
   // Prototype geometry: viewBox 280 x 113, lanes at y 10 / 41 / 72 / 103.
   static const _lane = {
@@ -35,12 +53,6 @@ class _FlowPainter extends CustomPainter {
     FlowStage.rem: 41.0,
     FlowStage.light: 72.0,
     FlowStage.deep: 103.0,
-  };
-  static const _color = {
-    FlowStage.awake: DColors.cFFF7C6A5,
-    FlowStage.rem: DColors.cFF64D2FF,
-    FlowStage.light: DColors.cFF9C98FF,
-    FlowStage.deep: DColors.cFF6E6AF0,
   };
 
   @override
@@ -104,5 +116,6 @@ class _FlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FlowPainter old) => old.parts != parts;
+  bool shouldRepaint(_FlowPainter old) =>
+      old.parts != parts || old._color != _color;
 }

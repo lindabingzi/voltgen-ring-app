@@ -4,6 +4,7 @@ import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
 import 'sh_home.dart';
+import 'sh_look.dart';
 
 /// Icons of the data lists and cards (SVG copied from design/baseline).
 abstract final class ShIcons {
@@ -55,6 +56,10 @@ abstract final class ShIcons {
   static const infoSmall =
       '$_open stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 '
       '11v5.5M12 7.6v.1"/></svg>';
+  static const cycle =
+      '$_open stroke-width="1.6"><path d="M19.5 12a7.5 7.5 0 1 1-2-5.1M17.5 '
+      '3.3v3.6h-3.6"/><circle cx="12" cy="12" r="1.7" fill="#000" '
+      'stroke="none"/></svg>';
   static const bulb =
       '$_open stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 '
       '10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
@@ -85,10 +90,10 @@ class ShBackHeader extends StatelessWidget {
                 color: DColors.cFFFFFFFF,
                 borderRadius: BorderRadius.circular(DRadius.r18),
               ),
-              child: const VIconView(
+              child: VIconView(
                 VIcon.chevronLeft,
                 size: 20,
-                color: DColors.cFF0A0A0C,
+                color: ShInk.of(context).ink,
               ),
             ),
           ),
@@ -101,7 +106,7 @@ class ShBackHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: DText.s17w600.tint(DColors.cFF0A0A0C),
+              style: DText.s17w600.tint(ShInk.of(context).ink),
             ),
           ),
         ),
@@ -113,18 +118,29 @@ class ShBackHeader extends StatelessWidget {
 
 /// Page background. Resets the Material body text tracking (0.25) that
 /// would otherwise widen every line compared with the prototype.
+/// With [female] set, also picks the look of everything below ([ShLook]).
 class ShPage extends StatelessWidget {
-  const ShPage({super.key, required this.child});
+  const ShPage({super.key, required this.child, this.female});
   final Widget child;
+  final bool? female;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: DColors.cFFF5F5F7,
-    child: DefaultTextStyle.merge(
-      style: const TextStyle(letterSpacing: 0),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final f = female;
+    if (f != null) {
+      return ShLook(
+        female: f,
+        child: ShPage(child: child),
+      );
+    }
+    return ColoredBox(
+      color: context.fm(DColors.cFFF5F5F7, DFColors.cFFFAF3EF),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(letterSpacing: 0),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Page frame of a pushed page (no tab bar): header then cards.
@@ -135,14 +151,19 @@ class ShPushedPage extends StatelessWidget {
     required this.children,
     this.onBack,
     this.gap = 12,
+    this.female,
   });
   final String title;
   final List<Widget> children;
   final VoidCallback? onBack;
   final double gap;
 
+  /// Sets the look below (see [ShPage.female]).
+  final bool? female;
+
   @override
   Widget build(BuildContext context) => ShPage(
+    female: female,
     child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
       child: Column(
@@ -173,7 +194,7 @@ class ShSegment extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(2),
     decoration: BoxDecoration(
-      color: DColors.cFFE8E8ED,
+      color: ShInk.of(context).line,
       borderRadius: BorderRadius.circular(DRadius.r10),
     ),
     child: Row(
@@ -206,8 +227,8 @@ class ShSegment extends StatelessWidget {
                     t,
                     maxLines: 1,
                     style: i == current
-                        ? DText.s13w600.tint(DColors.cFF0A0A0C)
-                        : DText.s13w400.tint(DColors.cFF6E6E73),
+                        ? DText.s13w600.tint(ShInk.of(context).ink)
+                        : DText.s13w400.tint(ShInk.of(context).sub),
                   ),
                 ),
               ),
@@ -257,12 +278,12 @@ class ShTextCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: DText.s13w600.tint(DColors.cFF6E6E73)),
+        Text(label, style: DText.s13w600.tint(ShInk.of(context).sub)),
         const SizedBox(height: 8),
-        Text(body, style: DText.s17w600h25.css.tint(DColors.cFF0A0A0C)),
+        Text(body, style: DText.s17w600h25.css.tint(ShInk.of(context).ink)),
         if (note != null) ...[
           const SizedBox(height: 8),
-          Text(note!, style: DText.s13w400.tint(DColors.cFFA1A1A6)),
+          Text(note!, style: DText.s13w400.tint(ShInk.of(context).faint)),
         ],
       ],
     ),
@@ -294,13 +315,13 @@ class ShPillButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ShSvg(icon, size: 19, color: DColors.cFF0A0A0C),
+            ShSvg(icon, size: 19, color: ShInk.of(context).ink),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
-                style: DText.s16w600.tint(DColors.cFF0A0A0C),
+                style: DText.s16w600.tint(ShInk.of(context).ink),
               ),
             ),
           ],
@@ -318,12 +339,20 @@ class ShRow {
     this.value,
     this.unit,
     this.badge,
+    this.phase,
+    this.iconColor,
     this.numeric = true,
     this.chevron = true,
     this.onTap,
   });
   final String icon, title;
   final String? value, unit, badge;
+
+  /// Cycle phase shown as a pink chip after the title (female lists).
+  final String? phase;
+
+  /// Defaults to the text colour.
+  final Color? iconColor;
 
   /// The value is a figure (16 px, tabular) rather than plain text (15 px).
   final bool numeric;
@@ -336,15 +365,15 @@ class ShList extends StatelessWidget {
   const ShList({super.key, required this.rows});
   final List<ShRow> rows;
 
-  Widget _value(ShRow r) {
+  Widget _value(BuildContext context, ShRow r) {
     final v = r.value;
     if (v == null) return const SizedBox.shrink();
     if (!r.numeric) {
-      return Text(v, style: DText.s15w400.tint(DColors.cFF6E6E73));
+      return Text(v, style: DText.s15w400.tint(ShInk.of(context).sub));
     }
     final style = DText.s16w400.numeric.copyWith(
       letterSpacing: 0,
-      color: DColors.cFF6E6E73,
+      color: ShInk.of(context).sub,
     );
     return Text.rich(
       TextSpan(
@@ -383,7 +412,7 @@ class ShList extends StatelessWidget {
                         child: ShSvg(
                           r.icon,
                           size: 22,
-                          color: DColors.cFF0A0A0C,
+                          color: r.iconColor ?? ShInk.of(context).ink,
                         ),
                       ),
                     ),
@@ -394,10 +423,10 @@ class ShList extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(0, 12, 18, 12),
                         decoration: i == 0
                             ? null
-                            : const BoxDecoration(
+                            : BoxDecoration(
                                 border: Border(
                                   top: BorderSide(
-                                    color: DColors.cFFE8E8ED,
+                                    color: ShInk.of(context).line,
                                     width: 0.5,
                                   ),
                                 ),
@@ -411,7 +440,7 @@ class ShList extends StatelessWidget {
                                     child: Text(
                                       r.title,
                                       style: DText.s16w400h22.css.tint(
-                                        DColors.cFF0A0A0C,
+                                        ShInk.of(context).ink,
                                       ),
                                     ),
                                   ),
@@ -423,7 +452,7 @@ class ShList extends StatelessWidget {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: DColors.cFFF5F5F7,
+                                        color: ShInk.of(context).page,
                                         borderRadius: BorderRadius.circular(
                                           DRadius.r8,
                                         ),
@@ -431,22 +460,26 @@ class ShList extends StatelessWidget {
                                       child: Text(
                                         b,
                                         style: DText.s11w600.tint(
-                                          DColors.cFF6E6E73,
+                                          ShInk.of(context).sub,
                                         ),
                                       ),
                                     ),
+                                  ],
+                                  if (r.phase case final p?) ...[
+                                    const SizedBox(width: 6),
+                                    ShPhaseChip(p),
                                   ],
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _value(r),
+                            _value(context, r),
                             if (r.chevron) ...[
                               if (r.value != null) const SizedBox(width: 6),
-                              const VIconView(
+                              VIconView(
                                 VIcon.chevron,
                                 size: 16,
-                                color: DColors.cFFC7C7CC,
+                                color: ShInk.of(context).chevron,
                               ),
                             ],
                           ],
@@ -465,14 +498,19 @@ class ShList extends StatelessWidget {
 
 /// Small grey paragraph under the cards.
 class ShFootnote extends StatelessWidget {
-  const ShFootnote(this.text, {super.key, this.color = DColors.cFF6E6E73});
+  const ShFootnote(this.text, {super.key, this.color});
   final String text;
-  final Color color;
+
+  /// Defaults to the secondary text colour.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 18),
-    child: Text(text, style: DText.s12w400h18.css.tint(color)),
+    child: Text(
+      text,
+      style: DText.s12w400h18.css.tint(color ?? ShInk.of(context).sub),
+    ),
   );
 }
 
@@ -487,15 +525,19 @@ class ShInfoNote extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 1),
-          child: ShSvg(ShIcons.infoSmall, size: 16, color: DColors.cFFA1A1A6),
+          child: ShSvg(
+            ShIcons.infoSmall,
+            size: 16,
+            color: ShInk.of(context).faint,
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             text,
-            style: DText.s12w400h18.css.tint(DColors.cFF6E6E73),
+            style: DText.s12w400h18.css.tint(ShInk.of(context).sub),
           ),
         ),
       ],
@@ -510,7 +552,7 @@ class ShBigNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DText.s48w600h50.numeric.css.tint(DColors.cFF0A0A0C);
+    final style = DText.s48w600h50.numeric.css.tint(ShInk.of(context).ink);
     return Text.rich(
       TextSpan(
         children: [
@@ -524,7 +566,7 @@ class ShBigNumber extends StatelessWidget {
                 unit,
                 style: DText.s15w500h50.css.copyWith(
                   letterSpacing: 0,
-                  color: DColors.cFF6E6E73,
+                  color: ShInk.of(context).sub,
                 ),
               ),
             ),
@@ -598,7 +640,7 @@ class ShBars extends StatelessWidget {
                   t,
                   textAlign: TextAlign.center,
                   maxLines: 1,
-                  style: DText.s11w400h14.css.tint(DColors.cFFA1A1A6),
+                  style: DText.s11w400h14.css.tint(ShInk.of(context).faint),
                 ),
               ),
             ],

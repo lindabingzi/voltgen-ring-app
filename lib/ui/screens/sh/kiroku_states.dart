@@ -18,8 +18,10 @@ class _SleepFrame extends StatelessWidget {
     this.onNext,
     this.onOpen,
     this.onTab,
+    this.female = false,
   });
   final String title;
+  final bool female;
   final int period;
   final List<Widget> children;
   final double bottom;
@@ -29,6 +31,7 @@ class _SleepFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShPage(
+    female: female,
     child: Column(
       children: [
         Expanded(
@@ -53,7 +56,7 @@ class _SleepFrame extends StatelessWidget {
             ),
           ),
         ),
-        VTabBar(current: VTab.sleep, onTap: onTab ?? (_) {}),
+        VTabBar(current: VTab.sleep, female: female, onTap: onTab ?? (_) {}),
       ],
     ),
   );
@@ -83,6 +86,7 @@ class SleepWeekData {
 class SleepWeekView extends StatelessWidget {
   const SleepWeekView({
     super.key,
+    this.female = false,
     required this.data,
     this.onTab,
     this.onOpen,
@@ -91,6 +95,9 @@ class SleepWeekView extends StatelessWidget {
   });
   final SleepWeekData data;
   final ValueChanged<VTab>? onTab;
+
+  /// The female version (design: F*).
+  final bool female;
 
   /// Called with the design screen to go to (Kiroku, KirokuMonth, KirokuLow).
   final ValueChanged<String>? onOpen;
@@ -105,6 +112,7 @@ class SleepWeekView extends StatelessWidget {
     onNext: onNext,
     onOpen: onOpen,
     onTab: onTab,
+    female: female,
     children: [
       ShPeriodHero(
         label: '今週の平均（${data.nightsSlept} 日）',
@@ -147,6 +155,7 @@ class SleepMonthData {
 class SleepMonthView extends StatelessWidget {
   const SleepMonthView({
     super.key,
+    this.female = false,
     required this.data,
     this.onTab,
     this.onOpen,
@@ -155,6 +164,9 @@ class SleepMonthView extends StatelessWidget {
   });
   final SleepMonthData data;
   final ValueChanged<VTab>? onTab;
+
+  /// The female version (design: F*).
+  final bool female;
 
   /// Called with the design screen to go to (Kiroku, KirokuWeek, KirokuNone,
   /// KirokuLow).
@@ -169,6 +181,7 @@ class SleepMonthView extends StatelessWidget {
     onNext: onNext,
     onOpen: onOpen,
     onTab: onTab,
+    female: female,
     children: [
       ShPeriodHero(
         label: '今月の睡眠スコア（平均）',
@@ -176,7 +189,12 @@ class SleepMonthView extends StatelessWidget {
         line: data.line,
       ),
       ShMonthCard(month: data.month, days: data.days, onOpen: onOpen),
-      ShFootnote('${data.watcher}をつけずに眠った夜は「記録なし」になります。\n平均には入りません。'),
+      ShFootnote(
+        female
+            ? '${data.watcher}をつけずに眠った夜は「記録なし」になるよ。\n'
+                  '平均には入らないから、気にしなくて大丈夫。'
+            : '${data.watcher}をつけずに眠った夜は「記録なし」になります。\n平均には入りません。',
+      ),
     ],
   );
 }
@@ -185,6 +203,7 @@ class SleepMonthView extends StatelessWidget {
 class SleepNoneView extends StatelessWidget {
   const SleepNoneView({
     super.key,
+    this.female = false,
     required this.title,
     this.watcher = 'ルナ',
     this.onTab,
@@ -194,6 +213,9 @@ class SleepNoneView extends StatelessWidget {
   });
   final String title, watcher;
   final ValueChanged<VTab>? onTab;
+
+  /// The female version (design: F*).
+  final bool female;
 
   /// Called with the design screen to go to (KirokuWeek, KirokuMonth, Help).
   final ValueChanged<String>? onOpen;
@@ -207,9 +229,10 @@ class SleepNoneView extends StatelessWidget {
     onNext: onNext,
     onOpen: onOpen,
     onTab: onTab,
+    female: female,
     children: [
       ShNoRecordCard(watcher: watcher),
-      const ShFootnote('記録のない夜は、今月の平均には入りません。'),
+      ShFootnote(female ? '記録のない夜は、今月の平均には入らないよ。' : '記録のない夜は、今月の平均には入りません。'),
       ShList(
         rows: [
           ShRow(
@@ -242,6 +265,7 @@ class SleepLowData {
 class SleepLowView extends StatelessWidget {
   const SleepLowView({
     super.key,
+    this.female = false,
     required this.data,
     this.onTab,
     this.onOpen,
@@ -251,6 +275,9 @@ class SleepLowView extends StatelessWidget {
   });
   final SleepLowData data;
   final ValueChanged<VTab>? onTab;
+
+  /// The female version (design: F*).
+  final bool female;
 
   /// Called with the design screen to go to (KirokuWeek, KirokuMonth,
   /// RelaxStart).
@@ -274,6 +301,7 @@ class SleepLowView extends StatelessWidget {
       onNext: onNext,
       onOpen: onOpen,
       onTab: onTab,
+      female: female,
       children: [
         NightHeroCard(
           range: '${_clock(n.bedMinute)} – ${_clock(n.bedMinute + n.total)}',

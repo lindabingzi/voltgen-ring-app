@@ -5,9 +5,11 @@ import 'package:voltgen_ring/ui/screens/sh/detail.dart';
 import 'package:voltgen_ring/ui/screens/sh/kiroku_states.dart';
 import 'package:voltgen_ring/ui/screens/sh/today_states.dart';
 import 'package:voltgen_ring/ui/screens/sh/weekly.dart';
+import 'package:voltgen_ring/ui/screens/sleep_day.dart';
 import 'package:voltgen_ring/ui/screens/today.dart';
 
 import '../ui/fixtures.dart';
+import '../ui/sh_ffixtures.dart';
 import '../ui/sh_fixtures.dart';
 import 'screens.dart';
 
@@ -59,5 +61,58 @@ final shScreens = <String, PixelScreen>{
         ),
       ),
     ),
+  ),
+  // Female versions (design F*).
+  'FToday': PixelScreen(() => _host(TodayView(data: fToday(), female: true))),
+  'FTodayLow': PixelScreen(
+    () => _host(TodayLowView(data: fToday(battery: 18), female: true)),
+  ),
+  'FTodayFirst': PixelScreen(
+    () => _host(const TodayFirstView(data: fTodayFirst, female: true)),
+  ),
+  'FTodayNone': PixelScreen(
+    () => _host(const TodayNoneView(data: fTodayNone, female: true)),
+  ),
+  'FTodayOff': PixelScreen(
+    () => _host(const TodayOffView(data: fTodayOff, female: true)),
+  ),
+  'FTodaySync': PixelScreen(
+    () => _host(const TodaySyncView(data: fTodaySync, female: true)),
+  ),
+  'FKiroku': PixelScreen(
+    () => _host(SleepDayView(data: fNight, onPrev: () {}, female: true)),
+  ),
+  'FKirokuWeek': PixelScreen(
+    () => _host(SleepWeekView(data: fWeek, onPrev: () {}, female: true)),
+  ),
+  'FKirokuMonth': PixelScreen(
+    () => _host(SleepMonthView(data: fMonth, onPrev: () {}, female: true)),
+  ),
+  'FKirokuNone': PixelScreen(
+    () => _host(
+      SleepNoneView(
+        title: '12月5日(土) の夜',
+        onPrev: () {},
+        onNext: () {},
+        female: true,
+      ),
+    ),
+  ),
+  'FKirokuLow': PixelScreen(
+    () => _host(
+      SleepLowView(data: fLow, onPrev: () {}, onNext: () {}, female: true),
+    ),
+  ),
+  'FWeekly': PixelScreen(
+    () => _host(const WeeklyView(data: fWeekly, female: true)),
+  ),
+  'FDetail': PixelScreen(
+    () => _host(HeartDetailView(data: fHeart, female: true)),
+  ),
+  'FDetailSteps': PixelScreen(
+    () => _host(StepsDetailView(data: fSteps, female: true)),
+  ),
+  'FAllData': PixelScreen(
+    () => _host(const AllDataView(data: fAllData, female: true)),
   ),
 };

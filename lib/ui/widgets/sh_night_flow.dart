@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
 import '../text.dart';
+import 'sh_look.dart';
 import 'sleep_cards.dart';
 
 // Copy of NightFlowCard (sleep_cards.dart) whose hour marks can be given:
@@ -73,10 +74,13 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
         ));
       }
     }
+    final female = context.female;
+    final k = ShInk.of(context);
+    final colors = stageColorsOf(context);
     final lane = DText.s11w600;
     final axis = DText.s11w400.numeric.copyWith(
       letterSpacing: 0.22,
-      color: DColors.cFFA1A1A6,
+      color: k.faint,
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
@@ -91,13 +95,8 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(
-                child: Text(
-                  'ひと晩の流れ',
-                  style: DText.s13w600.tint(DColors.cFF6E6E73),
-                ),
-              ),
-              Text('タップ・なぞって見る', style: DText.s12w400.tint(DColors.cFFA1A1A6)),
+              Expanded(child: Text('ひと晩の流れ', style: DText.s13w600.tint(k.sub))),
+              Text('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
             ],
           ),
           const SizedBox(height: 10),
@@ -109,7 +108,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: stageColors[s.stage],
+                    color: colors[s.stage],
                     borderRadius: BorderRadius.circular(DRadius.r5),
                   ),
                 ),
@@ -124,14 +123,14 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                           stageNames[s.stage]!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: DText.s15w600.tint(DColors.cFF0A0A0C),
+                          style: DText.s15w600.tint(k.ink),
                         ),
                       ),
                       const SizedBox(width: 8),
                       NumberWithUnits(
                         ['${s.minutes}', '分'],
-                        style: DText.s34w600h40.tint(DColors.cFF0A0A0C),
-                        unitStyle: DText.s14w500h40.tint(DColors.cFF8E8E93),
+                        style: DText.s34w600h40.tint(k.ink),
+                        unitStyle: DText.s14w500h40.tint(k.unit),
                         unitPadding: const EdgeInsets.only(left: 3),
                       ),
                       const SizedBox(width: 8),
@@ -145,7 +144,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                               '${_clock(widget.bedMinute, s.start + s.minutes)}',
                               style: DText.s13w400.numeric.copyWith(
                                 letterSpacing: 0.26,
-                                color: DColors.cFF6E6E73,
+                                color: k.sub,
                               ),
                             ),
                           ),
@@ -169,12 +168,20 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final (t, c) in const [
-                          ('覚醒', DColors.cFF0A0A0C),
-                          ('レム', DColors.cFF3AA8D8),
-                          ('浅い', DColors.cFF0A0A0C),
-                          ('深い', DColors.cFF5B57E8),
-                        ])
+                        for (final (t, c)
+                            in female
+                                ? const [
+                                    ('覚醒', DFColors.cFF9A8A90),
+                                    ('レム', DFColors.cFF8F74CF),
+                                    ('浅い', DFColors.cFFD5718B),
+                                    ('深い', DFColors.cFFC0466A),
+                                  ]
+                                : const [
+                                    ('覚醒', DColors.cFF0A0A0C),
+                                    ('レム', DColors.cFF3AA8D8),
+                                    ('浅い', DColors.cFF0A0A0C),
+                                    ('深い', DColors.cFF5B57E8),
+                                  ])
                           SizedBox(
                             height: 30,
                             child: Align(
@@ -210,6 +217,8 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                             ticks: [for (final t in ticks) t.$2],
                             sel: sel,
                             held: held,
+                            colors: colors,
+                            female: female,
                           ),
                         ),
                       ),
@@ -265,11 +274,14 @@ class _ShNightPainter extends CustomPainter {
     required this.ticks,
     required this.sel,
     required this.held,
+    required this.colors,
+    required this.female,
   });
   final List<StageBlock> blocks;
   final int total, sel;
   final List<double> ticks;
-  final bool held;
+  final bool held, female;
+  final Map<Stage, Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -277,13 +289,13 @@ class _ShNightPainter extends CustomPainter {
     final sx = size.width / 280;
     double x(num m) => m / total * 280;
     final grid = Paint()
-      ..color = DColors.cFFE8E8ED
+      ..color = female ? DFColors.cFFEFE3DE : DColors.cFFE8E8ED
       ..strokeWidth = 1;
     for (final y in const [15.0, 45.0, 75.0, 105.0]) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
     final dash = Paint()
-      ..color = DColors.cFFE3E3E8
+      ..color = female ? DFColors.cFFEFE3DE : DColors.cFFE3E3E8
       ..strokeWidth = 1;
     for (final f in ticks) {
       // Round to 0.1 as the prototype's toFixed(1).
@@ -300,7 +312,8 @@ class _ShNightPainter extends CustomPainter {
         Offset(px, (a < b ? a : b) * 30 + 15),
         Offset(px, (a > b ? a : b) * 30 + 15),
         Paint()
-          ..color = DColors.cFFC7C7CC.withValues(alpha: held ? 0.3 : 1)
+          ..color = (female ? DFColors.cFFD8C8CE : DColors.cFFC7C7CC)
+              .withValues(alpha: held ? 0.3 : 1)
           ..strokeWidth = 1,
       );
     }
@@ -318,7 +331,7 @@ class _ShNightPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(r, rad),
         Paint()
-          ..color = stageColors[bl.stage]!.withValues(
+          ..color = colors[bl.stage]!.withValues(
             alpha: held && i != sel ? 0.28 : 1,
           ),
       );
@@ -327,5 +340,8 @@ class _ShNightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShNightPainter old) =>
-      old.sel != sel || old.held != held || old.blocks != blocks;
+      old.sel != sel ||
+      old.held != held ||
+      old.blocks != blocks ||
+      old.female != female;
 }

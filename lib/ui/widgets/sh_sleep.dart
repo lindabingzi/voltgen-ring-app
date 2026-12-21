@@ -4,6 +4,7 @@ import '../../theme/design_tokens.g.dart';
 import '../text.dart';
 import 'sh_common.dart';
 import 'sh_home.dart';
+import 'sh_look.dart';
 import 'sleep_cards.dart';
 
 /// Dashed outline of a rounded rectangle (Chromium draws a [width] px dashed
@@ -87,83 +88,97 @@ class ShPeriodHero extends StatelessWidget {
   final (String, String)? pill;
 
   @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(DRadius.r28),
-      gradient: const LinearGradient(
-        begin: Alignment(-0.34, -0.94),
-        end: Alignment(0.34, 0.94),
-        colors: [DColors.cFF1C1C1E, DColors.cFF0A0A0C],
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final soft = f ? DFColors.cFFD2BCCB : DColors.cFFC7C7CC;
+    final glow = f ? DFColors.c6BE5788F : DColors.c1AFFFFFF;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(DRadius.r28),
+        gradient: f
+            ? shHeroGradient(true)
+            : const LinearGradient(
+                begin: Alignment(-0.34, -0.94),
+                end: Alignment(0.34, 0.94),
+                colors: [DColors.cFF1C1C1E, DColors.cFF0A0A0C],
+              ),
       ),
-    ),
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -60,
-          top: -70,
-          width: 240,
-          height: 240,
-          child: ExcludeSemantics(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  radius: 0.5,
-                  stops: [0, 0.7],
-                  colors: [DColors.c1AFFFFFF, Color(0x00FFFFFF)],
+      child: Stack(
+        children: [
+          Positioned(
+            right: -60,
+            top: -70,
+            width: 240,
+            height: 240,
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 0.5,
+                    stops: const [0, 0.7],
+                    colors: [glow, glow.withValues(alpha: 0)],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(label, style: DText.s13w600.tint(DColors.cFFC7C7CC)),
-              const SizedBox(height: 10),
-              NumberWithUnits(
-                number,
-                style: DText.s52w600h56.tint(DColors.cFFFFFFFF),
-                unitStyle: DText.s17w500h56.tint(DColors.cFFC7C7CC),
-                unitPadding: number.length > 2
-                    ? const EdgeInsets.fromLTRB(3, 0, 6, 0)
-                    : const EdgeInsets.only(left: 4),
-              ),
-              if (pill case (final l, final v)) ...[
-                const SizedBox(height: 14),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    height: 28,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: DColors.c1FFFFFFF,
-                      borderRadius: BorderRadius.circular(DRadius.r14),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label, style: DText.s13w600.tint(soft)),
+                const SizedBox(height: 10),
+                NumberWithUnits(
+                  number,
+                  style: DText.s52w600h56.tint(DColors.cFFFFFFFF),
+                  unitStyle: DText.s17w500h56.tint(soft),
+                  unitPadding: number.length > 2
+                      ? const EdgeInsets.fromLTRB(3, 0, 6, 0)
+                      : const EdgeInsets.only(left: 4),
+                ),
+                if (pill case (final l, final v)) ...[
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: f ? DFColors.c24FFFFFF : DColors.c1FFFFFFF,
+                        borderRadius: BorderRadius.circular(DRadius.r14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l, style: DText.s13w600.tint(DColors.cFFFFFFFF)),
+                          const SizedBox(width: 6),
+                          Text(
+                            v,
+                            style: DText.s15w600.numeric.tint(
+                              DColors.cFFFFFFFF,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(l, style: DText.s13w600.tint(DColors.cFFFFFFFF)),
-                        const SizedBox(width: 6),
-                        Text(
-                          v,
-                          style: DText.s15w600.numeric.tint(DColors.cFFFFFFFF),
-                        ),
-                      ],
-                    ),
+                  ),
+                ],
+                SizedBox(height: pill == null ? 10 : 14),
+                Text(
+                  line,
+                  style: DText.s15w400h23.css.tint(
+                    f ? DFColors.cFFE3D4DD : DColors.cFFEDEDF0,
                   ),
                 ),
               ],
-              SizedBox(height: pill == null ? 10 : 14),
-              Text(line, style: DText.s15w400h23.css.tint(DColors.cFFEDEDF0)),
-            ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// One night in the week chart.
@@ -202,19 +217,18 @@ class ShWeekBarsCard extends StatelessWidget {
   final List<WeekNight> nights;
   final ValueChanged<String>? onOpen;
 
-  static const _colors = [
-    DColors.cFFD1D1D6,
-    DColors.cFF64D2FF,
-    DColors.cFF9C98FF,
-    DColors.cFF5B57E8,
-  ];
-
-  Widget _bar(WeekNight n) {
+  Widget _bar(ShInk k, Map<Stage, Color> stage, WeekNight n) {
+    final colors = [
+      stage[Stage.awake]!,
+      stage[Stage.rem]!,
+      stage[Stage.light]!,
+      stage[Stage.deep]!,
+    ];
     final m = n.minutes;
     if (m == null) {
       return CustomPaint(
-        painter: const ShDashedBorder(
-          color: DColors.cFFC7C7CC,
+        painter: ShDashedBorder(
+          color: k.chevron,
           width: 1.5,
           radius: DRadius.r7,
         ),
@@ -225,10 +239,7 @@ class ShWeekBarsCard extends StatelessWidget {
             child: Text(
               '今\n夜',
               textAlign: TextAlign.center,
-              style: DText.s10w400.copyWith(
-                height: 1,
-                color: DColors.cFFA1A1A6,
-              ),
+              style: DText.s10w400.copyWith(height: 1, color: k.faint),
             ),
           ),
         ),
@@ -247,7 +258,7 @@ class ShWeekBarsCard extends StatelessWidget {
               if (i > 0) const SizedBox(height: 1.5),
               Expanded(
                 flex: s,
-                child: ColoredBox(color: _colors[i]),
+                child: ColoredBox(color: colors[i]),
               ),
             ],
           ],
@@ -256,11 +267,11 @@ class ShWeekBarsCard extends StatelessWidget {
     );
   }
 
-  Widget _column(WeekNight n) {
+  Widget _column(ShInk k, Map<Stage, Color> stage, WeekNight n) {
     final today = n.minutes == null;
     final score = DText.s13w600.numeric.copyWith(
       letterSpacing: 0,
-      color: DColors.cFF0A0A0C,
+      color: k.ink,
     );
     final col = Column(
       children: [
@@ -276,7 +287,7 @@ class ShWeekBarsCard extends StatelessWidget {
                         width: 6,
                         height: 6,
                         decoration: BoxDecoration(
-                          color: DColors.cFF0A0A0C,
+                          color: k.ink,
                           borderRadius: BorderRadius.circular(DRadius.r3),
                         ),
                       ),
@@ -297,20 +308,21 @@ class ShWeekBarsCard extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           height: 140,
-          child: Align(alignment: Alignment.bottomCenter, child: _bar(n)),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: _bar(k, stage, n),
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           n.weekday,
-          style: today
-              ? DText.s12w700.tint(DColors.cFF0A0A0C)
-              : DText.s12w400.tint(DColors.cFF6E6E73),
+          style: today ? DText.s12w700.tint(k.ink) : DText.s12w400.tint(k.sub),
         ),
         Text(
           n.day,
           style: DText.s11w400.numeric.copyWith(
             letterSpacing: 0,
-            color: DColors.cFFA1A1A6,
+            color: k.faint,
           ),
         ),
       ],
@@ -328,73 +340,71 @@ class ShWeekBarsCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ShCard(
-    radius: DRadius.r24,
-    padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+  Widget build(BuildContext context) {
+    final k = ShInk.of(context);
+    final stage = stageColorsOf(context);
+    return ShCard(
+      radius: DRadius.r24,
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text('夜ごとの睡眠時間とスコア', style: DText.s13w600.tint(k.sub)),
+                ),
+                Text('グラフをタップ', style: DText.s12w400.tint(k.faint)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Stack(
             children: [
-              Expanded(
-                child: Text(
-                  '夜ごとの睡眠時間とスコア',
-                  style: DText.s13w600.tint(DColors.cFF6E6E73),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final n in nights) Expanded(child: _column(k, stage, n)),
+                ],
+              ),
+              // 7 時間 line (140 * 420 / 480 = 122.5 from the bar foot).
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 44,
+                child: ExcludeSemantics(child: ShDashedLine(color: k.line)),
+              ),
+              Positioned(
+                right: 2,
+                top: 29,
+                child: ExcludeSemantics(
+                  child: Text('7 時間', style: DText.s10w400.tint(k.faint)),
                 ),
               ),
-              Text('グラフをタップ', style: DText.s12w400.tint(DColors.cFFA1A1A6)),
             ],
           ),
-        ),
-        const SizedBox(height: 10),
-        Stack(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [for (final n in nights) Expanded(child: _column(n))],
-            ),
-            // 7 時間 line (140 * 420 / 480 = 122.5 from the bar foot).
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 44,
-              child: ExcludeSemantics(
-                child: ShDashedLine(color: DColors.cFFE8E8ED),
-              ),
-            ),
-            Positioned(
-              right: 2,
-              top: 29,
-              child: ExcludeSemantics(
-                child: Text(
-                  '7 時間',
-                  style: DText.s10w400.tint(DColors.cFFA1A1A6),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 14,
-          children: [
-            for (final (c, t) in const [
-              (DColors.cFF5B57E8, '深い'),
-              (DColors.cFF9C98FF, '浅い'),
-              (DColors.cFF64D2FF, 'レム'),
-              (DColors.cFFD1D1D6, '覚醒'),
-            ])
-              ShLegend(color: c, label: t, dot: 8),
-          ],
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 14,
+            children: [
+              for (final (c, t) in [
+                (stage[Stage.deep]!, '深い'),
+                (stage[Stage.light]!, '浅い'),
+                (stage[Stage.rem]!, 'レム'),
+                (stage[Stage.awake]!, '覚醒'),
+              ])
+                ShLegend(color: c, label: t, dot: 8),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Coloured dot and a label.
@@ -425,7 +435,7 @@ class ShLegend extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 5),
-      Text(label, style: DText.s12w400.tint(DColors.cFF6E6E73)),
+      Text(label, style: DText.s12w400.tint(ShInk.of(context).sub)),
     ],
   );
 }
@@ -454,9 +464,11 @@ class ShBedWakeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final f = context.female;
+    final k = ShInk.of(context);
     final axis = DText.s10w400.numeric.copyWith(
       letterSpacing: 0,
-      color: DColors.cFFA1A1A6,
+      color: k.faint,
     );
     return ShCard(
       radius: DRadius.r24,
@@ -471,16 +483,13 @@ class ShBedWakeCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: Text(
-                    '就寝・起床時刻',
-                    style: DText.s13w600.tint(DColors.cFF6E6E73),
-                  ),
+                  child: Text('就寝・起床時刻', style: DText.s13w600.tint(k.sub)),
                 ),
                 Text(
                   spread,
                   style: DText.s12w400.numeric.copyWith(
                     letterSpacing: 0,
-                    color: DColors.cFFA1A1A6,
+                    color: k.faint,
                   ),
                 ),
               ],
@@ -522,7 +531,7 @@ class ShBedWakeCard extends StatelessWidget {
                             left: 0,
                             right: 0,
                             top: y,
-                            child: const ShDashedLine(color: DColors.cFFE8E8ED),
+                            child: ShDashedLine(color: k.line),
                           ),
                         Row(
                           children: [
@@ -542,8 +551,12 @@ class ShBedWakeCard extends StatelessWidget {
                                                   .roundToDouble(),
                                               decoration: BoxDecoration(
                                                 color: n.odd
-                                                    ? DColors.cFF0A0A0C
-                                                    : DColors.cFF9C98FF,
+                                                    ? (f
+                                                          ? DFColors.cFF3D2438
+                                                          : DColors.cFF0A0A0C)
+                                                    : stageColorsOf(
+                                                        context,
+                                                      )[Stage.light],
                                                 borderRadius:
                                                     BorderRadius.circular(
                                                       DRadius.r4,
@@ -566,10 +579,7 @@ class ShBedWakeCard extends StatelessWidget {
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              line,
-              style: DText.s13w400h19.css.tint(DColors.cFF6E6E73),
-            ),
+            child: Text(line, style: DText.s13w400h19.css.tint(k.sub)),
           ),
         ],
       ),
@@ -609,7 +619,7 @@ class ShMonthCard extends StatelessWidget {
 
   static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
-  Widget _cell(MonthDay d) {
+  Widget _cell(ShInk k, bool f, MonthDay d) {
     if (d.kind == MonthDayKind.blank) return const SizedBox(height: 58);
     final num = DText.s11w400h14.numeric.css.copyWith(letterSpacing: 0);
     final circleText = DText.s13w600.numeric.copyWith(letterSpacing: 0);
@@ -621,16 +631,16 @@ class ShMonthCard extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: s >= 95
-              ? DColors.cFF5B57E8
+              ? (f ? DFColors.cFF8C3B5C : DColors.cFF5B57E8)
               : s >= 90
-              ? DColors.cFF9C98FF
-              : DColors.cFFEDEDF0,
+              ? (f ? DFColors.cFFF2A3B3 : DColors.cFF9C98FF)
+              : (f ? DFColors.cFFFBE9EA : DColors.cFFEDEDF0),
           borderRadius: BorderRadius.circular(DRadius.r17),
         ),
         child: Text(
           '$s',
           style: circleText.tint(
-            s >= 90 ? DColors.cFFFFFFFF : DColors.cFF0A0A0C,
+            s >= 95 || (s >= 90 && !f) ? DColors.cFFFFFFFF : k.ink,
           ),
         ),
       ),
@@ -639,14 +649,14 @@ class ShMonthCard extends StatelessWidget {
         height: 34,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: DColors.cFFDCDCE0),
+          border: Border.all(color: f ? DFColors.cFFE8DAD8 : DColors.cFFDCDCE0),
           borderRadius: BorderRadius.circular(DRadius.r17),
         ),
-        child: Text('–', style: DText.s13w600.tint(DColors.cFFC7C7CC)),
+        child: Text('–', style: DText.s13w600.tint(k.chevron)),
       ),
       MonthDayKind.tonight => CustomPaint(
-        painter: const ShDashedBorder(
-          color: DColors.cFF0A0A0C,
+        painter: ShDashedBorder(
+          color: f ? DFColors.cFF3D2438 : DColors.cFF0A0A0C,
           width: 1.5,
           radius: DRadius.r17,
         ),
@@ -654,7 +664,12 @@ class ShMonthCard extends StatelessWidget {
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          child: Text('今夜', style: DText.s10w600.tint(DColors.cFF0A0A0C)),
+          child: Text(
+            '今夜',
+            style: DText.s10w600.tint(
+              f ? DFColors.cFF3D2438 : DColors.cFF0A0A0C,
+            ),
+          ),
         ),
       ),
       _ => null,
@@ -669,13 +684,9 @@ class ShMonthCard extends StatelessWidget {
                 ? num.copyWith(
                     fontWeight: FontWeight.w700,
                     fontVariations: const [FontVariation.weight(700)],
-                    color: DColors.cFF0A0A0C,
+                    color: k.ink,
                   )
-                : num.tint(
-                    d.kind == MonthDayKind.future
-                        ? DColors.cFFC7C7CC
-                        : DColors.cFFA1A1A6,
-                  ),
+                : num.tint(d.kind == MonthDayKind.future ? k.chevron : k.faint),
           ),
           if (circle != null) ...[const SizedBox(height: 3), circle],
         ],
@@ -700,61 +711,74 @@ class ShMonthCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ShCard(
-    radius: DRadius.r24,
-    padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            for (final w in _weekdays)
-              Expanded(
-                child: SizedBox(
-                  height: 20,
-                  child: Center(
-                    child: Text(
-                      w,
-                      style: DText.s11w500.tint(DColors.cFFA1A1A6),
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final k = ShInk.of(context);
+    return ShCard(
+      radius: DRadius.r24,
+      padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              for (final w in _weekdays)
+                Expanded(
+                  child: SizedBox(
+                    height: 20,
+                    child: Center(
+                      child: Text(w, style: DText.s11w500.tint(k.faint)),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        for (var r = 0; r < days.length; r += 7)
-          Row(
-            children: [
-              for (var c = r; c < r + 7; c++)
-                Expanded(
-                  child: c < days.length
-                      ? _cell(days[c])
-                      : const SizedBox(height: 58),
+            ],
+          ),
+          for (var r = 0; r < days.length; r += 7)
+            Row(
+              children: [
+                for (var c = r; c < r + 7; c++)
+                  Expanded(
+                    child: c < days.length
+                        ? _cell(k, f, days[c])
+                        : const SizedBox(height: 58),
+                  ),
+              ],
+            ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 6,
+              children: [
+                ShLegend(
+                  color: f ? DFColors.cFF8C3B5C : DColors.cFF5B57E8,
+                  label: '95 以上',
+                  dot: 10,
                 ),
-            ],
+                ShLegend(
+                  color: f ? DFColors.cFFF2A3B3 : DColors.cFF9C98FF,
+                  label: '90 以上',
+                  dot: 10,
+                ),
+                ShLegend(
+                  color: f ? DFColors.cFFFBE9EA : DColors.cFFEDEDF0,
+                  label: '90 未満',
+                  dot: 10,
+                ),
+                ShLegend(
+                  color: k.chevron,
+                  label: '記録なし',
+                  dot: 10,
+                  outline: true,
+                ),
+              ],
+            ),
           ),
-        const SizedBox(height: 6),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          child: Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              ShLegend(color: DColors.cFF5B57E8, label: '95 以上', dot: 10),
-              ShLegend(color: DColors.cFF9C98FF, label: '90 以上', dot: 10),
-              ShLegend(color: DColors.cFFEDEDF0, label: '90 未満', dot: 10),
-              ShLegend(
-                color: DColors.cFFC7C7CC,
-                label: '記録なし',
-                dot: 10,
-                outline: true,
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// No record for this night (design: KirokuNone).
@@ -763,36 +787,49 @@ class ShNoRecordCard extends StatelessWidget {
   final String watcher;
 
   @override
-  Widget build(BuildContext context) => ShCard(
-    radius: DRadius.r28,
-    padding: const EdgeInsets.fromLTRB(24, 40, 24, 36),
-    child: Column(
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border.all(color: DColors.cFFDCDCE0, width: 1.5),
-            borderRadius: BorderRadius.circular(DRadius.r32),
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final k = ShInk.of(context);
+    return ShCard(
+      radius: DRadius.r28,
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 36),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: f ? DFColors.cFFFBE9EA : null,
+              border: f
+                  ? null
+                  : Border.all(color: DColors.cFFDCDCE0, width: 1.5),
+              borderRadius: BorderRadius.circular(DRadius.r32),
+            ),
+            child: ShSvg(
+              ShIcons.moon,
+              size: 28,
+              color: f ? DFColors.cFFA63D55 : DColors.cFFA1A1A6,
+            ),
           ),
-          child: const ShSvg(ShIcons.moon, size: 28, color: DColors.cFFA1A1A6),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          'この夜の記録はありません',
-          textAlign: TextAlign.center,
-          style: DText.s20w700h28.css.tint(DColors.cFF0A0A0C),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          '$watcherをつけて眠ると、\n次の朝に記録が届きます。',
-          textAlign: TextAlign.center,
-          style: DText.s15w400h23.css.tint(DColors.cFF6E6E73),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 18),
+          Text(
+            f ? 'この夜の記録はないよ' : 'この夜の記録はありません',
+            textAlign: TextAlign.center,
+            style: DText.s20w700h28.css.tint(k.ink),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            f
+                ? '$watcherをつけて眠ると、\n次の朝に記録が届くよ。\nつけない夜があっても、大丈夫。'
+                : '$watcherをつけて眠ると、\n次の朝に記録が届きます。',
+            textAlign: TextAlign.center,
+            style: DText.s15w400h23.css.tint(k.sub),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// 今夜のひと工夫: one suggestion after a low score (design: KirokuLow).
@@ -819,95 +856,104 @@ class _ShTipCardState extends State<ShTipCard> {
   bool remind = false;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r24),
-    ),
-    // CSS inset box-shadow: drawn over the card, takes no room.
-    foregroundDecoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(DRadius.r24),
-      border: Border.all(color: DColors.cFFDCDCE0, width: 1.5),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: DColors.cFFF0F0F3,
-                borderRadius: BorderRadius.circular(DRadius.r16),
-              ),
-              child: const ShSvg(
-                ShIcons.bulb,
-                size: 20,
-                color: DColors.cFF0A0A0C,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text('今夜のひと工夫', style: DText.s13w600.tint(DColors.cFF0A0A0C)),
-          ],
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final k = ShInk.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r24),
+      ),
+      // CSS inset box-shadow: drawn over the card, takes no room.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(DRadius.r24),
+        border: Border.all(
+          color: f ? DFColors.cFFF2E8E4 : DColors.cFFDCDCE0,
+          width: 1.5,
         ),
-        const SizedBox(height: 10),
-        Text(widget.title, style: DText.s19w700h27.css.tint(DColors.cFF0A0A0C)),
-        const SizedBox(height: 10),
-        Text(widget.line, style: DText.s14w400h21.css.tint(DColors.cFF6E6E73)),
-        const SizedBox(height: 14),
-        Semantics(
-          button: true,
-          toggled: remind,
-          child: GestureDetector(
-            onTap: () {
-              setState(() => remind = !remind);
-              widget.onRemind?.call(remind);
-            },
-            child: Container(
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: DColors.cFF0A0A0C,
-                borderRadius: BorderRadius.circular(DRadius.r24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: f ? DFColors.cFFFBE9EA : DColors.cFFF0F0F3,
+                  borderRadius: BorderRadius.circular(DRadius.r16),
+                ),
+                child: ShSvg(
+                  ShIcons.bulb,
+                  size: 20,
+                  color: f ? DFColors.cFFA63D55 : k.ink,
+                ),
               ),
-              child: Text(
-                remind
-                    ? '${widget.remindAt} にお知らせします ✓'
-                    : '${widget.remindAt} にお知らせする',
-                style: DText.s15w600.tint(DColors.cFFFFFFFF),
+              const SizedBox(width: 8),
+              Text('今夜のひと工夫', style: DText.s13w600.tint(k.ink)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(widget.title, style: DText.s19w700h27.css.tint(k.ink)),
+          const SizedBox(height: 10),
+          Text(widget.line, style: DText.s14w400h21.css.tint(k.sub)),
+          const SizedBox(height: 14),
+          Semantics(
+            button: true,
+            toggled: remind,
+            child: GestureDetector(
+              onTap: () {
+                setState(() => remind = !remind);
+                widget.onRemind?.call(remind);
+              },
+              child: Container(
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: f ? DFColors.cFF3D2438 : k.ink,
+                  borderRadius: BorderRadius.circular(DRadius.r24),
+                ),
+                child: Text(
+                  remind
+                      ? '${widget.remindAt} にお知らせします ✓'
+                      : '${widget.remindAt} にお知らせする',
+                  style: DText.s15w600.tint(DColors.cFFFFFFFF),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(
-          button: true,
-          child: GestureDetector(
-            onTap: widget.onRelax,
-            child: Container(
-              height: 48,
-              alignment: Alignment.center,
-              foregroundDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(DRadius.r24),
-                border: Border.all(color: DColors.cFFD1D1D6),
-              ),
-              child: Text(
-                '寝る前に「リラックスの時間」（3 分）',
-                maxLines: 1,
-                style: DText.s15w600.tint(DColors.cFF0A0A0C),
+          const SizedBox(height: 8),
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              onTap: widget.onRelax,
+              child: Container(
+                height: 48,
+                alignment: Alignment.center,
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(DRadius.r24),
+                  border: Border.all(
+                    color: f ? DFColors.cFFE8DAD8 : DColors.cFFD1D1D6,
+                  ),
+                ),
+                child: Text(
+                  '寝る前に「リラックスの時間」（3 分）',
+                  maxLines: 1,
+                  style: DText.s15w600.tint(k.ink),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          '睡眠スコアが 75 点を下回った朝に、ひとつだけ出します。医師の診断に代わるものではありません。',
-          style: DText.s12w400h17.css.tint(DColors.cFFA1A1A6),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 10),
+          Text(
+            '睡眠スコアが 75 点を下回った朝に、ひとつだけ出します。医師の診断に代わるものではありません。',
+            style: DText.s12w400h17.css.tint(k.faint),
+          ),
+        ],
+      ),
+    );
+  }
 }

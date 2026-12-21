@@ -5,9 +5,11 @@ import 'package:voltgen_ring/ui/screens/sh/detail.dart';
 import 'package:voltgen_ring/ui/screens/sh/kiroku_states.dart';
 import 'package:voltgen_ring/ui/screens/sh/today_states.dart';
 import 'package:voltgen_ring/ui/screens/sh/weekly.dart';
+import 'package:voltgen_ring/ui/screens/sleep_day.dart';
 import 'package:voltgen_ring/ui/screens/today.dart';
 
 import 'fixtures.dart';
+import 'sh_ffixtures.dart';
 import 'sh_fixtures.dart';
 
 /// Every screen of the sh group, with its callbacks recorded in [log].
@@ -70,6 +72,64 @@ Map<String, Widget Function(List<String> log)> screens = {
     data: shLow,
     onOpen: log.add,
     onRemind: (on) => log.add('remind $on'),
+  ),
+  // Female versions (design F*).
+  'FToday': (log) => TodayView(
+    data: fToday(),
+    female: true,
+    onOpen: log.add,
+    onTab: (t) => log.add('$t'),
+  ),
+  'FTodayLow': (log) =>
+      TodayLowView(data: fToday(battery: 18), female: true, onOpen: log.add),
+  'FTodayFirst': (log) =>
+      TodayFirstView(data: fTodayFirst, female: true, onOpen: log.add),
+  'FTodayNone': (log) =>
+      TodayNoneView(data: fTodayNone, female: true, onOpen: log.add),
+  'FTodayOff': (log) => TodayOffView(
+    data: fTodayOff,
+    female: true,
+    onOpen: log.add,
+    onReconnect: () => log.add('reconnect'),
+  ),
+  'FTodaySync': (log) =>
+      TodaySyncView(data: fTodaySync, female: true, onOpen: log.add),
+  'FKiroku': (log) => SleepDayView(data: fNight, female: true, onOpen: log.add),
+  'FKirokuWeek': (log) =>
+      SleepWeekView(data: fWeek, female: true, onOpen: log.add),
+  'FKirokuMonth': (log) =>
+      SleepMonthView(data: fMonth, female: true, onOpen: log.add),
+  'FKirokuNone': (log) =>
+      SleepNoneView(title: '12月5日(土) の夜', female: true, onOpen: log.add),
+  'FKirokuLow': (log) => SleepLowView(
+    data: fLow,
+    female: true,
+    onOpen: log.add,
+    onRemind: (on) => log.add('remind $on'),
+  ),
+  'FWeekly': (log) => WeeklyView(
+    data: fWeekly,
+    female: true,
+    onOpen: log.add,
+    onBack: () => log.add('back'),
+  ),
+  'FDetail': (log) => HeartDetailView(
+    data: fHeart,
+    female: true,
+    onOpen: log.add,
+    onBack: () => log.add('back'),
+    onMeasure: () => log.add('measure'),
+  ),
+  'FDetailSteps': (log) => StepsDetailView(
+    data: fSteps,
+    female: true,
+    onBack: () => log.add('back'),
+  ),
+  'FAllData': (log) => AllDataView(
+    data: fAllData,
+    female: true,
+    onOpen: log.add,
+    onBack: () => log.add('back'),
   ),
 };
 
@@ -227,6 +287,107 @@ void main() {
         'いつもより −27分',
         '就寝時刻',
       ]);
+    });
+  });
+
+  group('female copy', () {
+    testWidgets('home', (t) async {
+      await pump(t, 'FToday');
+      expectTexts([
+        'ルナが見た、きのうの眠り',
+        'ぐっすり眠れたね。',
+        '生理周期',
+        '生理のあと',
+        '次は 12月30日ごろ',
+        '体が軽く感じやすいころ。\n好きなこと、やってみない？',
+        '眠りが 18 分のびたよ',
+      ]);
+      await pump(t, 'FTodayLow');
+      expectTexts(['充電してね']);
+      await pump(t, 'FTodayFirst');
+      expectTexts(['今夜から、\n眠りを見守るね。']);
+      expect(find.text('生理周期'), findsNothing);
+      await pump(t, 'FTodayNone');
+      expectTexts(['きのうの眠り', 'きのうの夜は、\n記録がなかったよ。', '生理周期']);
+      await pump(t, 'FTodayOff');
+      expectTexts(['3 日間、ルナとつながっていないよ', '生理周期']);
+      await pump(t, 'FTodaySync');
+      expectTexts(['きのうの眠り', 'きのうの記録を\n同期しているよ']);
+    });
+
+    testWidgets('sleep', (t) async {
+      await pump(t, 'FKiroku');
+      expectTexts([
+        '深い眠りが全体の 20%。いつも (16%) より\n多くて、よく休めた夜だったね。',
+        '周期と眠り',
+        'ぐっすり眠りやすいころだよ。\n夜ふかしは、ほどほどにね。',
+        '30 分以内の、短いお昼寝だったね',
+      ]);
+      await pump(t, 'FKirokuWeek');
+      expectTexts(['9日(水) は 1:05 に寝たね。ほかの夜は 23:00〜23:45 だよ。']);
+      await pump(t, 'FKirokuMonth');
+      expectTexts([
+        'ルナが見守った 9 日のうち、5 日が 90 点以上だったよ。',
+        'ルナをつけずに眠った夜は「記録なし」になるよ。\n平均には入らないから、気にしなくて大丈夫。',
+      ]);
+      await pump(t, 'FKirokuNone');
+      expectTexts([
+        'この夜の記録はないよ',
+        'ルナをつけて眠ると、\n次の朝に記録が届くよ。\nつけない夜があっても、大丈夫。',
+        '記録のない夜は、今月の平均には入らないよ。',
+      ]);
+      await pump(t, 'FKirokuLow');
+      expectTexts(['今夜は 30 分早く、0:30 までにお布団へ']);
+    });
+
+    testWidgets('pushed pages', (t) async {
+      await pump(t, 'FWeekly');
+      expectTexts(['来週のからだ', '周期の後半へ', '歩数']);
+      expect(find.textContaining('7,420', findRichText: true), findsOneWidget);
+      await pump(t, 'FDetail');
+      expectTexts(['いつもの範囲だよ', '周期と心拍', 'いま記録する']);
+      await pump(t, 'FDetailSteps');
+      expectTexts(['歩数は、手の動きから数えた目安だよ。']);
+      await pump(t, 'FAllData');
+      expectTexts(['からだのリズム', '生理周期', '生理のあと']);
+    });
+  });
+
+  group('female navigation', () {
+    testWidgets('home opens its screens', (t) async {
+      var log = await pump(t, 'FToday');
+      await t.tap(find.text('ルナが見た、きのうの眠り'));
+      await t.tap(find.text('生理周期'));
+      await t.tap(find.text('HRV'));
+      await t.tap(find.text('今週のまとめ'));
+      await t.tap(find.text('睡眠'));
+      expect(log, ['Kiroku', 'Cycle', 'AllData', 'Weekly', 'VTab.sleep']);
+
+      log = await pump(t, 'FTodayOff');
+      await t.tap(find.text('もう一度つなぐ'));
+      await t.tap(find.text('生理周期'));
+      expect(log, ['reconnect', 'Cycle']);
+    });
+
+    testWidgets('cycle notes open the cycle page', (t) async {
+      var log = await pump(t, 'FKiroku');
+      await t.tap(find.text('周期と眠り'));
+      await t.tap(find.text('すべてのデータ'));
+      expect(log, ['Cycle', 'AllData']);
+
+      log = await pump(t, 'FWeekly');
+      await t.tap(find.text('来週のからだ'));
+      await t.tap(find.bySemanticsLabel('戻る'));
+      expect(log, ['Cycle', 'back']);
+
+      log = await pump(t, 'FDetail');
+      await t.tap(find.text('周期と心拍'));
+      await t.tap(find.text('いま記録する'));
+      expect(log, ['Cycle', 'measure']);
+
+      log = await pump(t, 'FAllData');
+      await t.tap(find.text('生理周期'));
+      expect(log, ['Cycle']);
     });
   });
 

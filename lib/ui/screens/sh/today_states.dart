@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../theme/design_tokens.g.dart';
 import '../../widgets/home_cards.dart';
-import '../../widgets/sh_common.dart';
 import '../../widgets/sh_home.dart';
 import '../../widgets/tab_bar.dart';
 import '../today.dart';
@@ -23,6 +21,7 @@ class HomeStatusData {
     this.daysAway,
     this.batterySince,
     this.syncPercent,
+    this.cycle,
   });
   final String date, watcher;
   final int battery;
@@ -42,65 +41,22 @@ class HomeStatusData {
 
   /// TodaySync: how far the night has come over.
   final int? syncPercent;
+
+  /// 生理周期 card (female home page only).
+  final ShCycle? cycle;
 }
 
-/// Shared frame of the home page states: header, cards, tab bar.
-class _HomeFrame extends StatelessWidget {
-  const _HomeFrame({
-    required this.date,
-    required this.chips,
-    required this.children,
-    this.onTab,
-  });
-  final String date;
-  final List<Widget> chips, children;
-  final ValueChanged<VTab>? onTab;
-
-  @override
-  Widget build(BuildContext context) => ShPage(
-    child: Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 62, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ShDateHeader(date: date, chips: chips),
-                for (final c in children) ...[const SizedBox(height: 12), c],
-              ],
-            ),
-          ),
-        ),
-        VTabBar(current: VTab.home, onTap: onTab ?? (_) {}),
-      ],
-    ),
-  );
-}
-
-List<ShMetric> _metrics(HomeStatusData d, void Function(String) open) => [
-  ShMetric(
-    '安静時心拍数',
-    DColors.cFFE5484D,
-    d.restingHr ?? '—',
-    unit: d.restingHr == null ? null : 'bpm',
-    onTap: () => open('Detail'),
-  ),
-  ShMetric(
-    'HRV',
-    DColors.cFF5B57E8,
-    d.hrv ?? '—',
-    unit: d.hrv == null ? null : 'ms',
-    onTap: () => open('AllData'),
-  ),
-  ShMetric(
-    '歩数',
-    DColors.cFFF2662F,
-    d.steps ?? '—',
-    unit: d.steps == null ? null : '歩',
-    onTap: () => open('DetailSteps'),
-  ),
-];
+List<ShMetric> _metrics(
+  HomeStatusData d,
+  bool female,
+  void Function(String) open,
+) => shHomeMetrics(
+  female: female,
+  restingHr: d.restingHr,
+  hrv: d.hrv,
+  steps: d.steps,
+  open: open,
+);
 
 Widget? _week(HomeStatusData d, void Function(String) open) =>
     d.weekLine == null
@@ -116,23 +72,29 @@ class TodayFirstView extends StatelessWidget {
   const TodayFirstView({
     super.key,
     required this.data,
+    this.female = false,
     this.onTab,
     this.onOpen,
   });
   final HomeStatusData data;
+  final bool female;
   final ValueChanged<VTab>? onTab;
   final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
     void open(String s) => onOpen?.call(s);
-    return _HomeFrame(
+    return ShHomeFrame(
       date: data.date,
+      female: female,
       onTab: onTab,
       chips: [ShBatteryChip(level: data.battery, onTap: () => open('Ring'))],
       children: [
-        const ShNoticeHero(label: 'はじめての夜', message: '今夜から、\n眠りを見守ります。'),
-        ShMetricTrio(metrics: _metrics(data, open)),
+        ShNoticeHero(
+          label: 'はじめての夜',
+          message: female ? '今夜から、\n眠りを見守るね。' : '今夜から、\n眠りを見守ります。',
+        ),
+        ShMetricTrio(metrics: _metrics(data, female, open)),
       ],
     );
   }
@@ -140,32 +102,45 @@ class TodayFirstView extends StatelessWidget {
 
 /// No record of last night (design: TodayNone).
 class TodayNoneView extends StatelessWidget {
-  const TodayNoneView({super.key, required this.data, this.onTab, this.onOpen});
+  const TodayNoneView({
+    super.key,
+    required this.data,
+    this.female = false,
+    this.onTab,
+    this.onOpen,
+  });
   final HomeStatusData data;
+  final bool female;
   final ValueChanged<VTab>? onTab;
   final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
     void open(String s) => onOpen?.call(s);
+    Widget? cycle() => switch (female ? data.cycle : null) {
+      final c? => ShCycleCard(cycle: c, onTap: () => open('Cycle')),
+      null => null,
+    };
     final week = _week(data, open);
-    return _HomeFrame(
+    return ShHomeFrame(
       date: data.date,
+      female: female,
       onTab: onTab,
       chips: [ShBatteryChip(level: data.battery, onTap: () => open('Ring'))],
       children: [
         ShNoticeHero(
-          label: '昨夜の眠り',
-          message: '昨夜の記録は\nありません',
+          label: female ? 'きのうの眠り' : '昨夜の眠り',
+          message: female ? 'きのうの夜は、\n記録がなかったよ。' : '昨夜の記録は\nありません',
           onTap: () => open('KirokuNone'),
         ),
+        ?cycle(),
         if (data.lastNight != null)
           ShLastRecordRow(
             duration: data.lastNight!,
             when: data.lastNightWhen ?? '',
             onTap: () => open('Kiroku'),
           ),
-        ShMetricTrio(metrics: _metrics(data, open)),
+        ShMetricTrio(metrics: _metrics(data, female, open)),
         ?week,
       ],
     );
@@ -177,11 +152,13 @@ class TodayOffView extends StatelessWidget {
   const TodayOffView({
     super.key,
     required this.data,
+    this.female = false,
     this.onTab,
     this.onOpen,
     this.onReconnect,
   });
   final HomeStatusData data;
+  final bool female;
   final ValueChanged<VTab>? onTab;
   final ValueChanged<String>? onOpen;
   final VoidCallback? onReconnect;
@@ -189,8 +166,13 @@ class TodayOffView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void open(String s) => onOpen?.call(s);
-    return _HomeFrame(
+    Widget? cycle() => switch (female ? data.cycle : null) {
+      final c? => ShCycleCard(cycle: c, onTap: () => open('Cycle')),
+      null => null,
+    };
+    return ShHomeFrame(
       date: data.date,
+      female: female,
       onTab: onTab,
       chips: [
         ShBatteryChip(
@@ -203,11 +185,14 @@ class TodayOffView extends StatelessWidget {
       ],
       children: [
         ShOfflineCard(
-          title: '${data.daysAway} 日間、${data.watcher}とつながっていません',
+          title:
+              '${data.daysAway} 日間、${data.watcher}とつながって'
+              '${female ? 'いないよ' : 'いません'}',
           onReconnect: onReconnect,
           onHelp: () => open('Help'),
         ),
-        ShMetricTrio(metrics: _metrics(data, open), muted: true),
+        ?cycle(),
+        ShMetricTrio(metrics: _metrics(data, female, open), muted: true),
       ],
     );
   }
@@ -215,16 +200,24 @@ class TodayOffView extends StatelessWidget {
 
 /// Last night is still syncing (design: TodaySync).
 class TodaySyncView extends StatelessWidget {
-  const TodaySyncView({super.key, required this.data, this.onTab, this.onOpen});
+  const TodaySyncView({
+    super.key,
+    required this.data,
+    this.female = false,
+    this.onTab,
+    this.onOpen,
+  });
   final HomeStatusData data;
+  final bool female;
   final ValueChanged<VTab>? onTab;
   final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
     void open(String s) => onOpen?.call(s);
-    return _HomeFrame(
+    return ShHomeFrame(
       date: data.date,
+      female: female,
       onTab: onTab,
       chips: [
         ShBatteryChip(level: data.battery, onTap: () => open('Ring')),
@@ -232,7 +225,7 @@ class TodaySyncView extends StatelessWidget {
       ],
       children: [
         ShSyncCard(percent: data.syncPercent ?? 0),
-        ShMetricTrio(metrics: _metrics(data, open), muted: true),
+        ShMetricTrio(metrics: _metrics(data, female, open), muted: true),
       ],
     );
   }
@@ -240,66 +233,24 @@ class TodaySyncView extends StatelessWidget {
 
 /// An ordinary morning with a low battery (design: TodayLow).
 class TodayLowView extends StatelessWidget {
-  const TodayLowView({super.key, required this.data, this.onTab, this.onOpen});
+  const TodayLowView({
+    super.key,
+    required this.data,
+    this.onTab,
+    this.onOpen,
+    this.female = false,
+  });
   final TodayData data;
   final ValueChanged<VTab>? onTab;
   final ValueChanged<String>? onOpen;
+  final bool female;
 
   @override
-  Widget build(BuildContext context) {
-    void open(String s) => onOpen?.call(s);
-    return _HomeFrame(
-      date: data.date,
-      onTab: onTab,
-      chips: [
-        ShBatteryChip(
-          level: data.battery,
-          kind: ShBattery.low,
-          onTap: () => open('Ring'),
-        ),
-      ],
-      children: [
-        SleepHeroCard(
-          label: '${data.watcher}が見た、昨夜の眠り',
-          hours: data.hours,
-          minutes: data.minutes,
-          line: data.line,
-          parts: data.parts,
-          bedtime: data.bedtime,
-          wake: data.wake,
-          onTap: () => open('Kiroku'),
-        ),
-        MetricTrio(
-          metrics: [
-            Metric(
-              '安静時心拍数',
-              DColors.cFFE5484D,
-              data.restingHr,
-              'bpm',
-              onTap: () => open('Detail'),
-            ),
-            Metric(
-              'HRV',
-              DColors.cFF5B57E8,
-              data.hrv,
-              'ms',
-              onTap: () => open('AllData'),
-            ),
-            Metric(
-              '歩数',
-              DColors.cFFF2662F,
-              data.steps,
-              '歩',
-              onTap: () => open('DetailSteps'),
-            ),
-          ],
-        ),
-        SummaryRow(
-          title: '今週のまとめ',
-          line: data.weekLine,
-          onTap: () => open('Weekly'),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => TodayView(
+    data: data,
+    onTab: onTab,
+    onOpen: onOpen,
+    female: female,
+    battery: ShBattery.low,
+  );
 }
