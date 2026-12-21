@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../screens/settings/settings_state.dart';
+import '../store/settings.dart';
 import 'models.dart';
 import 'qc_ring_device.dart';
 

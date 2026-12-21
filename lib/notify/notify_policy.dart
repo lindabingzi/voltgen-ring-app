@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart';
 
 import '../ring/models.dart';
 import '../ring/ring_device.dart';
-import '../screens/settings/settings_state.dart';
-import '../screens/sleep_range_views.dart';
-import '../screens/weekly_screen.dart' show weekSentence;
+import '../store/settings.dart';
+import '../data/days.dart';
 import '../store/app_state.dart';
 import 'notifier.dart';
 

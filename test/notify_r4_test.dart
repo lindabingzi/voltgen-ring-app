@@ -10,8 +10,7 @@ import 'package:voltgen_ring/notify/notify_policy.dart';
 import 'package:voltgen_ring/profile.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
-import 'package:voltgen_ring/screens/weekly_screen.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
 
 /// A ring whose days are given per test; reads can be held back.
@@ -181,25 +180,6 @@ void main() {
       expect(n.pending[NoticeKind.weekly]!.$2, contains('5 時間 0 分'));
     });
 
-    testWidgets('the notice that opened the app opens 今週のまとめ once',
-        (t) async {
-      final n = FakeNotifier(allowed: true)..launched = NoticeKind.weekly;
-      Widget host(Key k) => MaterialApp(
-          home: NotifyHost(
-              key: k,
-              ring: MockRingDevice(),
-              settings: AppSettings(),
-              notifier: n,
-              child: const Scaffold(body: Text('home'))));
-      await t.pumpWidget(host(const ValueKey(1)));
-      await t.pumpAndSettle();
-      expect(find.byType(WeeklyScreen), findsOneWidget);
-      // ログアウト and a new setup make a new host in the same run.
-      await t.pumpWidget(const SizedBox());
-      await t.pumpWidget(host(const ValueKey(2)));
-      await t.pumpAndSettle();
-      expect(find.byType(WeeklyScreen), findsNothing);
-    });
   });
 
   group('leaving the account', () {

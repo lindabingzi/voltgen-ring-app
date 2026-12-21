@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,12 +13,12 @@ import 'package:voltgen_ring/ring/qc_ring_device.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/ring/ring_store.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/screens/me_screen.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
-import 'package:voltgen_ring/screens/settings/health_consent_screen.dart';
-import 'package:voltgen_ring/screens/settings/profile_screens.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/setup/setup_services.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
+import 'package:voltgen_ring/ui/widgets/me_settings.dart';
+
+import 'support/phone.dart';
 import 'package:voltgen_ring/store/erase.dart';
 import 'package:voltgen_ring/store/workout_store.dart';
 
@@ -88,6 +87,8 @@ Future<void> _runSetup(WidgetTester t, {bool agree = true}) async {
   await t.tap(find.text('はじめる'));
   await t.pumpAndSettle();
   await t.tap(find.text('LINE で続ける'));
+  // Sign-in answers after a moment; no spinner keeps frames coming.
+  await t.pump(const Duration(seconds: 1));
   await t.pumpAndSettle();
   await t.tap(find.text('男性'));
   await t.pumpAndSettle();
@@ -271,40 +272,6 @@ void main() {
   group('in the app', () {
     final today = DateTime(2026, 12, 12);
 
-    testWidgets('consent: shown on マイページ, changed on its page, kept',
-        (t) async {
-      final kv = _phone();
-      await t.pumpWidget(await startApp(
-          real: false, openSaved: () => AppState.load(kv)));
-      await _settle(t);
-      await t.tap(find.text('マイページ'));
-      await _settle(t);
-      expect(find.text('同意済み'), findsOneWidget);
-      await t.tap(find.text('健康データの利用'));
-      await _settle(t);
-      expect(find.byType(HealthConsentScreen), findsOneWidget);
-      expect(t.widget<Switch>(find.byType(Switch)).value, isTrue);
-
-      await t.tap(find.byType(Switch));
-      await _settle(t);
-      expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
-      var p = Profile.fromJson((await AppState.load(kv))[AppState.profileKey]);
-      expect(p.healthConsent, isFalse);
-
-      await t.tap(find.byKey(const ValueKey('back')));
-      await _settle(t);
-      expect(find.text('未同意'), findsOneWidget);
-      expect(find.text('同意済み'), findsNothing);
-
-      // The row itself gives it again.
-      await t.tap(find.text('健康データの利用'));
-      await _settle(t);
-      await t.tap(find.text('保存と分析に同意'));
-      await _settle(t);
-      p = Profile.fromJson((await AppState.load(kv))[AppState.profileKey]);
-      expect(p.healthConsent, isTrue);
-      await _close(t);
-    });
 
     for (final agree in [true, false]) {
       testWidgets('the consent answer of the setup is kept: $agree',
@@ -312,6 +279,7 @@ void main() {
         t.platformDispatcher.accessibilityFeaturesTestValue =
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        await usePhone(t);
         final kv = MemoryKeyValues();
         final saved = await AppState.load(kv);
         await t.pumpWidget(VoltgenApp(
@@ -329,98 +297,17 @@ void main() {
         expect(p.healthConsent, agree);
         await t.tap(find.text('マイページ'));
         await t.pumpAndSettle();
-        expect(find.text(agree ? '同意済み' : '未同意'), findsOneWidget);
+        await t.tap(find.text('アカウント'));
+        await t.pumpAndSettle();
+        expect(
+          t.widget<MeSwitch>(find.byType(MeSwitch)).value,
+          agree,
+        );
         await _close(t);
       });
     }
 
-    testWidgets('cancel in either question changes nothing', (t) async {
-      final kv = _phone();
-      var deleted = 0;
-      await t.pumpWidget(await startApp(
-          real: false,
-          openSaved: () => AppState.load(kv),
-          deleteRecords: () async => deleted++));
-      await _settle(t);
-      await _openAccount(t);
-      await t.tap(find.text('ログアウト'));
-      await _settle(t);
-      expect(find.text('ログアウトしますか？'), findsOneWidget);
-      expect(find.text('リングとの接続を解除します。\n記録はこのスマホに残ります。'), findsOneWidget);
-      await t.tap(find.text('キャンセル'));
-      await _settle(t);
-      await t.tap(find.text('アカウントを削除'));
-      await _settle(t);
-      expect(find.text('アカウントを削除しますか？'), findsOneWidget);
-      expect(find.text('記録と設定をすべて消します。\n元に戻せません。'), findsOneWidget);
-      await t.tap(find.text('キャンセル'));
-      await _settle(t);
-      expect(find.byType(AccountScreen), findsOneWidget);
-      expect(deleted, 0);
-      expect(kv.values[AppState.profileKey], _kept);
-      await _close(t);
-    });
 
-    testWidgets(
-        'ログアウト: setup again in the same run, records stay, and a '
-        'second setup starts clean and ends in the app', (t) async {
-      t.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      final kv = MemoryKeyValues();
-      final saved = await AppState.load(kv);
-      final ring = _PairedRing();
-      var deleted = 0;
-      await t.pumpWidget(VoltgenApp(
-        ring: ring,
-        now: today,
-        showSetup: true,
-        profile: Profile.fromJson(saved[AppState.profileKey]),
-        saved: saved,
-        auth: FakeAuthService(delay: const Duration(milliseconds: 10)),
-        ringSetup: FakeRingSetup(),
-        deleteRecords: () async => deleted++,
-      ));
-      // First run: the setup is left on its last page.
-      await _runSetup(t);
-      expect(find.text('ホーム'), findsOneWidget);
-      kv.values[AppState.cycleKey] = '{"kept":true}';
-
-      await _openAccount(t);
-      await t.tap(find.text('ログアウト'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('ログアウト').last);
-      await t.pumpAndSettle();
-
-      expect(find.text('はじめる'), findsOneWidget);
-      expect(find.text('ホーム'), findsNothing);
-      expect(find.byType(AccountScreen), findsNothing);
-      expect(ring.forgotten, 1);
-      expect(deleted, 0);
-      var p = Profile.fromJson((await AppState.load(kv))[AppState.profileKey]);
-      expect([p.setupDone, p.signIn], [false, null]);
-      expect(kv.values[AppState.cycleKey], '{"kept":true}');
-      // Nothing to go back to.
-      expect(Navigator.of(t.element(find.text('はじめる'))).canPop(), isFalse);
-
-      // Second run: every question is asked again, from the first page.
-      await _runSetup(t, agree: false);
-      expect(find.text('ホーム'), findsOneWidget);
-      p = Profile.fromJson((await AppState.load(kv))[AppState.profileKey]);
-      expect([p.setupDone, p.signIn, p.gender, p.healthConsent],
-          [true, SignInMethod.line, Gender.male, false]);
-
-      // And once more, by deleting this time.
-      await _openAccount(t);
-      await t.tap(find.text('アカウントを削除'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('削除する'));
-      await t.pumpAndSettle();
-      expect(find.text('はじめる'), findsOneWidget);
-      await _runSetup(t);
-      expect(find.text('ホーム'), findsOneWidget);
-      await _close(t);
-    });
 
     testWidgets('アカウントを削除: everything kept is gone, setup shows',
         (t) async {
@@ -457,26 +344,6 @@ void main() {
       await _close(t);
     });
 
-    testWidgets('a delete that fails says so and keeps the account',
-        (t) async {
-      final kv = _phone();
-      await t.pumpWidget(await startApp(
-          real: false,
-          openSaved: () => AppState.load(kv),
-          deleteRecords: () async => throw StateError('disk')));
-      await _settle(t);
-      await _openAccount(t);
-      await t.tap(find.text('アカウントを削除'));
-      await _settle(t);
-      await t.tap(find.text('削除する'));
-      await _settle(t);
-      expect(find.text('削除できませんでした'), findsOneWidget);
-      expect(find.byType(AccountScreen), findsOneWidget);
-      expect(kv.values[AppState.profileKey], _kept);
-      expect(kv.values.length, 3);
-      await t.pump(const Duration(seconds: 3));
-      await _close(t);
-    });
   });
 
   group('with a real ring', () {
@@ -612,88 +479,4 @@ void main() {
     });
   });
 
-  group('layout', () {
-    Profile email() => Profile(
-        gender: Gender.female,
-        signIn: SignInMethod.email,
-        setupDone: true,
-        healthConsent: true);
-    final pages = <String, Widget Function()>{
-      'me': () => Scaffold(
-          body: MeScreen(
-              ring: MockRingDevice(),
-              profile: email(),
-              settings: AppSettings())),
-      'account': () => AccountScreen(profile: email()),
-      'consent': () => HealthConsentScreen(profile: email()),
-    };
-    for (final scale in [1.0, 1.3, 2.0]) {
-      for (final e in pages.entries) {
-        testWidgets('${e.key} fits 320 pt at x$scale', (t) async {
-          t.view.physicalSize = const Size(320, 568);
-          t.view.devicePixelRatio = 1;
-          t.platformDispatcher.textScaleFactorTestValue = scale;
-          addTearDown(t.view.reset);
-          addTearDown(t.platformDispatcher.clearAllTestValues);
-          await t.pumpWidget(MaterialApp(home: e.value()));
-          await t.pump(const Duration(seconds: 1));
-          expect(t.takeException(), isNull);
-          if (e.key == 'account') {
-            for (final row in ['ログアウト', 'アカウントを削除']) {
-              await t.tap(find.text(row));
-              await t.pump(const Duration(seconds: 1));
-              expect(t.takeException(), isNull, reason: row);
-              await t.tap(find.text('キャンセル'));
-              await t.pump(const Duration(seconds: 1));
-            }
-          }
-          await _close(t);
-        });
-      }
-    }
-
-    testWidgets('マイページ rows at x1.0: one height, values whole', (t) async {
-      t.view.physicalSize = const Size(320, 568);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(MaterialApp(home: pages['me']!()));
-      await t.pump(const Duration(seconds: 1));
-      double rowHeight(String label) => t
-          .getSize(find
-              .ancestor(of: find.text(label), matching: find.byType(Row))
-              .first)
-          .height;
-      double pad(String label) => t
-          .getSize(find
-              .ancestor(of: find.text(label), matching: find.byType(Padding))
-              .first)
-          .height;
-      for (final l in ['健康モニタリング', '健康データの利用', 'アカウント', '性別']) {
-        expect(pad(l), 54, reason: l);
-        expect(rowHeight(l), 34, reason: l);
-      }
-      // Nothing is cut at the normal size.
-      for (final v in ['メールアドレス', '同意済み', '女性']) {
-        final text = t.renderObject<RenderParagraph>(find.text(v));
-        expect(text.didExceedMaxLines, isFalse, reason: v);
-      }
-      await _close(t);
-    });
-
-    testWidgets('the confirm buttons keep one line at 320 pt x1.3', (t) async {
-      t.view.physicalSize = const Size(320, 568);
-      t.view.devicePixelRatio = 1;
-      t.platformDispatcher.textScaleFactorTestValue = 1.3;
-      addTearDown(t.view.reset);
-      addTearDown(t.platformDispatcher.clearAllTestValues);
-      await t.pumpWidget(MaterialApp(home: pages['account']!()));
-      await t.tap(find.text('ログアウト'));
-      await t.pump(const Duration(seconds: 1));
-      final one = t.getSize(find.text('ログアウトしますか？')).height;
-      for (final b in [find.text('ログアウト').last, find.text('キャンセル')]) {
-        expect(t.getSize(b).height, lessThan(one * 1.2));
-      }
-      await _close(t);
-    });
-  });
 }

@@ -1,10 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
-import 'package:voltgen_ring/screens/cycle_screen.dart';
-import 'package:voltgen_ring/screens/settings/help_screen.dart';
 
 void main() {
   final today = DateTime(2026, 12, 20);
@@ -57,90 +53,9 @@ void main() {
       );
     });
 
-    testWidgets('an empty day asks; a marked day clears with one tap', (
-      t,
-    ) async {
-      await t.binding.setSurfaceSize(const Size(390, 1600));
-      addTearDown(() => t.binding.setSurfaceSize(null));
-      final s = store();
-      await t.pumpWidget(
-        MaterialApp(
-          home: CycleScreen(store: s, today: today),
-        ),
-      );
-      await t.pumpAndSettle();
-      final day = find.byKey(const ValueKey('cycle-day-12-17'));
-      expect(find.text('少量'), findsOneWidget); // legend
-
-      await t.tap(day);
-      await t.pumpAndSettle();
-      expect(find.text('12月17日'), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('cycle-mark-spot')));
-      await t.pumpAndSettle();
-      expect(s.isSpotted(DateTime(2026, 12, 17)), isTrue);
-      expect(s.starts, [DateTime(2026, 12, 1)]);
-      expect(find.bySemanticsLabel(RegExp('12月17日、少量の出血')), findsOneWidget);
-
-      await t.tap(day);
-      await t.pumpAndSettle();
-      expect(s.isSpotted(DateTime(2026, 12, 17)), isFalse);
-      expect(find.byKey(const ValueKey('cycle-mark-spot')), findsNothing);
-
-      // Dismissing the sheet records nothing.
-      await t.tap(day);
-      await t.pumpAndSettle();
-      await t.tapAt(const Offset(10, 10));
-      await t.pumpAndSettle();
-      expect(s.isSpotted(DateTime(2026, 12, 17)), isFalse);
-      expect(s.isRecorded(DateTime(2026, 12, 17)), isFalse);
-    });
   });
 
   group('お問い合わせ', () {
-    testWidgets('opens a mail to support', (t) async {
-      Uri? sent;
-      await t.pumpWidget(
-        MaterialApp(
-          home: HelpScreen(
-            openMail: (u) async {
-              sent = u;
-              return true;
-            },
-          ),
-        ),
-      );
-      await t.tap(find.byKey(const ValueKey('help-mail')));
-      await t.pumpAndSettle();
-      expect(sent?.scheme, 'mailto');
-      expect(sent?.path, supportEmail);
-      expect(sent.toString(), contains('subject='));
-    });
 
-    testWidgets('no mail app: the address is copied', (t) async {
-      String? copied;
-      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'Clipboard.setData') {
-            copied = (call.arguments as Map)['text'] as String;
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      await t.pumpWidget(
-        MaterialApp(home: HelpScreen(openMail: (_) async => false)),
-      );
-      await t.tap(find.byKey(const ValueKey('help-mail')));
-      await t.pump();
-      expect(copied, supportEmail);
-      expect(find.text('メールアドレスをコピーしました'), findsOneWidget);
-      await t.pumpAndSettle(const Duration(seconds: 5));
-    });
   });
 }

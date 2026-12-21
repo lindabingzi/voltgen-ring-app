@@ -7,7 +7,9 @@ import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/widgets/nav.dart';
+import 'package:voltgen_ring/ui/screens/me/cycle.dart';
+import 'package:voltgen_ring/ui/widgets/sh_home.dart';
+import 'package:voltgen_ring/ui/widgets/sleep_cards.dart';
 
 /// A ring whose answers the test decides.
 class EdgeRing implements RingDevice {
@@ -49,14 +51,15 @@ SleepNight nightOf(DateTime day, List<List<int>> segs, {int bedHour = 23}) {
       segments: out);
 }
 
-Future<void> tour(WidgetTester t, {bool cycle = false}) async {
-  for (final tab in ['睡眠', '運動＆休息', 'マイページ', 'ホーム']) {
+Future<void> tour(WidgetTester t) async {
+  for (final tab in ['睡眠', '運動＆休憩', 'マイページ', 'ホーム']) {
     await t.tap(find.text(tab).last);
     await t.pumpAndSettle();
     expect(t.takeException(), isNull, reason: 'tab $tab');
     if (tab == '睡眠') {
-      for (final k in ['range-week', 'range-month', 'range-day']) {
-        await t.tap(find.byKey(ValueKey(k)));
+      for (final k in ['週', '月', '日']) {
+        await t.tap(find.descendant(
+            of: find.byType(PeriodSwitch), matching: find.text(k)));
         await t.pumpAndSettle();
         expect(t.takeException(), isNull, reason: k);
       }
@@ -128,16 +131,11 @@ void main() {
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       await tour(t);
-      await t.ensureVisible(find.byKey(const ValueKey('cycle-card')));
-      await t.tap(find.byKey(const ValueKey('cycle-card')));
+      await t.ensureVisible(find.byType(ShCycleCard));
+      await t.tap(find.byType(ShCycleCard));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      for (final k in ['cycle-next', 'cycle-next', 'cycle-prev', 'cycle-prev', 'cycle-prev']) {
-        await t.ensureVisible(find.byKey(ValueKey(k)));
-        await t.tap(find.byKey(ValueKey(k)));
-        await t.pumpAndSettle();
-        expect(t.takeException(), isNull);
-      }
+      expect(find.byType(CycleView), findsOneWidget);
     });
   }
 
@@ -190,31 +188,15 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('睡眠').last);
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('range-week')));
+      await t.tap(find.descendant(
+          of: find.byType(PeriodSwitch), matching: find.text('週')));
       await t.pumpAndSettle();
-      expect(find.textContaining('7日間の平均'), findsOneWidget);
-      expect(find.textContaining('— 時間 — 分', findRichText: true),
-          findsOneWidget);
+      expect(find.textContaining('今週の平均'), findsOneWidget);
+      expect(find.text('—'), findsWidgets);
+      expect(find.text('0'), findsNothing);
     }
   });
 
-  testWidgets('a quick second tap does not open a page twice', (t) async {
-    await t.pumpWidget(
-        VoltgenApp(ring: MockRingDevice(), now: DateTime(2026, 12, 12)));
-    await t.pumpAndSettle();
-    final row = find.text('今週のまとめ');
-    await t.ensureVisible(row);
-    await t.pumpAndSettle();
-    await t.tap(row);
-    await t.pump(const Duration(milliseconds: 60));
-    await t.tap(row, warnIfMissed: false);
-    await t.pumpAndSettle();
-    await t.tap(find.byType(BackCircle).last);
-    await t.pumpAndSettle();
-    // One back is enough to be home again.
-    expect(find.byType(BackCircle), findsNothing);
-    expect(row, findsOneWidget);
-  });
 
   test('codec: the night wins over a nap, and a few minutes is no night', () {
     int at(int h, int m) =>

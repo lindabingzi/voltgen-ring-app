@@ -8,7 +8,7 @@ import 'package:voltgen_ring/ring/qc_ring_device.dart';
 import 'package:voltgen_ring/ring/qc_ring_setup.dart';
 import 'package:voltgen_ring/ring/ring_store.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
+import 'package:voltgen_ring/setup/setup_services.dart';
 
 int _s(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
 

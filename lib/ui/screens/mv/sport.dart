@@ -16,12 +16,13 @@ class RecentSport {
     required this.kind,
     required this.title,
     required this.when,
-    required this.kcal,
+    this.kcal,
     this.auto = false,
   });
   final SportKind kind;
   final String title, when;
-  final int kcal;
+  /// Null when not known (shown as —).
+  final int? kcal;
 
   /// Recorded by the ring on its own (自動).
   final bool auto;
@@ -56,12 +57,17 @@ class SportView extends StatelessWidget {
     required this.data,
     this.onTab,
     this.onOpen,
+    this.onRecent,
     this.female = false,
   });
 
   /// Female look (F* design screens).
   final bool female;
   final SportData data;
+
+  /// A row of 最近の運動 was tapped; without it the row opens IwSummary
+  /// or SportRecDone through [onOpen].
+  final ValueChanged<RecentSport>? onRecent;
   final ValueChanged<VTab>? onTab;
 
   /// Called with the design screen to open (IwIntro, RelaxStart, SportList,
@@ -141,7 +147,9 @@ class SportView extends StatelessWidget {
                       gap,
                       _RecentList(
                         rows: data.recent,
-                        onTap: (r) => open(
+                        onTap: (r) => onRecent != null
+                            ? onRecent!(r)
+                            : open(
                           r.kind == SportKind.interval
                               ? 'IwSummary'
                               : 'SportRecDone',
@@ -421,7 +429,7 @@ class _RecentList extends StatelessWidget {
                               SizedBox(
                                 width: 84,
                                 child: CssText(
-                                  '約 ${r.kcal} kcal',
+                                  r.kcal == null ? '— kcal' : '約 ${r.kcal} kcal',
                                   textAlign: TextAlign.right,
                                   maxLines: 1,
                                   softWrap: false,

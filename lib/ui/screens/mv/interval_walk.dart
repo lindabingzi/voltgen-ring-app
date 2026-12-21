@@ -315,7 +315,7 @@ class IwWalkView extends StatelessWidget {
     super.key,
     required this.plan,
     required this.elapsed,
-    required this.heartRate,
+    this.heartRate,
     this.onPause,
     this.female = false,
   });
@@ -324,7 +324,8 @@ class IwWalkView extends StatelessWidget {
   final bool female;
   final IwPlan plan;
   final Duration elapsed;
-  final int heartRate;
+  /// Null while the ring gives no live value (shown as —).
+  final int? heartRate;
   final VoidCallback? onPause;
 
   @override
@@ -360,7 +361,7 @@ class IwWalkView extends StatelessWidget {
                 ),
                 SizedBox(height: 48),
                 Semantics(
-                  label: '心拍 $heartRate',
+                  label: '心拍 ${heartRate ?? '—'}',
                   excludeSemantics: true,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -372,7 +373,7 @@ class IwWalkView extends StatelessWidget {
                       ),
                       SizedBox(width: 8),
                       CssText(
-                        '$heartRate',
+                        heartRate?.toString() ?? '—',
                         style: DText.s44w600h52.numeric.tint(fg),
                       ),
                     ],
@@ -481,8 +482,8 @@ class IwSummaryData {
     required this.line,
     required this.minutes,
     required this.km,
-    required this.kcal,
-    required this.avgHr,
+    this.kcal,
+    this.avgHr,
     required this.heart,
     required this.phaseKcal,
   });
@@ -490,7 +491,10 @@ class IwSummaryData {
 
   /// 12月12日(土) 17:20
   final String start, line, km;
-  final int minutes, kcal, avgHr;
+  final int minutes;
+
+  /// Null when the ring gave no value (shown as —).
+  final int? kcal, avgHr;
 
   /// Heart rate every 5 seconds.
   final List<double> heart;
@@ -618,7 +622,7 @@ class IwSummaryView extends StatelessWidget {
                 children: mvDivided(k, [
                   _stat(k, '${d.minutes}', '分', '時間'),
                   _stat(k, d.km, 'km', '距離'),
-                  _stat(k, '${d.kcal}', 'kcal', '消費カロリー'),
+                  _stat(k, d.kcal?.toString() ?? '—', 'kcal', '消費カロリー'),
                 ]),
               ),
             ),
@@ -635,7 +639,7 @@ class IwSummaryView extends StatelessWidget {
                 CssLine([
                   CssRun('平均', DText.s13w400h18.tint(k.dim)),
                   CssRun(
-                    '${d.avgHr}',
+                    d.avgHr?.toString() ?? '—',
                     mvNum(DText.s15w600).tint(k.ink),
                     padding: EdgeInsets.symmetric(horizontal: 3),
                   ),
@@ -758,7 +762,7 @@ class IwCheckRunView extends StatelessWidget {
   const IwCheckRunView({
     super.key,
     required this.left,
-    required this.heartRate,
+    this.heartRate,
     this.onStop,
     this.female = false,
   });
@@ -768,7 +772,8 @@ class IwCheckRunView extends StatelessWidget {
 
   /// Time left of the check.
   final Duration left;
-  final int heartRate;
+  /// Null while the ring gives no live value (shown as —).
+  final int? heartRate;
 
   /// 中止する (design: IwCheck).
   final VoidCallback? onStop;
@@ -785,7 +790,7 @@ class IwCheckRunView extends StatelessWidget {
           SizedBox(
             height: 24,
             child: Semantics(
-              label: '心拍 $heartRate',
+              label: '心拍 ${heartRate ?? '—'}',
               excludeSemantics: true,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -793,7 +798,7 @@ class IwCheckRunView extends StatelessWidget {
                   MvIcon(MvIcons.heart, size: 18, color: DColors.cFFFFFFFF),
                   SizedBox(width: 5),
                   CssText(
-                    '$heartRate',
+                    heartRate?.toString() ?? '—',
                     style: mvNum(DText.s15w600).tint(DColors.cFFFFFFFF),
                   ),
                 ],
@@ -932,7 +937,7 @@ class IntervalWalkFlow extends StatelessWidget {
   final IwPlan plan;
 
   /// Heart rate at a moment of the walk.
-  final int Function(Duration elapsed) heartRateAt;
+  final int? Function(Duration elapsed) heartRateAt;
 
   /// Called with the time walked (then show IwSummary).
   final ValueChanged<Duration> onFinish;
@@ -1002,7 +1007,7 @@ class FitnessCheckFlow extends StatelessWidget {
 
   /// Female look (F* design screens).
   final bool female;
-  final int Function(Duration elapsed) heartRateAt;
+  final int? Function(Duration elapsed) heartRateAt;
   final VoidCallback onDone;
   final VoidCallback? onStop;
   final Duration length;

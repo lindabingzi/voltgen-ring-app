@@ -10,11 +10,12 @@ class SportLive {
   const SportLive({
     required this.sport,
     required this.watcher,
-    required this.heartRate,
-    required this.kcal,
+    this.heartRate,
+    this.kcal,
   });
   final String sport, watcher;
-  final int heartRate, kcal;
+  /// Null while the ring gives no live value (shown as —).
+  final int? heartRate, kcal;
 }
 
 /// Recording an exercise (design: SportRec). [elapsed] comes from the caller
@@ -143,9 +144,9 @@ class SportRecView extends StatelessWidget {
           SizedBox(height: 12),
           Row(
             children: [
-              _stat(k, '心拍数', '${data.heartRate}', 'bpm', heart: true),
+              _stat(k, '心拍数', data.heartRate?.toString() ?? '—', 'bpm', heart: true),
               SizedBox(width: 10),
-              _stat(k, '消費カロリー', '${data.kcal}', 'kcal'),
+              _stat(k, '消費カロリー', data.kcal?.toString() ?? '—', 'kcal'),
             ],
           ),
           SizedBox(height: 22),
@@ -311,16 +312,23 @@ class SportDoneData {
     required this.sport,
     required this.range,
     required this.minutes,
-    required this.kcal,
-    required this.avgHr,
-    required this.maxHr,
+    this.kcal,
+    this.avgHr,
+    this.maxHr,
+    this.saved = true,
     required this.heart,
   });
   final String sport;
 
   /// 12月12日(土) 7:30 – 7:55
   final String range;
-  final int minutes, kcal, avgHr, maxHr;
+  final int minutes;
+
+  /// Null when the ring gave no value (shown as —).
+  final int? kcal, avgHr, maxHr;
+
+  /// False when the session was too short to keep, or could not be saved.
+  final bool saved;
 
   /// Heart rate every 5 seconds.
   final List<double> heart;
@@ -400,16 +408,16 @@ class SportRecDoneView extends StatelessWidget {
                     Expanded(child: _value(k, '時間', '${d.minutes}:00', '')),
                     SizedBox(width: 10),
                     Expanded(
-                      child: _value(k, '消費カロリー（推定）', '${d.kcal}', 'kcal'),
+                      child: _value(k, '消費カロリー（推定）', d.kcal?.toString() ?? '—', 'kcal'),
                     ),
                   ],
                 ),
                 SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: _value(k, '平均心拍数', '${d.avgHr}', 'bpm')),
+                    Expanded(child: _value(k, '平均心拍数', d.avgHr?.toString() ?? '—', 'bpm')),
                     SizedBox(width: 10),
-                    Expanded(child: _value(k, '最高心拍数', '${d.maxHr}', 'bpm')),
+                    Expanded(child: _value(k, '最高心拍数', d.maxHr?.toString() ?? '—', 'bpm')),
                   ],
                 ),
               ],
@@ -440,7 +448,9 @@ class SportRecDoneView extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: CssText(
-                    k.say('この記録は「最近の運動」に入りました。', 'この記録は「最近の運動」に入れておいたよ。'),
+                    d.saved
+                        ? k.say('この記録は「最近の運動」に入りました。', 'この記録は「最近の運動」に入れておいたよ。')
+                        : '1 分未満は保存されません。',
                     style: DText.s13w400h18.tint(k.dim),
                   ),
                 ),
