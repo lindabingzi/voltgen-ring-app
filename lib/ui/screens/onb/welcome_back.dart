@@ -53,9 +53,9 @@ class WelcomeBackView extends StatelessWidget {
             const SizedBox(height: DSpace.s40),
             const Align(alignment: Alignment.centerLeft, child: OnbCheckDisc()),
             const SizedBox(height: DSpace.s26),
-            const Text('おかえりなさい', style: DText.s28w700h36),
+            const CssText('おかえりなさい', style: DText.s28w700h36),
             const SizedBox(height: DSpace.s14),
-            Text(
+            CssText(
               f
                   ? 'アカウントが見つかったよ。\nこれまでの記録と設定を引き継いだよ。'
                   : 'アカウントが見つかりました。\nこれまでの記録と設定を引き継ぎました。',
@@ -66,7 +66,7 @@ class WelcomeBackView extends StatelessWidget {
               rows: [
                 (
                   '記録',
-                  Text.rich(
+                  CssText.rich(
                     TextSpan(
                       children: [
                         TextSpan(
@@ -83,16 +83,16 @@ class WelcomeBackView extends StatelessWidget {
                 ),
                 (
                   '前回のリング',
-                  Text('${data.ringName}（${data.serial}）', style: value),
+                  CssText('${data.ringName}（${data.serial}）', style: value),
                 ),
-                ('性別', Text(data.gender, style: value)),
-                ('健康データの同意', Text(data.consent, style: value)),
+                ('性別', CssText(data.gender, style: value)),
+                ('健康データの同意', CssText(data.consent, style: value)),
               ],
             ),
             const SizedBox(height: DSpace.s18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-              child: Text(
+              child: CssText(
                 f
                     ? 'このスマホで使うには、リングとつなぎ直してね。\n同じリングなら、名前もそのまま使えるよ。'
                     : 'このスマホで使うには、リングとつなぎ直してください。同じリングなら、名前もそのまま使えます。',

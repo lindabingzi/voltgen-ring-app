@@ -34,7 +34,9 @@ class _Step extends StatelessWidget {
           OnbProgress(done: done),
           const SizedBox(height: DSpace.s28),
           OnbStepTitle(step: '$done / 6', title: title, lead: lead),
-          Expanded(child: Center(child: middle)),
+          Expanded(
+            child: Center(child: CssSnap(child: middle)),
+          ),
           ...bottom,
         ],
       ),
@@ -55,8 +57,8 @@ Widget _disc(double size, Widget child) => Container(
 
 Widget _hint(String text, Color color) => Padding(
   padding: const EdgeInsets.only(bottom: DSpace.s10),
-  child: Text(
-    text,
+  child: CssText.rich(
+    cjkTrimmed(text),
     textAlign: TextAlign.center,
     style: DText.s13w400h19.tint(color),
   ),
@@ -109,7 +111,7 @@ class _OnbGenderViewState extends State<OnbGenderView> {
             ),
             child: Row(
               children: [
-                Expanded(child: Text(label, style: DText.s17w600)),
+                Expanded(child: CssText(label, style: DText.s17w600)),
                 const SizedBox(width: DSpace.s14),
                 const ExcludeSemantics(
                   child: VIconView(
@@ -138,7 +140,7 @@ class _OnbGenderViewState extends State<OnbGenderView> {
           const SizedBox(height: DSpace.s10),
           option(OnbGender.male, '男性'),
           const SizedBox(height: DSpace.s18),
-          Text(
+          CssText(
             'あとから、マイページで変更できます',
             textAlign: TextAlign.center,
             style: DText.s13w400h19.tint(DColors.cFF6E6E73),
@@ -334,11 +336,19 @@ class _OnbPickRingViewState extends State<OnbPickRingView> {
           horizontal: DSpace.s18,
           vertical: DSpace.s16,
         ),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: DColors.cFFFFFFFF,
-          borderRadius: const BorderRadius.all(Radius.circular(DRadius.r20)),
-          border: on ? Border.all(color: look.primary, width: 2) : null,
+          borderRadius: BorderRadius.all(Radius.circular(DRadius.r20)),
         ),
+        // CSS inset box-shadow: drawn inside, the card keeps its height.
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(DRadius.r20),
+                ),
+                border: Border.all(color: look.primary, width: 2),
+              )
+            : null,
         child: Row(
           children: [
             Container(
@@ -356,14 +366,14 @@ class _OnbPickRingViewState extends State<OnbPickRingView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  CssText(
                     r.serial,
                     style: DText.s17w600.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: DSpace.s2),
-                  Text(r.detail, style: DText.s13w400.tint(look.dim)),
+                  CssText(r.detail, style: DText.s13w400.tint(look.dim)),
                 ],
               ),
             ),
@@ -379,7 +389,10 @@ class _OnbPickRingViewState extends State<OnbPickRingView> {
                     Radius.circular(DRadius.r17),
                   ),
                 ),
-                child: Text('接続', style: DText.s14w600.tint(DColors.cFFFFFFFF)),
+                child: CssText(
+                  '接続',
+                  style: DText.s14w600.tint(DColors.cFFFFFFFF),
+                ),
               ),
             ],
           ],
@@ -468,9 +481,12 @@ class _OnbNameViewState extends State<OnbNameView> {
     ),
   );
 
+  late final _focus = FocusNode()..addListener(() => setState(() {}));
+
   @override
   void dispose() {
     _c.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -503,8 +519,12 @@ class _OnbNameViewState extends State<OnbNameView> {
           Container(
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(horizontal: DSpace.s18),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: DColors.cFFFFFFFF,
+              borderRadius: BorderRadius.all(Radius.circular(DRadius.r16)),
+            ),
+            // CSS inset box-shadow: the outline takes no room.
+            foregroundDecoration: BoxDecoration(
               borderRadius: const BorderRadius.all(
                 Radius.circular(DRadius.r16),
               ),
@@ -513,30 +533,67 @@ class _OnbNameViewState extends State<OnbNameView> {
             child: Row(
               children: [
                 Expanded(
-                  child: Semantics(
-                    label: 'リングの名前',
-                    child: TextField(
-                      controller: _c,
-                      autofocus: widget.autofocus,
-                      onChanged: (_) => setState(() {}),
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(onbNameMax),
-                      ],
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) {
-                        if (name.isNotEmpty) widget.onSubmit?.call(name);
-                      },
-                      cursorColor: look.accent,
-                      cursorWidth: 2,
-                      cursorHeight: 22,
-                      style: DText.s20w600.tint(look.ink),
-                      decoration: const InputDecoration.collapsed(
-                        hintText: null,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      // The field takes the input; the prototype's text and
+                      // caret (a 2 × 22 bar 3 after the text, 4 below the
+                      // baseline) are drawn over it as one CSS line.
+                      Semantics(
+                        label: 'リングの名前',
+                        child: TextField(
+                          controller: _c,
+                          focusNode: _focus,
+                          autofocus: widget.autofocus,
+                          onChanged: (_) => setState(() {}),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(onbNameMax),
+                          ],
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) {
+                            if (name.isNotEmpty) widget.onSubmit?.call(name);
+                          },
+                          showCursor: false,
+                          style: DText.s20w600.tint(DColors.c00000000).field,
+                          decoration: const InputDecoration.collapsed(
+                            hintText: null,
+                          ),
+                        ),
                       ),
-                    ),
+                      IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: CssText.rich(
+                            TextSpan(
+                              text: _c.text,
+                              children: [
+                                if (_focus.hasFocus)
+                                  WidgetSpan(
+                                    alignment:
+                                        PlaceholderAlignment.aboveBaseline,
+                                    baseline: TextBaseline.alphabetic,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 3),
+                                      child: Transform.translate(
+                                        offset: const Offset(0, 4),
+                                        child: Container(
+                                          width: 2,
+                                          height: 22,
+                                          color: look.accent,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            style: DText.s20w600.tint(look.ink),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
+                CssText(
                   '${_c.text.characters.length} / $onbNameMax',
                   style: DText.s13w400
                       .tint(look.faint)
@@ -612,14 +669,22 @@ class _NameChip extends StatelessWidget {
       child: Container(
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: DSpace.s14),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: DColors.cFFFFFFFF,
-          borderRadius: const BorderRadius.all(Radius.circular(DRadius.r17)),
-          border: on ? Border.all(color: look.primary, width: 1.5) : null,
+          borderRadius: BorderRadius.all(Radius.circular(DRadius.r17)),
         ),
+        // CSS inset box-shadow: the outline does not widen the chip.
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(DRadius.r17),
+                ),
+                border: Border.all(color: look.primary, width: 1.5),
+              )
+            : null,
         child: Align(
           widthFactor: 1,
-          child: Text(
+          child: CssText(
             label,
             style: DFText.s14w500.tint(on ? look.ink : look.dim),
           ),
@@ -714,27 +779,31 @@ class RingNameView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: look.softDisc,
-                            shape: BoxShape.circle,
+                        // Centred against the text at a half px; Chromium
+                        // paints it on a whole px.
+                        CssSnap(
+                          child: Container(
+                            width: 56,
+                            height: 56,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: look.softDisc,
+                              shape: BoxShape.circle,
+                            ),
+                            child: OnbSvg.view(OnbSvg.ring(1.5), 30, look.ink),
                           ),
-                          child: OnbSvg.view(OnbSvg.ring(1.5), 30, look.ink),
                         ),
                         const SizedBox(width: DSpace.s16),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              CssText(
                                 name ?? onbDefaultRingName,
                                 style: DText.s20w700h26,
                               ),
                               const SizedBox(height: DSpace.s4),
-                              Text(
+                              CssText(
                                 'シリアル ${data.serial}',
                                 style: DText.s13w400h18
                                     .tint(look.dim)
@@ -751,7 +820,7 @@ class RingNameView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: DSpace.s20),
-                  Text(
+                  CssText(
                     switch ((has, f)) {
                       (true, false) => '名前を変えますか？',
                       (true, true) => '名前を変える？',
@@ -868,7 +937,9 @@ class _OnbConsentViewState extends State<OnbConsentView> {
               const SizedBox(height: DSpace.s6),
               OnbTextLink('同意せずに進む', onTap: widget.onSkip),
             ] else ...[
-              Expanded(child: Center(child: _syncing(sync))),
+              Expanded(
+                child: Center(child: CssSnap(child: _syncing(sync))),
+              ),
               // FOnb5 keeps the default ink on 次へ.
               OnbPill(
                 '次へ',
@@ -891,14 +962,16 @@ class _OnbConsentViewState extends State<OnbConsentView> {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: look.hairline, width: 0.5)),
+              border: Border(
+                top: BorderSide(color: look.hairline, width: cssThinBorder),
+              ),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: DText.s12w600h17.tint(look.dim)),
+          CssText(label, style: DText.s12w600h17.tint(look.dim)),
           const SizedBox(height: DSpace.s2),
-          Text(value, style: DText.s15w400h22),
+          CssText(value, style: DText.s15w400h22),
         ],
       ),
     );
@@ -940,7 +1013,7 @@ class _OnbConsentViewState extends State<OnbConsentView> {
               onTap: widget.onPrivacy,
               child: Padding(
                 padding: pad,
-                child: Text(
+                child: CssText(
                   'プライバシーポリシーを詳しく見る',
                   style: DText.s13w400h19
                       .tint(look.dim)
@@ -966,7 +1039,10 @@ class _OnbConsentViewState extends State<OnbConsentView> {
                     _Checkbox(on: _agreed, color: look.check),
                     const SizedBox(width: DSpace.s10),
                     const Expanded(
-                      child: Text('健康データの保存と分析に同意する', style: DText.s15w600h22),
+                      child: CssText(
+                        '健康データの保存と分析に同意する',
+                        style: DText.s15w600h22,
+                      ),
                     ),
                   ],
                 ),
@@ -976,7 +1052,7 @@ class _OnbConsentViewState extends State<OnbConsentView> {
           const SizedBox(height: DSpace.s12),
           Padding(
             padding: pad,
-            child: Text(
+            child: CssText(
               '医師の診断に代わるものではありません。同意は設定からいつでも取り消せます。同意しない場合、記録はこのスマホにだけ残ります。',
               style: DText.s12w400h18.tint(look.dim),
             ),
@@ -1010,7 +1086,7 @@ class _OnbConsentViewState extends State<OnbConsentView> {
           ),
           const SizedBox(width: DSpace.s12),
           Expanded(
-            child: Text(
+            child: CssText(
               text,
               style: DText.s15w400.tint(done ? look.ink : look.dim),
             ),
@@ -1031,7 +1107,7 @@ class _OnbConsentViewState extends State<OnbConsentView> {
               color: look.accent,
             ),
             child: Center(
-              child: Text.rich(
+              child: CssText.rich(
                 TextSpan(
                   children: [
                     TextSpan(text: '${s.percent}'),
@@ -1040,7 +1116,10 @@ class _OnbConsentViewState extends State<OnbConsentView> {
                       baseline: TextBaseline.alphabetic,
                       child: Padding(
                         padding: const EdgeInsets.only(left: DSpace.s4),
-                        child: Text('%', style: DText.s15w500.tint(look.dim)),
+                        child: CssText(
+                          '%',
+                          style: DText.s15w500.tint(look.dim),
+                        ),
                       ),
                     ),
                   ],
@@ -1151,9 +1230,12 @@ class OnbDoneView extends StatelessWidget {
             const SizedBox(height: DSpace.s40),
             const Align(alignment: Alignment.centerLeft, child: OnbCheckDisc()),
             const SizedBox(height: DSpace.s26),
-            Text(f ? '$nの準備が\nできたよ' : '$nの準備が\nできました', style: DText.s28w700h36),
+            CssText(
+              f ? '$nの準備が\nできたよ' : '$nの準備が\nできました',
+              style: DText.s28w700h36,
+            ),
             const SizedBox(height: DSpace.s14),
-            Text(
+            CssText(
               f
                   ? '今夜は、$nをつけたまま眠ってね。\n明日の朝、今夜の眠りを伝えるね。'
                   : '今夜は$nをつけたまま眠ってください。\n明日の朝、今夜の眠りをお伝えします。',
@@ -1180,19 +1262,19 @@ class OnbDoneView extends StatelessWidget {
                               border: Border(
                                 top: BorderSide(
                                   color: look.hairline,
-                                  width: 0.5,
+                                  width: cssThinBorder,
                                 ),
                               ),
                             ),
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: CssText(
                               data.settings[i].$1,
                               style: DText.s15w400,
                             ),
                           ),
-                          Text(
+                          CssText(
                             data.settings[i].$2,
                             style: DText.s15w400.tint(look.dim),
                           ),
@@ -1205,7 +1287,7 @@ class OnbDoneView extends StatelessWidget {
             const SizedBox(height: DSpace.s14),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-              child: Text(
+              child: CssText(
                 f ? 'あとから、マイページで変えられるよ' : 'あとからマイページで変更できます',
                 style: DText.s13w400.tint(f ? look.dim : look.faint),
               ),

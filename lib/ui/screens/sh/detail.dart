@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
-import '../../text.dart';
+import '../../css.dart';
+import '../../text.dart' hide CssText, CssLine, CssRun;
 import '../../widgets/sh_common.dart';
 import '../../widgets/sh_home.dart';
 import '../../widgets/sh_look.dart';
@@ -80,7 +81,7 @@ class _HeartDetailViewState extends State<HeartDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('今日の安静時心拍数', style: DText.s13w600.tint(k.sub)),
+              CssText('今日の安静時心拍数', style: DText.s13w600.tint(k.sub)),
               const SizedBox(height: 4),
               ShBigNumber(value: d.value, unit: 'bpm'),
               const SizedBox(height: 14),
@@ -98,7 +99,7 @@ class _HeartDetailViewState extends State<HeartDetailView> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final t in const ['0時', '6時', '12時', '18時'])
-                    Text(t, style: axis),
+                    CssText(t, style: axis),
                 ],
               ),
             ],
@@ -114,10 +115,13 @@ class _HeartDetailViewState extends State<HeartDetailView> {
                   color: f ? k.soft : k.page,
                   borderRadius: BorderRadius.circular(DRadius.r10),
                 ),
-                child: Text(d.status, style: DText.s12w600h16.css.tint(k.ink)),
+                child: CssText(
+                  d.status,
+                  style: DText.s12w600h16.css.tint(k.ink),
+                ),
               ),
               const SizedBox(height: 12),
-              Text(d.line, style: DText.s15w400h23.css.tint(k.sub)),
+              CssText(d.line, style: DText.s15w400h23.css.tint(k.sub)),
             ],
           ),
         ),
@@ -199,7 +203,7 @@ class _StepsDetailViewState extends State<StepsDetailView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
+              CssText(
                 d.caption,
                 style: DText.s13w600.tint(
                   f ? ShInk.female.sub : ShInk.male.sub,

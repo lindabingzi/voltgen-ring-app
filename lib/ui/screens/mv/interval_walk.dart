@@ -6,7 +6,6 @@ import '../../icons.dart';
 import '../../text.dart';
 import '../../widgets/mv_charts.dart';
 import '../../widgets/mv_parts.dart';
-import '../../widgets/sleep_cards.dart' show NumberWithUnits;
 
 /// メリハリウォーク: fast and slow walking in turns.
 class IwPlan {
@@ -47,7 +46,7 @@ TextStyle get _setStyle => DText.s15w600.numeric.copyWith(letterSpacing: 0.9);
 
 Widget _setCounter(String text, Color color) => SizedBox(
   height: 24,
-  child: Center(child: Text(text, style: _setStyle.tint(color))),
+  child: Center(child: CssText(text, style: _setStyle.tint(color))),
 );
 
 /// Bars of the plan: green fast, white slow.
@@ -92,7 +91,7 @@ Widget _legend(MvLook k, Widget mark, String text) => Row(
   children: [
     SizedBox(width: 24, child: Center(child: mark)),
     SizedBox(width: 12),
-    Expanded(child: Text(text, style: DText.s15w400h22.tint(k.ink))),
+    Expanded(child: CssText(text, style: DText.s15w400h22.tint(k.ink))),
   ],
 );
 
@@ -115,14 +114,14 @@ Widget _heading(MvLook k, String caption, String title, String body) => Padding(
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(caption, style: DText.s13w600h18.tint(k.dim)),
+      CssText(caption, style: DText.s13w600h18.tint(k.dim)),
       SizedBox(height: 10),
       Semantics(
         header: true,
-        child: Text(title, style: DText.s28w700h36.tint(k.ink)),
+        child: CssText(title, style: DText.s28w700h36.tint(k.ink)),
       ),
       SizedBox(height: 10),
-      Text(body, style: DText.s15w400h23.tint(k.dim)),
+      CssText(body, style: DText.s15w400h23.tint(k.dim)),
     ],
   ),
 );
@@ -213,14 +212,17 @@ class IwIntroView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('あなたの心拍数の目安', style: DText.s13w600h18.tint(k.dim)),
+                        CssText(
+                          'あなたの心拍数の目安',
+                          style: DText.s13w600h18.tint(k.dim),
+                        ),
                         SizedBox(height: 3),
-                        Text(
+                        CssText(
                           '早歩き ${plan.fastTarget} 以上 ・ ゆっくり ${plan.slowTarget} 以下',
                           style: DText.s15w600h21.tint(k.ink),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        CssText(
                           k.say('体力チェックで測り直せます', '体力チェックで決め直せるよ'),
                           style: DText.s13w400h18.tint(k.dim),
                         ),
@@ -234,7 +236,7 @@ class IwIntroView extends StatelessWidget {
             ),
           ),
           SizedBox(height: 14),
-          Text(_caution, style: DText.s12w400h18.tint(k.dim)),
+          CssText(_caution, style: DText.s12w400h18.tint(k.dim)),
           SizedBox(height: 18),
           MvPrimaryButton('はじめる', onTap: onStart),
         ],
@@ -269,7 +271,8 @@ class IwCountdownView extends StatelessWidget {
     return MvLookScope(
       look: k,
       child: MvPage(
-        color: DColors.cFFFFFFFF,
+        // White, but the female prototype keeps its cream page.
+        color: female ? k.bg : DColors.cFFFFFFFF,
         padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
         children: [
           SizedBox(height: 4),
@@ -279,15 +282,18 @@ class IwCountdownView extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('$count', style: DText.s168w600h168.numeric.tint(k.ink)),
+                  CssText(
+                    '$count',
+                    style: DText.s168w600h168.numeric.tint(k.ink),
+                  ),
                   SizedBox(height: 28),
-                  Text(
+                  CssText(
                     k.say('早歩きから始まります', '早歩きから始まるよ'),
                     textAlign: TextAlign.center,
                     style: DText.s20w600h28.tint(k.ink),
                   ),
                   SizedBox(height: 8),
-                  Text(
+                  CssText(
                     k.say('切り替えは、スマホの振動でお知らせします', '切り替えは、スマホの振動でお知らせするね'),
                     textAlign: TextAlign.center,
                     style: DText.s14w400h21.tint(k.dim),
@@ -342,13 +348,16 @@ class IwWalkView extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: CssText(
                     p.fast ? '早歩き' : 'ゆっくり',
                     style: mvEm(DText.s64w700h76, 0.02).tint(fg),
                   ),
                 ),
                 SizedBox(height: 10),
-                Text(mvClock(p.left), style: DText.s48w600h56.numeric.tint(fg)),
+                CssText(
+                  mvClock(p.left),
+                  style: DText.s48w600h56.numeric.tint(fg),
+                ),
                 SizedBox(height: 48),
                 Semantics(
                   label: '心拍 $heartRate',
@@ -362,7 +371,7 @@ class IwWalkView extends StatelessWidget {
                         color: p.fast ? DColors.cFFFFFFFF : k.slowHeart,
                       ),
                       SizedBox(width: 8),
-                      Text(
+                      CssText(
                         '$heartRate',
                         style: DText.s44w600h52.numeric.tint(fg),
                       ),
@@ -421,21 +430,20 @@ class IwPauseView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('一時停止中', style: mvEm(DText.s32w700h44, 0.02).tint(k.ink)),
-                SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      mvClock(elapsed),
-                      style: DText.s17w600.numeric.tint(k.ink),
-                    ),
-                    SizedBox(width: 6),
-                    Text('経過', style: DText.s17w400h26.tint(k.dim)),
-                  ],
+                CssText(
+                  '一時停止中',
+                  style: mvEm(DText.s32w700h44, 0.02).tint(k.ink),
                 ),
+                SizedBox(height: 6),
+                // One 17px / 26px line with the time as a span in it.
+                CssLine([
+                  CssRun(
+                    mvClock(elapsed),
+                    DText.s17w600.numeric.tint(k.ink),
+                    padding: EdgeInsets.only(right: 6),
+                  ),
+                  CssRun('経過', DText.s17w400h26.tint(k.dim)),
+                ], lineHeight: 26),
               ],
             ),
           ),
@@ -454,7 +462,7 @@ class IwPauseView extends StatelessWidget {
             onTap: onEnd,
           ),
           SizedBox(height: 12),
-          Text(
+          CssText(
             k.say('終了すると、ここまでを記録します。', '終了すると、ここまでを記録するよ。'),
             textAlign: TextAlign.center,
             style: DText.s12w400h18.tint(k.dim),
@@ -506,30 +514,21 @@ class IwSummaryView extends StatelessWidget {
   /// 戻る and 閉じる (design: Sport).
   final VoidCallback? onClose;
 
-  Widget _stat(
-    MvLook k,
-    String value,
-    String unit,
-    String label, {
-    bool first = false,
-  }) => Expanded(
-    child: Container(
+  Widget _stat(MvLook k, String value, String unit, String label) => Expanded(
+    child: Padding(
       padding: EdgeInsets.symmetric(vertical: 2),
-      decoration: first
-          ? null
-          : BoxDecoration(
-              border: Border(left: BorderSide(color: k.line, width: 0.5)),
-            ),
       child: Column(
         children: [
-          NumberWithUnits(
-            [value, unit],
-            style: DText.s22w600h26.tint(k.ink),
-            unitStyle: DText.s12w500h22.tint(k.unit),
-            unitPadding: EdgeInsets.only(left: 2),
-          ),
+          CssLine([
+            CssRun(value, DText.s22w600h26.tint(k.ink).numeric),
+            CssRun(
+              unit,
+              DText.s12w500h22.tint(k.unit),
+              padding: EdgeInsets.only(left: 2),
+            ),
+          ], lineHeight: 26),
           SizedBox(height: 4),
-          Text(label, style: DText.s12w400h16.tint(k.dim)),
+          CssText(label, style: DText.s12w400h16.tint(k.dim)),
         ],
       ),
     ),
@@ -564,7 +563,8 @@ class IwSummaryView extends StatelessWidget {
         ),
       ),
       SizedBox(width: 5),
-      Text(label, style: DText.s12w400.tint(k.dim)),
+      // The legend inherits the head's 18px line height.
+      CssText(label, style: DText.s12w400h18.tint(k.dim)),
     ],
   );
 
@@ -591,17 +591,17 @@ class IwSummaryView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(d.start, style: DText.s13w500h18.tint(k.dim)),
+                CssText(d.start, style: DText.s13w500h18.tint(k.dim)),
                 SizedBox(height: 6),
                 Semantics(
                   header: true,
-                  child: Text(
+                  child: CssText(
                     k.say('おつかれさまでした', 'おつかれさま'),
                     style: mvEm(DText.s28w700h36, 0.01).tint(k.ink),
                   ),
                 ),
                 SizedBox(height: 6),
-                Text(d.line, style: DText.s15w400h23.tint(k.dim)),
+                CssText(d.line, style: DText.s15w400h23.tint(k.dim)),
               ],
             ),
           ),
@@ -612,12 +612,15 @@ class IwSummaryView extends StatelessWidget {
               color: DColors.cFFFFFFFF,
               borderRadius: BorderRadius.circular(DRadius.r24),
             ),
-            child: Row(
-              children: [
-                _stat(k, '${d.minutes}', '分', '時間', first: true),
-                _stat(k, d.km, 'km', '距離'),
-                _stat(k, '${d.kcal}', 'kcal', '消費カロリー'),
-              ],
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: mvDivided(k, [
+                  _stat(k, '${d.minutes}', '分', '時間'),
+                  _stat(k, d.km, 'km', '距離'),
+                  _stat(k, '${d.kcal}', 'kcal', '消費カロリー'),
+                ]),
+              ),
             ),
           ),
           SizedBox(height: 12),
@@ -626,13 +629,18 @@ class IwSummaryView extends StatelessWidget {
             head: Row(
               children: [
                 Expanded(
-                  child: Text('心拍数', style: DText.s13w600h18.tint(k.dim)),
+                  child: CssText('心拍数', style: DText.s13w600h18.tint(k.dim)),
                 ),
-                Text('平均', style: DText.s13w400h18.tint(k.dim)),
-                SizedBox(width: 3),
-                Text('${d.avgHr}', style: mvNum(DText.s15w600).tint(k.ink)),
-                SizedBox(width: 3),
-                Text('bpm', style: DText.s13w400h18.tint(k.dim)),
+                // One CSS line: the 15px number in the 13px / 18px span.
+                CssLine([
+                  CssRun('平均', DText.s13w400h18.tint(k.dim)),
+                  CssRun(
+                    '${d.avgHr}',
+                    mvNum(DText.s15w600).tint(k.ink),
+                    padding: EdgeInsets.symmetric(horizontal: 3),
+                  ),
+                  CssRun('bpm', DText.s13w400h18.tint(k.dim)),
+                ], lineHeight: 18),
               ],
             ),
             chart: MvIntervalHeartChart(
@@ -648,7 +656,7 @@ class IwSummaryView extends StatelessWidget {
             head: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     '消費カロリー（推定）',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -720,16 +728,21 @@ class IwCheckView extends StatelessWidget {
                   color: DColors.cFFFFFFFF,
                   borderRadius: BorderRadius.circular(DRadius.r88),
                 ),
-                child: NumberWithUnits(
-                  ['${plan.phaseMinutes}', '分'],
-                  style: DText.s72w600h76.tint(k.ink),
-                  unitStyle: DText.s20w600h28.tint(k.ink),
-                  unitPadding: EdgeInsets.only(left: 4),
-                ),
+                child: CssLine([
+                  CssRun(
+                    '${plan.phaseMinutes}',
+                    DText.s72w600h76.tint(k.ink).numeric,
+                  ),
+                  CssRun(
+                    '分',
+                    DText.s20w600h28.tint(k.ink),
+                    padding: EdgeInsets.only(left: 4),
+                  ),
+                ], lineHeight: 76),
               ),
             ),
           ),
-          Text(_caution, style: DText.s12w400h18.tint(k.dim)),
+          CssText(_caution, style: DText.s12w400h18.tint(k.dim)),
           SizedBox(height: 18),
           MvPrimaryButton('はじめる', onTap: onStart),
           SizedBox(height: 6),
@@ -779,7 +792,7 @@ class IwCheckRunView extends StatelessWidget {
                 children: [
                   MvIcon(MvIcons.heart, size: 18, color: DColors.cFFFFFFFF),
                   SizedBox(width: 5),
-                  Text(
+                  CssText(
                     '$heartRate',
                     style: mvNum(DText.s15w600).tint(DColors.cFFFFFFFF),
                   ),
@@ -793,13 +806,13 @@ class IwCheckRunView extends StatelessWidget {
               children: [
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: CssText(
                     'できるだけ速く',
                     style: mvEm(DText.s44w700h56, 0.02).tint(DColors.cFFFFFFFF),
                   ),
                 ),
                 SizedBox(height: 10),
-                Text(
+                CssText(
                   mvClock(left),
                   style: DText.s48w600h56.numeric.tint(DColors.cFFFFFFFF),
                 ),
@@ -839,27 +852,16 @@ class IwCheckDoneView extends StatelessWidget {
   /// メリハリウォークをはじめる (design: IwCountdown).
   final VoidCallback? onStartWalk;
 
-  Widget _target(
-    MvLook k,
-    String label,
-    int bpm,
-    String unit, {
-    bool first = false,
-  }) => Expanded(
-    child: Container(
+  Widget _target(MvLook k, String label, int bpm, String unit) => Expanded(
+    child: Padding(
       padding: EdgeInsets.symmetric(vertical: 4),
-      decoration: first
-          ? null
-          : BoxDecoration(
-              border: Border(left: BorderSide(color: k.line, width: 0.5)),
-            ),
       child: Column(
         children: [
-          Text(label, style: DText.s13w600h18.tint(k.dim)),
+          CssText(label, style: DText.s13w600h18.tint(k.dim)),
           SizedBox(height: 6),
-          Text('$bpm', style: DText.s44w600h48.numeric.tint(k.ink)),
+          CssText('$bpm', style: DText.s44w600h48.numeric.tint(k.ink)),
           SizedBox(height: 6),
-          Text(unit, style: DText.s13w400h18.tint(k.dim)),
+          CssText(unit, style: DText.s13w400h18.tint(k.dim)),
         ],
       ),
     ),
@@ -895,10 +897,10 @@ class IwCheckDoneView extends StatelessWidget {
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _target(k, '早歩き', plan.fastTarget, 'bpm 以上', first: true),
+                    children: mvDivided(k, [
+                      _target(k, '早歩き', plan.fastTarget, 'bpm 以上'),
                       _target(k, 'ゆっくり', plan.slowTarget, 'bpm 以下'),
-                    ],
+                    ]),
                   ),
                 ),
               ),

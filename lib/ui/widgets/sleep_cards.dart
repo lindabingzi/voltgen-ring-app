@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../icons.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_look.dart';
 
 /// Sleep stage, top lane first (prototype order: 覚醒, レム, 浅い, 深い).
@@ -67,28 +68,20 @@ class NumberWithUnits extends StatelessWidget {
       letterSpacing: 0,
       leadingDistribution: TextLeadingDistribution.even,
     );
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (var i = 0; i < parts.length; i++)
-            if (i.isEven)
-              TextSpan(text: parts[i])
-            else
-              WidgetSpan(
-                alignment: PlaceholderAlignment.baseline,
-                baseline: TextBaseline.alphabetic,
-                child: Padding(
-                  padding: i == parts.length - 1
-                      ? (lastUnitPadding ?? unitPadding)
-                      : unitPadding,
-                  child: Text(parts[i], style: unit),
-                ),
-              ),
-        ],
-      ),
-      maxLines: 1,
-      style: style.numeric.css,
-    );
+    final number = style.numeric.css;
+    return CssInline([
+      for (var i = 0; i < parts.length; i++)
+        if (i.isEven)
+          CssRun(parts[i], style: number)
+        else
+          CssRun(
+            parts[i],
+            style: unit,
+            padding: i == parts.length - 1
+                ? (lastUnitPadding ?? unitPadding)
+                : unitPadding,
+          ),
+    ]);
   }
 }
 
@@ -133,7 +126,7 @@ class NightHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
+              child: CssText(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -195,7 +188,7 @@ class PeriodSwitch extends StatelessWidget {
                             ],
                           )
                         : null,
-                    child: Text(
+                    child: CssText(
                       t,
                       style: i == current
                           ? DText.s13w600.tint(k.ink)
@@ -294,10 +287,10 @@ class NightHeroCard extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Expanded(
-                      child: Text(label, style: DText.s13w600.tint(soft)),
+                      child: CssText(label, style: DText.s13w600.tint(soft)),
                     ),
                     if (range != null)
-                      Text(
+                      CssText(
                         range!,
                         style: DText.s13w400.numeric.copyWith(
                           letterSpacing: 0.26,
@@ -326,12 +319,12 @@ class NightHeroCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        CssText(
                           scoreLabel,
                           style: DText.s13w600.tint(DColors.cFFFFFFFF),
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        CssText(
                           '$score',
                           style: DText.s15w600.numeric.tint(DColors.cFFFFFFFF),
                         ),
@@ -372,7 +365,7 @@ class NightHeroCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 14),
-                Text(
+                CssText(
                   line,
                   style: DText.s15w400h23.css.tint(
                     f ? DFColors.cFFE3D4DD : DColors.cFFEDEDF0,
@@ -460,8 +453,10 @@ class _NightFlowCardState extends State<NightFlowCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(child: Text('ひと晩の流れ', style: DText.s13w600.tint(k.sub))),
-              Text('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
+              Expanded(
+                child: CssText('ひと晩の流れ', style: DText.s13w600.tint(k.sub)),
+              ),
+              CssText('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
             ],
           ),
           const SizedBox(height: 10),
@@ -479,38 +474,49 @@ class _NightFlowCardState extends State<NightFlowCard> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  // The range sits at the right edge (CSS margin-left:
+                  // auto); both sides shrink only when the text is large.
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Flexible(
-                        child: Text(
-                          stageNames[s.stage]!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DText.s15w600.tint(k.ink),
+                        flex: 3,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Flexible(
+                              child: CssText(
+                                stageNames[s.stage]!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DText.s15w600.tint(k.ink),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            NumberWithUnits(
+                              ['${s.minutes}', '分'],
+                              style: DText.s34w600h40.tint(k.ink),
+                              unitStyle: DText.s14w500h40.tint(k.unit),
+                              unitPadding: const EdgeInsets.only(left: 3),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      NumberWithUnits(
-                        ['${s.minutes}', '分'],
-                        style: DText.s34w600h40.tint(k.ink),
-                        unitStyle: DText.s14w500h40.tint(k.unit),
-                        unitPadding: const EdgeInsets.only(left: 3),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '${_clock(widget.bedMinute, s.start)} – '
-                              '${_clock(widget.bedMinute, s.start + s.minutes)}',
-                              style: DText.s13w400.numeric.copyWith(
-                                letterSpacing: 0.26,
-                                color: k.sub,
-                              ),
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: CssText(
+                            '${_clock(widget.bedMinute, s.start)} – '
+                            '${_clock(widget.bedMinute, s.start + s.minutes)}',
+                            style: DText.s13w400.numeric.copyWith(
+                              letterSpacing: 0.26,
+                              color: k.sub,
                             ),
                           ),
                         ),
@@ -551,7 +557,7 @@ class _NightFlowCardState extends State<NightFlowCard> {
                             height: 30,
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(t, style: lane.tint(c)),
+                              child: CssText(t, style: lane.tint(c)),
                             ),
                           ),
                       ],
@@ -604,19 +610,19 @@ class _NightFlowCardState extends State<NightFlowCard> {
                   children: [
                     Positioned(
                       left: 0,
-                      child: Text(_clock(widget.bedMinute, 0), style: axis),
+                      child: CssText(_clock(widget.bedMinute, 0), style: axis),
                     ),
                     for (final (t, f) in ticks)
                       Positioned(
                         left: c.maxWidth * f,
                         child: FractionalTranslation(
                           translation: const Offset(-0.5, 0),
-                          child: Text(t, style: axis),
+                          child: CssText(t, style: axis),
                         ),
                       ),
                     Positioned(
                       right: 0,
-                      child: Text(
+                      child: CssText(
                         _clock(widget.bedMinute, widget.total),
                         style: axis,
                       ),
@@ -755,10 +761,10 @@ class NapCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('昼寝', style: DText.s13w600.tint(k.sub)),
+                    CssText('昼寝', style: DText.s13w600.tint(k.sub)),
                     const SizedBox(width: 8),
                     Flexible(
-                      child: Text(
+                      child: CssText(
                         when,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -771,7 +777,7 @@ class NapCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 3),
-                Text(line, style: DText.s13w400.tint(k.sub)),
+                CssText(line, style: DText.s13w400.tint(k.sub)),
               ],
             ),
           ),
@@ -798,7 +804,7 @@ class SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
     child: Semantics(
       header: true,
-      child: Text(
+      child: CssText(
         text,
         style: DText.s17w700h22.css.tint(ShInk.of(context).ink),
       ),
@@ -851,14 +857,14 @@ class StageGrid extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: CssText(
                   stageNames[s.stage]!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: DText.s13w600.tint(k.sub),
                 ),
               ),
-              Text(
+              CssText(
                 '${s.percent}%',
                 style: DText.s12w400.numeric.copyWith(
                   letterSpacing: 0,
@@ -876,7 +882,7 @@ class StageGrid extends StatelessWidget {
             lastUnitPadding: const EdgeInsets.only(left: 2),
           ),
           const SizedBox(height: 8),
-          Text(
+          CssText(
             s.note,
             style: s.strong
                 ? DText.s12w600.tint(k.ink)
@@ -939,7 +945,7 @@ class CompareList extends StatelessWidget {
                   ? null
                   : BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: k.line, width: 0.5),
+                        top: BorderSide(color: k.line, width: cssHairline),
                       ),
                     ),
               child: Row(
@@ -948,14 +954,14 @@ class CompareList extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(r.label, style: DText.s15w400.tint(k.ink)),
+                        CssText(r.label, style: DText.s15w400.tint(k.ink)),
                         const SizedBox(height: 3),
-                        Text(r.usual, style: DText.s13w400.tint(k.faint)),
+                        CssText(r.usual, style: DText.s13w400.tint(k.faint)),
                       ],
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text(r.value, style: DText.s17w600.numeric.tint(k.ink)),
+                  CssText(r.value, style: DText.s17w600.numeric.tint(k.ink)),
                 ],
               ),
             ),
@@ -1005,7 +1011,7 @@ class LinkRow extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: CssText(
                           title,
                           style: DText.s16w400h22.css.tint(k.ink),
                         ),

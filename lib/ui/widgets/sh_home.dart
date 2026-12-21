@@ -4,8 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../icons.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_look.dart';
 
 /// Battery outline whose charge bar is [fill] wide (prototype: 10.6 full).
@@ -123,13 +124,11 @@ class ShBatteryChip extends StatelessWidget {
           size: 18,
           color: color,
         ),
-        Text('$level%', style: base.numeric.copyWith(letterSpacing: 0)),
-        if (kind == ShBattery.low) Text(f ? '充電してね' : '充電してください', style: base),
+        CssText('$level%', style: base.numeric.copyWith(letterSpacing: 0)),
+        if (kind == ShBattery.low)
+          CssText(f ? '充電してね' : '充電してください', style: base),
         if (kind == ShBattery.stale && since != null)
-          Text(
-            '$since 時点',
-            style: DText.s12w500h22.tint(color).copyWith(height: null),
-          ),
+          CssText('$since 時点', style: DText.s12w500h22.lineNormal.tint(color)),
       ],
     );
   }
@@ -144,7 +143,7 @@ class ShOfflineChip extends StatelessWidget {
     background: DColors.cFFFDECEA,
     children: [
       const ShSvg(shBluetoothSvg, size: 14, color: DColors.cFFD92D20),
-      Text('未接続', style: DText.s13w600.tint(DColors.cFFD92D20)),
+      CssText('未接続', style: DText.s13w600.tint(DColors.cFFD92D20)),
     ],
   );
 }
@@ -157,7 +156,7 @@ class ShSyncChip extends StatelessWidget {
   Widget build(BuildContext context) => ShChip(
     children: [
       const ShSpinner(),
-      Text(
+      CssText(
         '同期中',
         style: DText.s13w500.tint(
           context.fm(DColors.cFF6E6E73, DFColors.cFF7B6A70),
@@ -239,7 +238,7 @@ class ShDateHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
+            child: CssText(
               date,
               maxLines: 1,
               style: DText.s15w700h26.css.tint(
@@ -305,7 +304,7 @@ class ShMetricTrio extends StatelessWidget {
                                 color: f
                                     ? DFColors.cFFEFE3DE
                                     : DColors.cFFE8E8ED,
-                                width: 0.5,
+                                width: cssHairline,
                               ),
                             ),
                           ),
@@ -324,7 +323,7 @@ class ShMetricTrio extends StatelessWidget {
                             ),
                             const SizedBox(width: 5),
                             Flexible(
-                              child: Text(
+                              child: CssText(
                                 m.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -334,42 +333,33 @@ class ShMetricTrio extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: f ? 8 : 10),
-                        Text.rich(
-                          TextSpan(
-                            text: m.value,
-                            children: [
-                              if (m.unit case final unit?)
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.baseline,
-                                  baseline: TextBaseline.alphabetic,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 2),
-                                    child: Text(
-                                      unit,
-                                      style: DText.s13w600.copyWith(
-                                        height: line / 13,
-                                        letterSpacing: 0,
-                                        color: sub,
-                                      ),
-                                    ),
-                                  ),
+                        CssInline([
+                          CssRun(
+                            m.value,
+                            style: (f ? DFText.s26w600h30 : DText.s27w600h32)
+                                .numeric
+                                .css
+                                .tint(
+                                  muted
+                                      ? (f
+                                            ? DFColors.cFFA89AA0
+                                            : DColors.cFFA1A1A6)
+                                      : (f
+                                            ? DFColors.cFF33262B
+                                            : DColors.cFF0A0A0C),
                                 ),
-                            ],
                           ),
-                          maxLines: 1,
-                          style: (f ? DFText.s26w600h30 : DText.s27w600h32)
-                              .numeric
-                              .css
-                              .tint(
-                                muted
-                                    ? (f
-                                          ? DFColors.cFFA89AA0
-                                          : DColors.cFFA1A1A6)
-                                    : (f
-                                          ? DFColors.cFF33262B
-                                          : DColors.cFF0A0A0C),
+                          if (m.unit case final unit?)
+                            CssRun(
+                              unit,
+                              style: DText.s13w600.copyWith(
+                                height: line / 13,
+                                letterSpacing: 0,
+                                color: sub,
                               ),
-                        ),
+                              padding: const EdgeInsets.only(left: 2),
+                            ),
+                        ]),
                       ],
                     ),
                   ),
@@ -417,75 +407,75 @@ class ShCycleCard extends StatelessWidget {
           children: [
             SizedBox(
               height: 18,
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: DFColors.cFFE5788F,
-                      borderRadius: BorderRadius.circular(DRadius.r4),
+              // A taller line (CSS line box) overflows evenly, as in flex.
+              child: OverflowBox(
+                maxHeight: double.infinity,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: DFColors.cFFE5788F,
+                        borderRadius: BorderRadius.circular(DRadius.r4),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '生理周期',
-                      style: DFText.s13w600.tint(DFColors.cFF7B6A70),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: CssText(
+                        '生理周期',
+                        style: DFText.s13w600.tint(DFColors.cFF7B6A70),
+                      ),
                     ),
-                  ),
-                  const VIconView(
-                    VIcon.chevron,
-                    size: 16,
-                    color: DFColors.cFFD8C8CE,
-                  ),
-                ],
+                    const VIconView(
+                      VIcon.chevron,
+                      size: 16,
+                      color: DFColors.cFFD8C8CE,
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 10),
             SizedBox(
               height: 26,
-              child: Row(
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: '${cycle.day}',
-                      children: [
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 2),
-                            child: Text(
-                              '日目',
-                              style: DFText.s12w500h26.css
-                                  .tint(DFColors.cFF7B6A70)
-                                  .copyWith(letterSpacing: 0),
-                            ),
-                          ),
+              // A taller line (CSS line box) overflows evenly, as in flex.
+              child: OverflowBox(
+                maxHeight: double.infinity,
+                child: Row(
+                  children: [
+                    CssInline([
+                      CssRun(
+                        '${cycle.day}',
+                        style: DFText.s22w600h26.numeric.css.tint(
+                          DFColors.cFF33262B,
                         ),
-                      ],
+                      ),
+                      CssRun(
+                        '日目',
+                        style: DFText.s12w500h26.css
+                            .tint(DFColors.cFF7B6A70)
+                            .copyWith(letterSpacing: 0),
+                        padding: const EdgeInsets.only(left: 2),
+                      ),
+                    ]),
+                    const SizedBox(width: 8),
+                    ShPhaseChip(cycle.phase),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: CssText(
+                        cycle.next,
+                        maxLines: 1,
+                        textAlign: TextAlign.right,
+                        style: DFText.s13w400h18.tint(DFColors.cFF7B6A70),
+                      ),
                     ),
-                    style: DFText.s22w600h26.numeric.css.tint(
-                      DFColors.cFF33262B,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ShPhaseChip(cycle.phase),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      cycle.next,
-                      maxLines: 1,
-                      textAlign: TextAlign.right,
-                      style: DFText.s13w400h18.tint(DFColors.cFF7B6A70),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 10),
-            Text(
+            CssText(
               cycle.line,
               style: DFText.s14w400h21.css.tint(DFColors.cFF33262B),
             ),
@@ -540,7 +530,7 @@ class ShCycleNoteCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(
+                      CssText(
                         label,
                         style: DFText.s13w600h18.css.tint(DFColors.cFF7B6A70),
                       ),
@@ -549,7 +539,7 @@ class ShCycleNoteCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  CssText(
                     line,
                     style: DFText.s15w400h22.css.tint(DFColors.cFF33262B),
                   ),
@@ -567,8 +557,12 @@ class ShCycleNoteCard extends StatelessWidget {
 
 /// Pink 22-high chip with the cycle phase (生理のあと).
 class ShPhaseChip extends StatelessWidget {
-  const ShPhaseChip(this.phase, {super.key});
+  const ShPhaseChip(this.phase, {super.key, this.lineHeight});
   final String phase;
+
+  /// The line height the chip inherits (CSS), e.g. 22 in a list title;
+  /// none is `normal`.
+  final double? lineHeight;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -579,7 +573,16 @@ class ShPhaseChip extends StatelessWidget {
       color: DFColors.cFFFBE9EA,
       borderRadius: BorderRadius.circular(DRadius.r11),
     ),
-    child: Text(phase, style: DFText.s12w600.tint(DFColors.cFFA63D55)),
+    child: CssText(
+      phase,
+      style: DFText.s12w600
+          .copyWith(
+            height: lineHeight == null
+                ? null
+                : lineHeight! / DFText.s12w600.fontSize!,
+          )
+          .tint(DFColors.cFFA63D55),
+    ),
   );
 }
 
@@ -632,14 +635,14 @@ class ShNoticeHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                CssText(
                   label,
                   style: DText.s13w600h18.css.tint(
                     context.fm(DColors.cFFC7C7CC, DFColors.cFFD2BCCB),
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text(
+                CssText(
                   message,
                   style: DText.s22w700h31.css.tint(DColors.cFFFFFFFF),
                 ),
@@ -689,7 +692,7 @@ class ShLastRecordRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              CssText(
                 '最後の記録',
                 style: DText.s14w600.tint(
                   f ? DFColors.cFF33262B : DColors.cFF3A3A3C,
@@ -697,7 +700,7 @@ class ShLastRecordRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text.rich(
+                child: CssText.rich(
                   TextSpan(
                     children: [
                       TextSpan(
@@ -749,7 +752,7 @@ class ShPrimaryButton extends StatelessWidget {
           color: context.fm(DColors.cFF0A0A0C, DFColors.cFF3D2438),
           borderRadius: BorderRadius.circular(DRadius.r26),
         ),
-        child: Text(label, style: DText.s16w600.tint(DColors.cFFFFFFFF)),
+        child: CssText(label, style: DText.s16w600.tint(DColors.cFFFFFFFF)),
       ),
     ),
   );
@@ -776,7 +779,7 @@ class ShOfflineCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        CssText(
           title,
           style: DText.s20w700h28.css.tint(
             context.fm(DColors.cFF0A0A0C, DFColors.cFF33262B),
@@ -793,7 +796,7 @@ class ShOfflineCard extends StatelessWidget {
             child: Container(
               height: 44,
               alignment: Alignment.center,
-              child: Text(
+              child: CssText(
                 'つながらないときは',
                 style: DText.s15w500.tint(
                   context.fm(DColors.cFF6E6E73, DFColors.cFF7B6A70),
@@ -837,17 +840,17 @@ class ShSyncCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: CssText(
                   f ? 'きのうの眠り' : '昨夜の眠り',
                   style: DText.s13w600.tint(sub),
                 ),
               ),
               const SizedBox(width: 6),
-              Text('同期中 $percent%', style: DText.s13w400.tint(sub)),
+              CssText('同期中 $percent%', style: DText.s13w400.tint(sub)),
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          CssText(
             f ? 'きのうの記録を\n同期しているよ' : '昨夜の記録を\n同期しています',
             style: DText.s20w700h28.css.tint(
               f ? DFColors.cFF33262B : DColors.cFF0A0A0C,

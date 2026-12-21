@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../icons.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_home.dart';
 import 'sh_look.dart';
+import 'v_page.dart';
 
 /// Icons of the data lists and cards (SVG copied from design/baseline).
 abstract final class ShIcons {
@@ -101,7 +103,7 @@ class ShBackHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(
+            child: CssText(
               title,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -133,12 +135,9 @@ class ShPage extends StatelessWidget {
         child: ShPage(child: child),
       );
     }
-    return ColoredBox(
+    return VPage(
       color: context.fm(DColors.cFFF5F5F7, DFColors.cFFFAF3EF),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(letterSpacing: 0),
-        child: child,
-      ),
+      child: child,
     );
   }
 }
@@ -223,7 +222,7 @@ class ShSegment extends StatelessWidget {
                           ],
                         )
                       : null,
-                  child: Text(
+                  child: CssText(
                     t,
                     maxLines: 1,
                     style: i == current
@@ -278,12 +277,12 @@ class ShTextCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: DText.s13w600.tint(ShInk.of(context).sub)),
+        CssText(label, style: DText.s13w600.tint(ShInk.of(context).sub)),
         const SizedBox(height: 8),
-        Text(body, style: DText.s17w600h25.css.tint(ShInk.of(context).ink)),
+        CssText(body, style: DText.s17w600h25.css.tint(ShInk.of(context).ink)),
         if (note != null) ...[
           const SizedBox(height: 8),
-          Text(note!, style: DText.s13w400.tint(ShInk.of(context).faint)),
+          CssText(note!, style: DText.s13w400.tint(ShInk.of(context).faint)),
         ],
       ],
     ),
@@ -318,7 +317,7 @@ class ShPillButton extends StatelessWidget {
             ShSvg(icon, size: 19, color: ShInk.of(context).ink),
             const SizedBox(width: 8),
             Flexible(
-              child: Text(
+              child: CssText(
                 label,
                 maxLines: 1,
                 style: DText.s16w600.tint(ShInk.of(context).ink),
@@ -362,20 +361,23 @@ class ShRow {
 
 /// White list of rows with icons (design: すべてのデータ).
 class ShList extends StatelessWidget {
-  const ShList({super.key, required this.rows});
+  const ShList({super.key, required this.rows, this.line});
   final List<ShRow> rows;
+
+  /// Hairline between rows; the page's by default.
+  final Color? line;
 
   Widget _value(BuildContext context, ShRow r) {
     final v = r.value;
     if (v == null) return const SizedBox.shrink();
     if (!r.numeric) {
-      return Text(v, style: DText.s15w400.tint(ShInk.of(context).sub));
+      return CssText(v, style: DText.s15w400.tint(ShInk.of(context).sub));
     }
     final style = DText.s16w400.numeric.copyWith(
       letterSpacing: 0,
       color: ShInk.of(context).sub,
     );
-    return Text.rich(
+    return CssText.rich(
       TextSpan(
         text: v,
         children: [
@@ -426,8 +428,8 @@ class ShList extends StatelessWidget {
                             : BoxDecoration(
                                 border: Border(
                                   top: BorderSide(
-                                    color: ShInk.of(context).line,
-                                    width: 0.5,
+                                    color: line ?? ShInk.of(context).line,
+                                    width: cssHairline,
                                   ),
                                 ),
                               ),
@@ -437,7 +439,7 @@ class ShList extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Flexible(
-                                    child: Text(
+                                    child: CssText(
                                       r.title,
                                       style: DText.s16w400h22.css.tint(
                                         ShInk.of(context).ink,
@@ -457,7 +459,7 @@ class ShList extends StatelessWidget {
                                           DRadius.r8,
                                         ),
                                       ),
-                                      child: Text(
+                                      child: CssText(
                                         b,
                                         style: DText.s11w600.tint(
                                           ShInk.of(context).sub,
@@ -467,7 +469,7 @@ class ShList extends StatelessWidget {
                                   ],
                                   if (r.phase case final p?) ...[
                                     const SizedBox(width: 6),
-                                    ShPhaseChip(p),
+                                    ShPhaseChip(p, lineHeight: 22),
                                   ],
                                 ],
                               ),
@@ -507,7 +509,7 @@ class ShFootnote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 18),
-    child: Text(
+    child: CssText(
       text,
       style: DText.s12w400h18.css.tint(color ?? ShInk.of(context).sub),
     ),
@@ -535,7 +537,7 @@ class ShInfoNote extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: CssText(
             text,
             style: DText.s12w400h18.css.tint(ShInk.of(context).sub),
           ),
@@ -552,30 +554,20 @@ class ShBigNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = DText.s48w600h50.numeric.css.tint(ShInk.of(context).ink);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: value),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                unit,
-                style: DText.s15w500h50.css.copyWith(
-                  letterSpacing: 0,
-                  color: ShInk.of(context).sub,
-                ),
-              ),
-            ),
-          ),
-        ],
+    return CssInline([
+      CssRun(
+        value,
+        style: DText.s48w600h50.numeric.css.tint(ShInk.of(context).ink),
       ),
-      maxLines: 1,
-      style: style,
-    );
+      CssRun(
+        unit,
+        style: DText.s15w500h50.css.copyWith(
+          letterSpacing: 0,
+          color: ShInk.of(context).sub,
+        ),
+        padding: const EdgeInsets.only(left: 4),
+      ),
+    ]);
   }
 }
 
@@ -636,7 +628,7 @@ class ShBars extends StatelessWidget {
             for (final (i, t) in l.indexed) ...[
               if (i > 0) SizedBox(width: gap),
               Expanded(
-                child: Text(
+                child: CssText(
                   t,
                   textAlign: TextAlign.center,
                   maxLines: 1,

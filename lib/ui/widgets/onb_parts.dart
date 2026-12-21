@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'v_page.dart';
 
 /// Icons of the sign-in and setup screens, copied from design/baseline.
 /// Monochrome ones are drawn in #000 and tinted with [OnbSvg.view].
@@ -170,7 +171,7 @@ class OnbPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = OnbLook.of(context);
-    return ColoredBox(
+    return VPage(
       color: color ?? look.bg,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: look.ink),
@@ -270,7 +271,7 @@ class OnbPill extends StatelessWidget {
         children: [
           if (icon != null) ...[icon!, const SizedBox(width: DSpace.s10)],
           Flexible(
-            child: Text(
+            child: CssText(
               label,
               textAlign: TextAlign.center,
               style: DText.s16w600.tint(fg),
@@ -319,7 +320,7 @@ class OnbTextLink extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
-          child: Text(
+          child: CssText(
             label,
             textAlign: TextAlign.center,
             style: DText.s15w500
@@ -384,16 +385,16 @@ class OnbStepTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        CssText(
           step,
           style: DText.s13w600
               .tint(stepColor ?? look.faint)
               .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
         ),
         const SizedBox(height: DSpace.s10),
-        Text(title, style: DText.s28w700h36),
+        CssText(title, style: DText.s28w700h36),
         const SizedBox(height: DSpace.s10),
-        Text(lead, style: DText.s15w400h23.tint(look.dim)),
+        CssText(lead, style: DText.s15w400h23.tint(look.dim)),
       ],
     );
   }
@@ -431,7 +432,7 @@ class OnbCancel extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
       alignment: Alignment.center,
-      child: Text('キャンセル', style: DText.s15w500.tint(DColors.cFF6E6E73)),
+      child: CssText('キャンセル', style: DText.s15w500.tint(DColors.cFF6E6E73)),
     ),
   );
 }
@@ -458,12 +459,12 @@ class OnbAuthTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (eyebrow != null) ...[
-            Text(eyebrow!, style: DText.s13w600h18.tint(dim)),
+            CssText(eyebrow!, style: DText.s13w600h18.tint(dim)),
             const SizedBox(height: DSpace.s10),
           ],
-          Text(title, style: DText.s28w700h36),
+          CssText(title, style: DText.s28w700h36),
           const SizedBox(height: DSpace.s10),
-          Text(lead, style: DText.s15w400h23.tint(dim)),
+          CssText(lead, style: DText.s15w400h23.tint(dim)),
         ],
       ),
     );
@@ -501,7 +502,7 @@ class _OnbTermsState extends State<OnbTerms> {
       decoration: TextDecoration.underline,
       decorationColor: faint,
     );
-    return Text.rich(
+    return CssText.rich(
       TextSpan(
         children: [
           const TextSpan(text: '続けると、'),
@@ -543,7 +544,7 @@ class OnbField extends StatelessWidget {
     children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-        child: Text(label, style: DText.s13w600h18.tint(DColors.cFF3A3A3C)),
+        child: CssText(label, style: DText.s13w600h18.tint(DColors.cFF3A3A3C)),
       ),
       const SizedBox(height: DSpace.s8),
       Container(
@@ -556,18 +557,22 @@ class OnbField extends StatelessWidget {
         child: Row(
           children: [
             if (prefix != null) ...[
-              Container(
-                padding: const EdgeInsets.only(right: DSpace.s10),
-                decoration: const BoxDecoration(
-                  border: Border(right: BorderSide(color: DColors.cFFE5E5EA)),
-                ),
-                child: Text(
-                  prefix!,
-                  style: DText.s17w600
-                      .tint(DColors.cFF3A3A3C)
-                      .copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+              // Centred at a half px; Chromium paints the border on a
+              // whole px.
+              CssSnap(
+                child: Container(
+                  padding: const EdgeInsets.only(right: DSpace.s10),
+                  decoration: const BoxDecoration(
+                    border: Border(right: BorderSide(color: DColors.cFFE5E5EA)),
+                  ),
+                  child: CssText(
+                    prefix!,
+                    style: DText.s17w600
+                        .tint(DColors.cFF3A3A3C)
+                        .copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
                 ),
               ),
               const SizedBox(width: DSpace.s10),
@@ -580,10 +585,10 @@ class OnbField extends StatelessWidget {
                 autofillHints: [autofill],
                 autocorrect: false,
                 cursorColor: DColors.cFF0A0A0C,
-                style: DText.s17w400.tint(DColors.cFF0A0A0C),
+                style: DText.s17w400.tint(DColors.cFF0A0A0C).field,
                 decoration: InputDecoration.collapsed(
                   hintText: hint,
-                  hintStyle: DText.s17w400.tint(DColors.cFF6E6E73),
+                  hintStyle: DText.s17w400.tint(DColors.cFF6E6E73).field,
                 ),
               ),
             ),
@@ -594,7 +599,7 @@ class OnbField extends StatelessWidget {
         const SizedBox(height: DSpace.s8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-          child: Text(
+          child: CssText(
             error!,
             style: DText.s13w400h18.tint(DColors.cFFC4302B),
             semanticsLabel: error,
@@ -644,7 +649,7 @@ class OnbCodeBoxes extends StatelessWidget {
                           ? Border.all(color: DColors.cFF0A0A0C, width: 2)
                           : Border.all(color: DColors.cFFE5E5EA),
                     ),
-                    child: Text(
+                    child: CssText(
                       i < code.length ? code[i] : '',
                       style: DText.s26w600.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -703,17 +708,23 @@ class OnbFactsCard extends StatelessWidget {
         children: [
           for (var i = 0; i < rows.length; i++)
             Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              // CSS min-height (content box) plus the border.
+              constraints: BoxConstraints(
+                minHeight: 48 + (i == 0 ? 0 : cssThinBorder),
+              ),
               decoration: i == 0
                   ? null
                   : BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: look.hairline, width: 0.5),
+                        top: BorderSide(
+                          color: look.hairline,
+                          width: cssThinBorder,
+                        ),
                       ),
                     ),
               child: Row(
                 children: [
-                  Text(rows[i].$1, style: DText.s15w400.tint(look.dim)),
+                  CssText(rows[i].$1, style: DText.s15w400.tint(look.dim)),
                   const SizedBox(width: DSpace.s12),
                   Expanded(
                     child: Align(

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
-import '../../text.dart';
+import '../../css.dart';
+import '../../text.dart' hide CssText, CssLine, CssRun;
 import '../../widgets/me_icons.dart';
 import '../../widgets/me_settings.dart';
 import '../../widgets/tab_bar.dart';
@@ -191,7 +192,7 @@ class _RingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text.rich(
+                    CssText.rich(
                       TextSpan(
                         text: data.ringName,
                         children: [
@@ -217,7 +218,7 @@ class _RingCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Flexible(
-                          child: Text(
+                          child: CssText(
                             data.status,
                             style: DText.s13w400.tint(look.dim),
                           ),
@@ -231,12 +232,15 @@ class _RingCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  CssText(
                     '${data.battery}%',
                     style: DText.s20w600.numeric.tint(look.ink),
                   ),
                   const SizedBox(height: 2),
-                  Text(data.batteryLeft, style: DText.s12w400.tint(look.faint)),
+                  CssText(
+                    data.batteryLeft,
+                    style: DText.s12w400.tint(look.faint),
+                  ),
                 ],
               ),
             ],

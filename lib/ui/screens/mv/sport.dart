@@ -90,7 +90,7 @@ class SportView extends StatelessWidget {
                         padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
                         child: Semantics(
                           header: true,
-                          child: Text(
+                          child: CssText(
                             data.date,
                             maxLines: 1,
                             style: mvEm(DText.s15w700h26, 0.01).tint(k.ink),
@@ -133,7 +133,7 @@ class SportView extends StatelessWidget {
                       ],
                       Padding(
                         padding: EdgeInsets.fromLTRB(4, 12, 4, 0),
-                        child: Text(
+                        child: CssText(
                           '最近の運動',
                           style: DText.s17w700h22.tint(k.ink),
                         ),
@@ -163,7 +163,7 @@ class SportView extends StatelessWidget {
                             ),
                             SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: CssText(
                                 '消費カロリーは推定値です。',
                                 style: DText.s12w400h18.tint(k.dim),
                               ),
@@ -218,9 +218,12 @@ class _FeatureCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(caption, style: DText.s13w600h18.tint(k.cardCaption)),
+                  CssText(caption, style: DText.s13w600h18.tint(k.cardCaption)),
                   SizedBox(height: 4),
-                  Text(title, style: DText.s20w700h28.tint(DColors.cFFFFFFFF)),
+                  CssText(
+                    title,
+                    style: DText.s20w700h28.tint(DColors.cFFFFFFFF),
+                  ),
                 ],
               ),
             ),
@@ -268,12 +271,12 @@ class _CycleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  CssText(
                     cycle.label,
                     style: DText.s12w600h16.tint(DFColors.cFFA63D55),
                   ),
                   const SizedBox(height: 2),
-                  Text(cycle.text, style: DText.s14w400h21.tint(k.ink)),
+                  CssText(cycle.text, style: DText.s14w400h21.tint(k.ink)),
                 ],
               ),
             ),
@@ -293,24 +296,27 @@ class _WalkArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = MvLook.of(context);
-    return SizedBox(
-      height: 28,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < 8; i++) ...[
-            if (i > 0) SizedBox(width: 3),
-            Container(
-              width: 5,
-              height: i.isEven ? 28 : 12,
-              decoration: BoxDecoration(
-                color: i.isEven ? k.artFast : k.artSlow,
-                borderRadius: BorderRadius.circular(DRadius.r2_5),
+    // Centred at a half px; Chromium paints the bars on whole px.
+    return CssSnap(
+      child: SizedBox(
+        height: 28,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < 8; i++) ...[
+              if (i > 0) SizedBox(width: 3),
+              Container(
+                width: 5,
+                height: i.isEven ? 28 : 12,
+                decoration: BoxDecoration(
+                  color: i.isEven ? k.artFast : k.artSlow,
+                  borderRadius: BorderRadius.circular(DRadius.r2_5),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -367,7 +373,10 @@ class _RecentList extends StatelessWidget {
                               ? null
                               : BoxDecoration(
                                   border: Border(
-                                    top: BorderSide(color: k.line, width: 0.5),
+                                    top: BorderSide(
+                                      color: k.line,
+                                      width: cssThinBorder,
+                                    ),
                                   ),
                                 ),
                           child: Row(
@@ -377,7 +386,7 @@ class _RecentList extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text.rich(
+                                    CssText.rich(
                                       TextSpan(
                                         text: r.title,
                                         children: [
@@ -399,7 +408,7 @@ class _RecentList extends StatelessWidget {
                                       style: DText.s16w600h22.tint(k.ink),
                                     ),
                                     SizedBox(height: 2),
-                                    Text(
+                                    CssText(
                                       r.when,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -411,7 +420,7 @@ class _RecentList extends StatelessWidget {
                               SizedBox(width: 8),
                               SizedBox(
                                 width: 84,
-                                child: Text(
+                                child: CssText(
                                   '約 ${r.kcal} kcal',
                                   textAlign: TextAlign.right,
                                   maxLines: 1,
@@ -509,7 +518,7 @@ class _SportListViewState extends State<SportListView> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(n, maxLines: 1, style: DText.s14w400.tint(k.ink)),
+                CssText(n, maxLines: 1, style: DText.s14w400.tint(k.ink)),
               ],
             ),
           ),
@@ -523,9 +532,9 @@ class _SportListViewState extends State<SportListView> {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(child: Text(text, style: DText.s13w600h18.tint(k.dim))),
+        Expanded(child: CssText(text, style: DText.s13w600h18.tint(k.dim))),
         if (trailing != null)
-          Text(trailing, style: mvNum(DText.s12w400).tint(k.dim)),
+          CssText(trailing, style: mvNum(DText.s12w400).tint(k.dim)),
       ],
     ),
   );
@@ -561,7 +570,7 @@ class _SportListViewState extends State<SportListView> {
                       children: [
                         MvIcon(MvIcons.search, size: 18, color: k.dim),
                         SizedBox(width: 8),
-                        Text('種目を探す', style: DText.s15w400.tint(k.dim)),
+                        CssText('種目を探す', style: DText.s15w400.tint(k.dim)),
                       ],
                     ),
                   ),
@@ -598,14 +607,14 @@ class _SportListViewState extends State<SportListView> {
                                         border: Border(
                                           top: BorderSide(
                                             color: k.line,
-                                            width: 0.5,
+                                            width: cssThinBorder,
                                           ),
                                         ),
                                       ),
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: Text(
+                                      child: CssText(
                                         c.name,
                                         style:
                                             (_open == i
@@ -615,7 +624,7 @@ class _SportListViewState extends State<SportListView> {
                                       ),
                                     ),
                                     SizedBox(width: 8),
-                                    Text(
+                                    CssText(
                                       '${c.count}',
                                       style: mvNum(DText.s15w400).tint(k.dim),
                                     ),
@@ -645,7 +654,7 @@ class _SportListViewState extends State<SportListView> {
                 gap,
                 Padding(
                   padding: EdgeInsets.fromLTRB(18, 2, 18, 0),
-                  child: Text(
+                  child: CssText(
                     k.say('種目をタップすると、記録が始まります。', '種目をタップすると、記録が始まるよ。'),
                     style: DText.s12w400h18.tint(k.dim),
                   ),

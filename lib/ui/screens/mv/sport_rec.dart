@@ -4,7 +4,6 @@ import '../../../theme/design_tokens.g.dart';
 import '../../text.dart';
 import '../../widgets/mv_charts.dart';
 import '../../widgets/mv_parts.dart';
-import '../../widgets/sleep_cards.dart' show NumberWithUnits;
 
 /// Live values of an exercise being recorded (design: SportRec).
 class SportLive {
@@ -62,7 +61,7 @@ class SportRecView extends StatelessWidget {
                 SizedBox(width: 6),
               ],
               Flexible(
-                child: Text(
+                child: CssText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -75,12 +74,14 @@ class SportRecView extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: NumberWithUnits(
-              [value, unit],
-              style: DText.s34w600h38.tint(k.ink),
-              unitStyle: DText.s14w500h40.tint(k.dim),
-              unitPadding: EdgeInsets.only(left: 4),
-            ),
+            child: CssLine([
+              CssRun(value, DText.s34w600h38.tint(k.ink).numeric),
+              CssRun(
+                unit,
+                DText.s14w500h40.tint(k.dim),
+                padding: EdgeInsets.only(left: 4),
+              ),
+            ], lineHeight: 38),
           ),
         ],
       ),
@@ -101,7 +102,7 @@ class SportRecView extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     data.sport,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -117,7 +118,7 @@ class SportRecView extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 6),
-                Text('記録中', style: DText.s15w400.tint(k.dim)),
+                CssText('記録中', style: DText.s15w400.tint(k.dim)),
               ],
             ),
           ),
@@ -126,11 +127,11 @@ class SportRecView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('経過時間', style: DText.s15w500.tint(k.dim)),
+                CssText('経過時間', style: DText.s15w500.tint(k.dim)),
                 SizedBox(height: 6),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: CssText(
                     mvClock(elapsed),
                     maxLines: 1,
                     style: DText.s104w600h108.numeric.css.tint(k.ink),
@@ -148,7 +149,7 @@ class SportRecView extends StatelessWidget {
             ],
           ),
           SizedBox(height: 22),
-          Text(
+          CssText(
             k.say(
               '${data.watcher}が心拍を見守っています。\nスマホは、しまっておいて大丈夫です。',
               '${data.watcher}が心拍を見守っているよ。\nスマホは、しまっておいて大丈夫。',
@@ -218,14 +219,14 @@ class SportRecPauseView extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     data.sport,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DText.s15w600.tint(k.ink),
                   ),
                 ),
-                Text.rich(
+                CssText.rich(
                   TextSpan(
                     text: '経過 ',
                     children: [
@@ -256,9 +257,12 @@ class SportRecPauseView extends StatelessWidget {
                   child: MvIcon(MvIcons.pause, size: 40, color: k.primary),
                 ),
                 SizedBox(height: 22),
-                Text('一時停止中', style: mvEm(DText.s32w700h40, 0.02).tint(k.ink)),
+                CssText(
+                  '一時停止中',
+                  style: mvEm(DText.s32w700h40, 0.02).tint(k.ink),
+                ),
                 SizedBox(height: 8),
-                Text(
+                CssText(
                   k.say(
                     '${data.watcher}は心拍を見守ったまま、お待ちしています。',
                     '${data.watcher}は心拍を見守ったまま、待っているよ。',
@@ -287,7 +291,7 @@ class SportRecPauseView extends StatelessWidget {
             onTap: onFinish,
           ),
           SizedBox(height: 14),
-          Text(
+          CssText(
             k.say(
               'ここまでの ${mvClock(elapsed)} が、記録に残ります。',
               'ここまでの ${mvClock(elapsed)} が、記録に残るよ。',
@@ -340,14 +344,16 @@ class SportRecDoneView extends StatelessWidget {
   Widget _value(MvLook k, String label, String value, String unit) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: DText.s12w400h16.tint(k.dim)),
+      CssText(label, style: DText.s12w400h16.tint(k.dim)),
       SizedBox(height: 4),
-      NumberWithUnits(
-        unit.isEmpty ? [value] : [value, unit],
-        style: DText.s22w600h26.tint(k.ink),
-        unitStyle: DText.s12w500h22.tint(k.dim),
-        unitPadding: EdgeInsets.only(left: 3),
-      ),
+      CssLine([
+        CssRun(value, DText.s22w600h26.tint(k.ink).numeric),
+        CssRun(
+          unit,
+          DText.s12w500h22.tint(k.dim),
+          padding: EdgeInsets.only(left: 3),
+        ),
+      ], lineHeight: 26),
     ],
   );
 
@@ -374,12 +380,12 @@ class SportRecDoneView extends StatelessWidget {
               children: [
                 MvDotLabel(d.range, color: DColors.cFFF2662F),
                 SizedBox(height: 6),
-                Text(
+                CssText(
                   k.say('おつかれさまでした', 'おつかれさま'),
                   style: DText.s24w700h33.tint(k.ink),
                 ),
                 SizedBox(height: 6),
-                Text(
+                CssText(
                   k.say(
                     '${d.minutes} 分の${d.sport}を記録しました。',
                     '${d.minutes} 分の${d.sport}を記録したよ。',
@@ -387,7 +393,7 @@ class SportRecDoneView extends StatelessWidget {
                   style: DText.s15w400h22.tint(k.dim),
                 ),
                 SizedBox(height: 16),
-                Container(height: 0.5, color: k.line),
+                CssBar(height: 0.5, color: k.line),
                 SizedBox(height: 16),
                 Row(
                   children: [
@@ -433,7 +439,7 @@ class SportRecDoneView extends StatelessWidget {
                 MvIcon(MvIcons.check, size: 16, color: DColors.cFFF2662F),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     k.say('この記録は「最近の運動」に入りました。', 'この記録は「最近の運動」に入れておいたよ。'),
                     style: DText.s13w400h18.tint(k.dim),
                   ),

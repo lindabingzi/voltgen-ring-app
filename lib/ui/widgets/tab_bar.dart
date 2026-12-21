@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../icons.dart';
 
 enum VTab { home, sleep, move, me }
@@ -48,7 +49,7 @@ class VTabBar extends StatelessWidget {
         border: Border(
           top: BorderSide(
             color: female ? DFColors.cFFEFE3DE : DColors.cFFE8E8ED,
-            width: 0.5,
+            width: cssHairline,
           ),
         ),
       ),
@@ -80,7 +81,7 @@ class VTabBar extends StatelessWidget {
                                     : DColors.cFFA1A1A6),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        CssText(
                           label,
                           maxLines: 1,
                           style:

@@ -2,7 +2,7 @@
  "OnbLogin": {
   "title": "1a ログイン",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -11,7 +11,7 @@
  "SignupMail": {
   "title": "1b メールアドレスで続ける",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -20,7 +20,7 @@
  "SignupMailCode": {
   "title": "1c メールの確認コード",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -29,7 +29,7 @@
  "SignupPhone": {
   "title": "1b 電話番号で続ける",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -38,7 +38,7 @@
  "SignupPhoneCode": {
   "title": "1c SMS の確認コード",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -47,7 +47,7 @@
  "WelcomeBack": {
   "title": "1d おかえりなさい（再ログイン）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -56,7 +56,7 @@
  "RingNameHas": {
   "title": "5b 名前の確認（再ログイン・名前あり）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -65,7 +65,7 @@
  "RingNameNone": {
   "title": "5b 名前の確認（再ログイン・名前なし）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -73,7 +73,7 @@
  "FRingNameHas": {
   "title": "5b 名前の確認（再ログイン・名前あり）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -81,7 +81,7 @@
  "FRingNameNone": {
   "title": "5b 名前の確認（再ログイン・名前なし）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -89,7 +89,7 @@
  "RelaxStart": {
   "title": "リラックスの時間 1 はじめる",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -98,7 +98,7 @@
  "RelaxSession": {
   "title": "リラックスの時間 2 セッション（光の粒）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -107,7 +107,7 @@
  "RelaxResult": {
   "title": "リラックスの時間 3 結果",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -116,7 +116,7 @@
  "KirokuWeek": {
   "title": "睡眠 ・ 週",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -125,7 +125,7 @@
  "KirokuLow": {
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -133,7 +133,7 @@
  "FKirokuWeek": {
   "title": "睡眠 ・ 週",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -141,7 +141,7 @@
  "FKirokuLow": {
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -149,7 +149,7 @@
  "FRelaxStart": {
   "title": "リラックスの時間 1 はじめる",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -157,7 +157,7 @@
  "FRelaxSession": {
   "title": "リラックスの時間 2 セッション（光の粒）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -165,7 +165,7 @@
  "FRelaxResult": {
   "title": "リラックスの時間 3 結果",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -173,7 +173,7 @@
  "FWelcomeBack": {
   "title": "1d おかえりなさい（再ログイン）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -181,7 +181,7 @@
  "FLogin": {
   "title": "ログイン（マイページから）",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -189,7 +189,7 @@
  "AllData": {
   "title": "すべてのデータ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -198,7 +198,7 @@
  "Cycle": {
   "title": "生理周期",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -207,7 +207,7 @@
  "DataAI": {
   "title": "データと AI 連携",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -216,7 +216,7 @@
  "Detail": {
   "title": "指標の詳細 (心拍)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -225,7 +225,7 @@
  "DetailSteps": {
   "title": "歩数",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -234,7 +234,7 @@
  "FAllData": {
   "title": "すべてのデータ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -242,7 +242,7 @@
  "FDataAI": {
   "title": "データと AI 連携",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -250,7 +250,7 @@
  "FDetail": {
   "title": "指標の詳細 (心拍)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -258,7 +258,7 @@
  "FDetailSteps": {
   "title": "歩数",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -266,7 +266,7 @@
  "FGender": {
   "title": "性別",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -274,7 +274,7 @@
  "FHeartRate": {
   "title": "心拍の間隔",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -282,7 +282,7 @@
  "FHelp": {
   "title": "つながらないとき",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -290,7 +290,7 @@
  "FIwCheck": {
   "title": "はじめて 1 体力チェック",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -298,7 +298,7 @@
  "FIwCheckDone": {
   "title": "はじめて 3 目安が決まる",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -306,7 +306,7 @@
  "FIwCheckRun": {
   "title": "はじめて 2 計測中",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -314,7 +314,7 @@
  "FIwCountdown": {
   "title": "1 カウントダウン (5 秒)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -322,7 +322,7 @@
  "FIwFast": {
   "title": "2 速歩き (黒)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -330,7 +330,7 @@
  "FIwIntro": {
   "title": "説明",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -338,7 +338,7 @@
  "FIwPause": {
   "title": "一時停止",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -346,7 +346,7 @@
  "FIwSlow": {
   "title": "3 ゆっくり (白)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -354,7 +354,7 @@
  "FIwSummary": {
   "title": "4 記録",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -362,7 +362,7 @@
  "FKiroku": {
   "title": "睡眠",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -370,7 +370,7 @@
  "FKirokuMonth": {
   "title": "睡眠 ・ カレンダー",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -378,7 +378,7 @@
  "FKirokuNone": {
   "title": "睡眠 ・ 記録なし",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -386,7 +386,7 @@
  "FLockNotify": {
   "title": "通知 (ロック画面)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -394,7 +394,7 @@
  "FMe": {
   "title": "マイページ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -402,7 +402,7 @@
  "FMonitoring": {
   "title": "健康モニタリング",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -410,7 +410,7 @@
  "FNotifySettings": {
   "title": "通知",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -418,7 +418,7 @@
  "FOnb2": {
   "title": "3 Bluetooth",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -426,7 +426,7 @@
  "FOnb3": {
   "title": "4 探す",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -434,7 +434,7 @@
  "FOnb4": {
   "title": "5 選ぶ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -442,7 +442,7 @@
  "FOnb5": {
   "title": "7 記録を保存",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -450,7 +450,7 @@
  "FOnb6": {
   "title": "8 完了",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -458,7 +458,7 @@
  "FOnbName": {
   "title": "6 名前をつける",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -466,7 +466,7 @@
  "FRing": {
   "title": "指輪",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -474,7 +474,7 @@
  "FSport": {
   "title": "運動＆休憩",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -483,7 +483,7 @@
  "FSportList": {
   "title": "1 運動をえらぶ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -491,7 +491,7 @@
  "FSportRec": {
   "title": "2 記録中 (例: 筋力トレーニング)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -499,7 +499,7 @@
  "FSportRecDone": {
   "title": "3 記録 (運動)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -507,7 +507,7 @@
  "FSportRecPause": {
   "title": "一時停止 (運動)",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -515,7 +515,7 @@
  "FToday": {
   "title": "ホーム",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -524,7 +524,7 @@
  "FTodayFirst": {
   "title": "ホーム ・ 初日",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -532,7 +532,7 @@
  "FTodayLow": {
   "title": "ホーム ・ 電池少なめ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -540,7 +540,7 @@
  "FTodayNone": {
   "title": "ホーム ・ きのうの記録なし",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -548,7 +548,7 @@
  "FTodayOff": {
   "title": "ホーム ・ 未接続",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -556,7 +556,7 @@
  "FTodaySync": {
   "title": "ホーム ・ 同期中",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -564,7 +564,7 @@
  "FWeekly": {
   "title": "今週のまとめ",
   "gender": "female",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -572,7 +572,7 @@
  "Gender": {
   "title": "性別",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -581,7 +581,7 @@
  "HeartRate": {
   "title": "心拍の間隔",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -590,7 +590,7 @@
  "Help": {
   "title": "つながらないとき",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -599,7 +599,7 @@
  "IwCheck": {
   "title": "はじめて 1 体力チェック",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -607,7 +607,7 @@
  "IwCheckDone": {
   "title": "はじめて 3 目安が決まる",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -615,7 +615,7 @@
  "IwCheckRun": {
   "title": "はじめて 2 計測中",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -623,7 +623,7 @@
  "IwCountdown": {
   "title": "1 カウントダウン (5 秒)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -632,7 +632,7 @@
  "IwFast": {
   "title": "2 速歩き (黒)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -641,7 +641,7 @@
  "IwIntro": {
   "title": "説明",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -650,7 +650,7 @@
  "IwPause": {
   "title": "一時停止",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -659,7 +659,7 @@
  "IwSlow": {
   "title": "3 ゆっくり (白)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -668,7 +668,7 @@
  "IwSummary": {
   "title": "4 記録",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -677,7 +677,7 @@
  "Kiroku": {
   "title": "睡眠",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -686,7 +686,7 @@
  "KirokuMonth": {
   "title": "睡眠 ・ カレンダー",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -695,7 +695,7 @@
  "KirokuNone": {
   "title": "睡眠 ・ 記録なし",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -704,7 +704,7 @@
  "LockNotify": {
   "title": "通知 (ロック画面)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -712,7 +712,7 @@
  "Login": {
   "title": "ログイン（マイページから）",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -721,7 +721,7 @@
  "Main": {
   "title": "1 ようこそ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -730,7 +730,7 @@
  "Me": {
   "title": "マイページ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -739,7 +739,7 @@
  "Monitoring": {
   "title": "健康モニタリング",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -748,7 +748,7 @@
  "NotifySettings": {
   "title": "通知",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -757,7 +757,7 @@
  "Onb2": {
   "title": "3 Bluetooth",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -766,7 +766,7 @@
  "Onb3": {
   "title": "4 探す",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -775,7 +775,7 @@
  "Onb4": {
   "title": "5 選ぶ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -784,7 +784,7 @@
  "Onb5": {
   "title": "7 記録を保存",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -793,7 +793,7 @@
  "Onb6": {
   "title": "8 完了",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -802,7 +802,7 @@
  "OnbGender": {
   "title": "2 性別",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -811,7 +811,7 @@
  "OnbName": {
   "title": "6 名前をつける",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -820,7 +820,7 @@
  "Ring": {
   "title": "指輪",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -829,7 +829,7 @@
  "Sport": {
   "title": "運動＆休憩",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -838,7 +838,7 @@
  "SportList": {
   "title": "1 運動をえらぶ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -847,7 +847,7 @@
  "SportRec": {
   "title": "2 記録中 (例: 筋力トレーニング)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -856,7 +856,7 @@
  "SportRecDone": {
   "title": "3 記録 (運動)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -865,7 +865,7 @@
  "SportRecPause": {
   "title": "一時停止 (運動)",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -874,7 +874,7 @@
  "Today": {
   "title": "ホーム",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -883,7 +883,7 @@
  "TodayFirst": {
   "title": "ホーム ・ 初日",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -892,7 +892,7 @@
  "TodayLow": {
   "title": "ホーム ・ 電池少なめ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated"
@@ -900,7 +900,7 @@
  "TodayNone": {
   "title": "ホーム ・ きのうの記録なし",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -909,7 +909,7 @@
  "TodayOff": {
   "title": "ホーム ・ 未接続",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -918,7 +918,7 @@
  "TodaySync": {
   "title": "ホーム ・ 同期中",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",
@@ -927,7 +927,7 @@
  "Weekly": {
   "title": "今週のまとめ",
   "gender": "shared",
-  "threshold": 0.03,
+  "threshold": 0.01,
   "data": "fixture",
   "device": false,
   "status": "gated",

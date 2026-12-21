@@ -5,7 +5,17 @@
   "title": "1a ログイン",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 170,
+    "y": 62,
+    "w": 202,
+    "h": 32,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "SignupMail",
@@ -13,7 +23,9 @@
   "title": "1b メールアドレスで続ける",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SignupMailCode",
@@ -21,7 +33,17 @@
   "title": "1c メールの確認コード",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 59,
+    "y": 780,
+    "w": 271,
+    "h": 36,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "SignupPhone",
@@ -29,7 +51,9 @@
   "title": "1b 電話番号で続ける",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SignupPhoneCode",
@@ -37,7 +61,17 @@
   "title": "1c SMS の確認コード",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 59,
+    "y": 780,
+    "w": 271,
+    "h": 36,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "WelcomeBack",
@@ -45,7 +79,24 @@
   "title": "1d おかえりなさい（再ログイン）",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 22,
+    "y": 712,
+    "w": 171,
+    "h": 36,
+    "why": "プロトタイプ用"
+   },
+   {
+    "x": 197,
+    "y": 712,
+    "w": 171,
+    "h": 36,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "RingNameHas",
@@ -53,7 +104,9 @@
   "title": "5b 名前の確認（再ログイン・名前あり）",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "RingNameNone",
@@ -61,7 +114,9 @@
   "title": "5b 名前の確認（再ログイン・名前なし）",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRingNameHas",
@@ -69,7 +124,9 @@
   "title": "5b 名前の確認（再ログイン・名前あり）",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRingNameNone",
@@ -77,7 +134,9 @@
   "title": "5b 名前の確認（再ログイン・名前なし）",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "RelaxStart",
@@ -85,7 +144,9 @@
   "title": "リラックスの時間 1 はじめる",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "RelaxSession",
@@ -93,7 +154,9 @@
   "title": "リラックスの時間 2 セッション（光の粒）",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "RelaxResult",
@@ -101,7 +164,9 @@
   "title": "リラックスの時間 3 結果",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "KirokuWeek",
@@ -109,7 +174,9 @@
   "title": "睡眠 ・ 週",
   "w": 390,
   "h": 1380,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "KirokuLow",
@@ -117,7 +184,9 @@
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
   "w": 390,
   "h": 1720,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FKirokuWeek",
@@ -125,7 +194,9 @@
   "title": "睡眠 ・ 週",
   "w": 390,
   "h": 1400,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FKirokuLow",
@@ -133,7 +204,9 @@
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
   "w": 390,
   "h": 1760,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRelaxStart",
@@ -141,7 +214,9 @@
   "title": "リラックスの時間 1 はじめる",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRelaxSession",
@@ -149,7 +224,9 @@
   "title": "リラックスの時間 2 セッション（光の粒）",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRelaxResult",
@@ -157,7 +234,9 @@
   "title": "リラックスの時間 3 結果",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FWelcomeBack",
@@ -165,7 +244,24 @@
   "title": "1d おかえりなさい（再ログイン）",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 22,
+    "y": 712,
+    "w": 171,
+    "h": 36,
+    "why": "プロトタイプ用"
+   },
+   {
+    "x": 197,
+    "y": 712,
+    "w": 171,
+    "h": 36,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "FLogin",
@@ -173,7 +269,17 @@
   "title": "ログイン（マイページから）",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 170,
+    "y": 62,
+    "w": 202,
+    "h": 32,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "AllData",
@@ -181,7 +287,9 @@
   "title": "すべてのデータ",
   "w": 390,
   "h": 1060,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Cycle",
@@ -189,7 +297,9 @@
   "title": "生理周期",
   "w": 390,
   "h": 1850,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "DataAI",
@@ -197,7 +307,9 @@
   "title": "データと AI 連携",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Detail",
@@ -205,7 +317,9 @@
   "title": "指標の詳細 (心拍)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "DetailSteps",
@@ -213,7 +327,9 @@
   "title": "歩数",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FAllData",
@@ -221,7 +337,9 @@
   "title": "すべてのデータ",
   "w": 390,
   "h": 992,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FDataAI",
@@ -229,7 +347,9 @@
   "title": "データと AI 連携",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FDetail",
@@ -237,7 +357,9 @@
   "title": "指標の詳細 (心拍)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FDetailSteps",
@@ -245,7 +367,9 @@
   "title": "歩数",
   "w": 390,
   "h": 851,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FGender",
@@ -253,7 +377,9 @@
   "title": "性別",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FHeartRate",
@@ -261,7 +387,9 @@
   "title": "心拍の間隔",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FHelp",
@@ -269,7 +397,9 @@
   "title": "つながらないとき",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwCheck",
@@ -277,7 +407,9 @@
   "title": "はじめて 1 体力チェック",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwCheckDone",
@@ -285,7 +417,9 @@
   "title": "はじめて 3 目安が決まる",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwCheckRun",
@@ -293,7 +427,9 @@
   "title": "はじめて 2 計測中",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwCountdown",
@@ -301,7 +437,9 @@
   "title": "1 カウントダウン (5 秒)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwFast",
@@ -309,7 +447,9 @@
   "title": "2 速歩き (黒)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwIntro",
@@ -317,7 +457,9 @@
   "title": "説明",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwPause",
@@ -325,7 +467,9 @@
   "title": "一時停止",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwSlow",
@@ -333,7 +477,9 @@
   "title": "3 ゆっくり (白)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FIwSummary",
@@ -341,7 +487,9 @@
   "title": "4 記録",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FKiroku",
@@ -349,7 +497,9 @@
   "title": "睡眠",
   "w": 390,
   "h": 1666,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FKirokuMonth",
@@ -357,7 +507,9 @@
   "title": "睡眠 ・ カレンダー",
   "w": 390,
   "h": 903,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FKirokuNone",
@@ -365,7 +517,9 @@
   "title": "睡眠 ・ 記録なし",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FLockNotify",
@@ -373,7 +527,9 @@
   "title": "通知 (ロック画面)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FMe",
@@ -381,7 +537,9 @@
   "title": "マイページ",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FMonitoring",
@@ -389,7 +547,9 @@
   "title": "健康モニタリング",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FNotifySettings",
@@ -397,7 +557,9 @@
   "title": "通知",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnb2",
@@ -405,7 +567,9 @@
   "title": "3 Bluetooth",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnb3",
@@ -413,7 +577,9 @@
   "title": "4 探す",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnb4",
@@ -421,7 +587,9 @@
   "title": "5 選ぶ",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnb5",
@@ -429,7 +597,9 @@
   "title": "7 記録を保存",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnb6",
@@ -437,7 +607,9 @@
   "title": "8 完了",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FOnbName",
@@ -445,7 +617,9 @@
   "title": "6 名前をつける",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FRing",
@@ -453,7 +627,9 @@
   "title": "指輪",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FSport",
@@ -461,7 +637,9 @@
   "title": "運動＆休憩",
   "w": 390,
   "h": 1156,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FSportList",
@@ -469,7 +647,9 @@
   "title": "1 運動をえらぶ",
   "w": 390,
   "h": 1308,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FSportRec",
@@ -477,7 +657,9 @@
   "title": "2 記録中 (例: 筋力トレーニング)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FSportRecDone",
@@ -485,7 +667,9 @@
   "title": "3 記録 (運動)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FSportRecPause",
@@ -493,7 +677,9 @@
   "title": "一時停止 (運動)",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FToday",
@@ -501,7 +687,9 @@
   "title": "ホーム",
   "w": 390,
   "h": 912,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FTodayFirst",
@@ -509,7 +697,9 @@
   "title": "ホーム ・ 初日",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FTodayLow",
@@ -517,7 +707,9 @@
   "title": "ホーム ・ 電池少なめ",
   "w": 390,
   "h": 912,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FTodayNone",
@@ -525,7 +717,9 @@
   "title": "ホーム ・ きのうの記録なし",
   "w": 390,
   "h": 900,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FTodayOff",
@@ -533,7 +727,9 @@
   "title": "ホーム ・ 未接続",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FTodaySync",
@@ -541,7 +737,9 @@
   "title": "ホーム ・ 同期中",
   "w": 390,
   "h": 844,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "FWeekly",
@@ -549,7 +747,9 @@
   "title": "今週のまとめ",
   "w": 390,
   "h": 896,
-  "gender": "female"
+  "gender": "female",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Gender",
@@ -557,7 +757,9 @@
   "title": "性別",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "HeartRate",
@@ -565,7 +767,9 @@
   "title": "心拍の間隔",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Help",
@@ -573,7 +777,9 @@
   "title": "つながらないとき",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwCheck",
@@ -581,7 +787,9 @@
   "title": "はじめて 1 体力チェック",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwCheckDone",
@@ -589,7 +797,9 @@
   "title": "はじめて 3 目安が決まる",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwCheckRun",
@@ -597,7 +807,9 @@
   "title": "はじめて 2 計測中",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwCountdown",
@@ -605,7 +817,9 @@
   "title": "1 カウントダウン (5 秒)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwFast",
@@ -613,7 +827,9 @@
   "title": "2 速歩き (黒)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwIntro",
@@ -621,7 +837,9 @@
   "title": "説明",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwPause",
@@ -629,7 +847,9 @@
   "title": "一時停止",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwSlow",
@@ -637,7 +857,9 @@
   "title": "3 ゆっくり (白)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "IwSummary",
@@ -645,7 +867,9 @@
   "title": "4 記録",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Kiroku",
@@ -653,7 +877,9 @@
   "title": "睡眠",
   "w": 390,
   "h": 1558,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "KirokuMonth",
@@ -661,7 +887,9 @@
   "title": "睡眠 ・ カレンダー",
   "w": 390,
   "h": 903,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "KirokuNone",
@@ -669,7 +897,9 @@
   "title": "睡眠 ・ 記録なし",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "LockNotify",
@@ -677,7 +907,9 @@
   "title": "通知 (ロック画面)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Login",
@@ -685,7 +917,17 @@
   "title": "ログイン（マイページから）",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": [
+   {
+    "x": 170,
+    "y": 62,
+    "w": 202,
+    "h": 32,
+    "why": "プロトタイプ用"
+   }
+  ]
  },
  {
   "name": "Main",
@@ -693,7 +935,9 @@
   "title": "1 ようこそ",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Me",
@@ -701,7 +945,9 @@
   "title": "マイページ",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Monitoring",
@@ -709,7 +955,9 @@
   "title": "健康モニタリング",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "NotifySettings",
@@ -717,7 +965,9 @@
   "title": "通知",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Onb2",
@@ -725,7 +975,9 @@
   "title": "3 Bluetooth",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Onb3",
@@ -733,7 +985,9 @@
   "title": "4 探す",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Onb4",
@@ -741,7 +995,9 @@
   "title": "5 選ぶ",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Onb5",
@@ -749,7 +1005,9 @@
   "title": "7 記録を保存",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Onb6",
@@ -757,7 +1015,9 @@
   "title": "8 完了",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "OnbGender",
@@ -765,7 +1025,9 @@
   "title": "2 性別",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "OnbName",
@@ -773,7 +1035,9 @@
   "title": "6 名前をつける",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Ring",
@@ -781,7 +1045,9 @@
   "title": "指輪",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Sport",
@@ -789,7 +1055,9 @@
   "title": "運動＆休憩",
   "w": 390,
   "h": 1160,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SportList",
@@ -797,7 +1065,9 @@
   "title": "1 運動をえらぶ",
   "w": 390,
   "h": 1308,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SportRec",
@@ -805,7 +1075,9 @@
   "title": "2 記録中 (例: 筋力トレーニング)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SportRecDone",
@@ -813,7 +1085,9 @@
   "title": "3 記録 (運動)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "SportRecPause",
@@ -821,7 +1095,9 @@
   "title": "一時停止 (運動)",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Today",
@@ -829,7 +1105,9 @@
   "title": "ホーム",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "TodayFirst",
@@ -837,7 +1115,9 @@
   "title": "ホーム ・ 初日",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "TodayLow",
@@ -845,7 +1125,9 @@
   "title": "ホーム ・ 電池少なめ",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "TodayNone",
@@ -853,7 +1135,9 @@
   "title": "ホーム ・ きのうの記録なし",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "TodayOff",
@@ -861,7 +1145,9 @@
   "title": "ホーム ・ 未接続",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "TodaySync",
@@ -869,7 +1155,9 @@
   "title": "ホーム ・ 同期中",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  },
  {
   "name": "Weekly",
@@ -877,6 +1165,8 @@
   "title": "今週のまとめ",
   "w": 390,
   "h": 844,
-  "gender": "shared"
+  "gender": "shared",
+  "scale": 3,
+  "ignore": []
  }
 ]

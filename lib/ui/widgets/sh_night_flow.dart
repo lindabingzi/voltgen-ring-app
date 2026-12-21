@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
-import '../text.dart';
+import '../css.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_look.dart';
 import 'sleep_cards.dart';
 
@@ -95,8 +96,10 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(child: Text('ひと晩の流れ', style: DText.s13w600.tint(k.sub))),
-              Text('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
+              Expanded(
+                child: CssText('ひと晩の流れ', style: DText.s13w600.tint(k.sub)),
+              ),
+              CssText('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
             ],
           ),
           const SizedBox(height: 10),
@@ -114,38 +117,49 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  // The range sits at the right edge (CSS margin-left:
+                  // auto); both sides shrink only when the text is large.
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Flexible(
-                        child: Text(
-                          stageNames[s.stage]!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DText.s15w600.tint(k.ink),
+                        flex: 3,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Flexible(
+                              child: CssText(
+                                stageNames[s.stage]!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DText.s15w600.tint(k.ink),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            NumberWithUnits(
+                              ['${s.minutes}', '分'],
+                              style: DText.s34w600h40.tint(k.ink),
+                              unitStyle: DText.s14w500h40.tint(k.unit),
+                              unitPadding: const EdgeInsets.only(left: 3),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      NumberWithUnits(
-                        ['${s.minutes}', '分'],
-                        style: DText.s34w600h40.tint(k.ink),
-                        unitStyle: DText.s14w500h40.tint(k.unit),
-                        unitPadding: const EdgeInsets.only(left: 3),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '${_clock(widget.bedMinute, s.start)} – '
-                              '${_clock(widget.bedMinute, s.start + s.minutes)}',
-                              style: DText.s13w400.numeric.copyWith(
-                                letterSpacing: 0.26,
-                                color: k.sub,
-                              ),
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: CssText(
+                            '${_clock(widget.bedMinute, s.start)} – '
+                            '${_clock(widget.bedMinute, s.start + s.minutes)}',
+                            style: DText.s13w400.numeric.copyWith(
+                              letterSpacing: 0.26,
+                              color: k.sub,
                             ),
                           ),
                         ),
@@ -186,7 +200,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                             height: 30,
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(t, style: lane.tint(c)),
+                              child: CssText(t, style: lane.tint(c)),
                             ),
                           ),
                       ],
@@ -239,19 +253,19 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                   children: [
                     Positioned(
                       left: 0,
-                      child: Text(_clock(widget.bedMinute, 0), style: axis),
+                      child: CssText(_clock(widget.bedMinute, 0), style: axis),
                     ),
                     for (final (t, f) in ticks)
                       Positioned(
                         left: c.maxWidth * f,
                         child: FractionalTranslation(
                           translation: const Offset(-0.5, 0),
-                          child: Text(t, style: axis),
+                          child: CssText(t, style: axis),
                         ),
                       ),
                     Positioned(
                       right: 0,
-                      child: Text(
+                      child: CssText(
                         _clock(widget.bedMinute, widget.total),
                         style: axis,
                       ),

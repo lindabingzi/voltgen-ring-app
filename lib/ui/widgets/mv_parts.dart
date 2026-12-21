@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'v_page.dart';
 
 /// Icons of the 運動＆休憩 screens, copied from design/baseline.
 abstract final class MvIcons {
@@ -322,7 +323,7 @@ class MvNavBar extends StatelessWidget {
         MvRoundButton(onTap: onBack, close: close, label: close ? '閉じる' : '戻る'),
         if (title != null) ...[
           Expanded(
-            child: Text(
+            child: CssText(
               title!,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -393,7 +394,7 @@ class MvButton extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(
+                child: CssText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -467,7 +468,10 @@ class MvDotLabel extends StatelessWidget {
       ),
       const SizedBox(width: 6),
       Flexible(
-        child: Text(label, style: DText.s13w600.tint(MvLook.of(context).dim)),
+        child: CssText(
+          label,
+          style: DText.s13w600.tint(MvLook.of(context).dim),
+        ),
       ),
     ],
   );
@@ -523,10 +527,7 @@ class MvText extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DefaultTextStyle.merge(
-    style: const TextStyle(letterSpacing: 0),
-    child: child,
-  );
+  Widget build(BuildContext context) => VPage(child: child);
 }
 
 /// m:ss
@@ -599,3 +600,13 @@ class MvStopwatchState extends State<MvStopwatch>
   @override
   Widget build(BuildContext context) => widget.builder(context, this);
 }
+
+/// Columns split by the prototype's `border-left: 0.5px` (drawn and laid
+/// out 1px wide by Chromium). The border sits outside the flex: 1 columns,
+/// as CSS gives every column the same content width.
+List<Widget> mvDivided(MvLook k, List<Widget> columns) => [
+  for (final (i, c) in columns.indexed) ...[
+    if (i > 0) CssBar(width: cssThinBorder, color: k.line),
+    c,
+  ],
+];

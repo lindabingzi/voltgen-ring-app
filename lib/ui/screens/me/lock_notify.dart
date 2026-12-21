@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
-import '../../text.dart';
+import '../../css.dart';
+import '../../text.dart' hide CssText, CssLine, CssRun;
 import '../../widgets/me_icons.dart';
 import '../../widgets/me_settings.dart';
 
@@ -81,18 +82,21 @@ class LockNotifyView extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: CssText(
                           'VOLTGEN',
                           style: DText.s12w600.tint(_meta),
                         ),
                       ),
-                      Text(n.when, style: DText.s12w400.tint(_meta)),
+                      CssText(n.when, style: DText.s12w400.tint(_meta)),
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(n.title, style: DText.s15w600.tint(DColors.cFFF5F5F7)),
+                  CssText(
+                    n.title,
+                    style: DText.s15w600.tint(DColors.cFFF5F5F7),
+                  ),
                   const SizedBox(height: 2),
-                  Text(
+                  CssText(
                     n.body,
                     style: DText.s14w400h20.tint(
                       female ? DColors.cFFF5F5F7 : DColors.cFFF2F2F7,
@@ -125,7 +129,7 @@ class LockNotifyView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            CssText(
               data.date,
               textAlign: TextAlign.center,
               style: DText.s17w500.tint(
@@ -133,7 +137,7 @@ class LockNotifyView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            CssText(
               data.time,
               textAlign: TextAlign.center,
               maxLines: 1,
