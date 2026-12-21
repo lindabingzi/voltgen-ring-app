@@ -195,18 +195,23 @@ class PeriodSwitch extends StatelessWidget {
 class NightHeroCard extends StatelessWidget {
   const NightHeroCard({
     super.key,
-    required this.range,
+    this.label = '睡眠時間',
+    this.range,
     required this.hours,
     required this.minutes,
+    this.scoreLabel = '睡眠スコア',
     required this.score,
-    required this.shares,
+    this.shares,
     required this.line,
   });
-  final String range, line;
+  final String label, scoreLabel, line;
+
+  /// Bed and wake time, shown right of the label.
+  final String? range;
   final int hours, minutes, score;
 
-  /// Percent of the night in deep, light, REM and awake.
-  final List<int> shares;
+  /// Percent of the night in deep, light, REM and awake; no bar when null.
+  final List<int>? shares;
 
   static const _barColors = [
     DColors.cFF6E6AF0,
@@ -257,17 +262,18 @@ class NightHeroCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '睡眠時間',
+                      label,
                       style: DText.s13w600.tint(DColors.cFFC7C7CC),
                     ),
                   ),
-                  Text(
-                    range,
-                    style: DText.s13w400.numeric.copyWith(
-                      letterSpacing: 0.26,
-                      color: DColors.cFFC7C7CC,
+                  if (range != null)
+                    Text(
+                      range!,
+                      style: DText.s13w400.numeric.copyWith(
+                        letterSpacing: 0.26,
+                        color: DColors.cFFC7C7CC,
+                      ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -291,7 +297,7 @@ class NightHeroCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '睡眠スコア',
+                        scoreLabel,
                         style: DText.s13w600.tint(DColors.cFFFFFFFF),
                       ),
                       const SizedBox(width: 6),
@@ -303,34 +309,38 @@ class NightHeroCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-              ExcludeSemantics(
-                child: SizedBox(
-                  height: 6,
-                  child: LayoutBuilder(
-                    builder: (context, c) {
-                      // CSS: percentage widths plus 3 px gaps overflow the
-                      // row, so flex-shrink takes the gaps from each part in
-                      // proportion to its width.
-                      final room = c.maxWidth - 3 * (shares.length - 1);
-                      return Row(
-                        children: [
-                          for (final (i, p) in shares.indexed) ...[
-                            if (i > 0) const SizedBox(width: 3),
-                            Container(
-                              width: room * p / 100,
-                              decoration: BoxDecoration(
-                                color: _barColors[i],
-                                borderRadius: BorderRadius.circular(DRadius.r2),
+              if (shares case final shares?) ...[
+                const SizedBox(height: 22),
+                ExcludeSemantics(
+                  child: SizedBox(
+                    height: 6,
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        // CSS: percentage widths plus 3 px gaps overflow the
+                        // row, so flex-shrink takes the gaps from each part in
+                        // proportion to its width.
+                        final room = c.maxWidth - 3 * (shares.length - 1);
+                        return Row(
+                          children: [
+                            for (final (i, p) in shares.indexed) ...[
+                              if (i > 0) const SizedBox(width: 3),
+                              Container(
+                                width: room * p / 100,
+                                decoration: BoxDecoration(
+                                  color: _barColors[i],
+                                  borderRadius: BorderRadius.circular(
+                                    DRadius.r2,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
+              ],
               const SizedBox(height: 14),
               Text(line, style: DText.s15w400h23.css.tint(DColors.cFFEDEDF0)),
             ],
