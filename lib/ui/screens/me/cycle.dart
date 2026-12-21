@@ -25,6 +25,7 @@ class CycleData {
     required this.periodLength,
     this.hideOnHome = false,
     this.lockOnOpen = false,
+    this.spottedDays = const {},
   });
 
   /// 生理のあと
@@ -42,6 +43,9 @@ class CycleData {
   final List<double> phaseOpacity;
   final DateTime today;
   final Set<DateTime> periodDays, predictedDays;
+
+  /// Days of light bleeding (少量の出血): a record only, not a period.
+  final Set<DateTime> spottedDays;
   final int cycleLength, periodLength;
   final bool hideOnHome, lockOnOpen;
 }
@@ -52,6 +56,7 @@ class CycleView extends StatefulWidget {
     required this.data,
     this.onBack,
     this.onPeriodToday,
+    this.onDay,
     this.onChanged,
   });
   final CycleData data;
@@ -59,6 +64,10 @@ class CycleView extends StatefulWidget {
 
   /// 今日、生理がきた
   final ValueChanged<DateTime>? onPeriodToday;
+
+  /// A past day or today was tapped and set to [mark] (a day ahead cannot
+  /// be recorded).
+  final void Function(DateTime day, CycleMark mark)? onDay;
 
   /// A setting changed: cycleLength / periodLength (int), hideOnHome /
   /// lockOnOpen (bool).
@@ -78,6 +87,28 @@ class _CycleViewState extends State<CycleView> {
   late bool _hide = widget.data.hideOnHome;
   late bool _lock = widget.data.lockOnOpen;
   late final Set<DateTime> _periodDays = {...widget.data.periodDays};
+  late final Set<DateTime> _spotted = {...widget.data.spottedDays};
+
+  Future<void> _pickDay(DateTime day) async {
+    final now = _periodDays.contains(day)
+        ? CycleMark.period
+        : _spotted.contains(day)
+        ? CycleMark.spotting
+        : CycleMark.none;
+    final mark = await showModalBottomSheet<CycleMark>(
+      context: context,
+      backgroundColor: DColors.c00000000,
+      builder: (_) => _DaySheet(day: day, current: now),
+    );
+    if (mark == null || mark == now || !mounted) return;
+    setState(() {
+      _periodDays.remove(day);
+      _spotted.remove(day);
+      if (mark == CycleMark.period) _periodDays.add(day);
+      if (mark == CycleMark.spotting) _spotted.add(day);
+    });
+    widget.onDay?.call(day, mark);
+  }
 
   void _set(String key, Object v, VoidCallback f) {
     setState(f);
@@ -98,8 +129,10 @@ class _CycleViewState extends State<CycleView> {
           month: _month,
           today: d.today,
           periodDays: _periodDays,
+          spottedDays: _spotted,
           predictedDays: d.predictedDays,
           onMonth: (m) => setState(() => _month = m),
+          onDay: widget.onDay == null ? null : _pickDay,
         ),
         MePillButton(
           label: '今日、生理がきた',
@@ -108,7 +141,10 @@ class _CycleViewState extends State<CycleView> {
           style: DText.s16w700,
           onTap: () {
             final t = DateTime(d.today.year, d.today.month, d.today.day);
-            setState(() => _periodDays.add(t));
+            setState(() {
+              _periodDays.add(t);
+              _spotted.remove(t);
+            });
             widget.onPeriodToday?.call(t);
           },
         ),
@@ -302,10 +338,13 @@ class _Calendar extends StatelessWidget {
     required this.periodDays,
     required this.predictedDays,
     required this.onMonth,
+    this.spottedDays = const {},
+    this.onDay,
   });
   final DateTime month, today;
-  final Set<DateTime> periodDays, predictedDays;
+  final Set<DateTime> periodDays, predictedDays, spottedDays;
   final ValueChanged<DateTime> onMonth;
+  final ValueChanged<DateTime>? onDay;
 
   static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -354,7 +393,8 @@ class _Calendar extends StatelessWidget {
     } else if (future) {
       style = style.tint(DColors.cFFA89AA0);
     }
-    return SizedBox(
+    final spotted = !period && spottedDays.contains(date);
+    final cell = SizedBox(
       height: 42,
       child: Center(
         child: Container(
@@ -366,8 +406,38 @@ class _Calendar extends StatelessWidget {
             border: border,
             borderRadius: BorderRadius.circular(DRadius.r17),
           ),
-          child: CssText('$n', maxLines: 1, softWrap: false, style: style),
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              CssText('$n', maxLines: 1, softWrap: false, style: style),
+              // 少量の出血: a small dot under the number.
+              if (spotted)
+                Positioned(
+                  bottom: 3,
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DColors.cFFE5788F,
+                      borderRadius: BorderRadius.circular(DRadius.r2),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
+      ),
+    );
+    if (future || onDay == null) return cell;
+    return Semantics(
+      button: true,
+      label: '${date.month}月${date.day}日',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onDay!(date),
+        child: cell,
       ),
     );
   }
@@ -617,4 +687,72 @@ class _ToggleRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What a calendar day is recorded as.
+enum CycleMark { period, spotting, none }
+
+/// The choice for one day: 生理 / 少量の出血 / 記録しない.
+class _DaySheet extends StatelessWidget {
+  const _DaySheet({required this.day, required this.current});
+  final DateTime day;
+  final CycleMark current;
+
+  static const _labels = {
+    CycleMark.period: '生理',
+    CycleMark.spotting: '少量の出血',
+    CycleMark.none: '記録しない',
+  };
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r20),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CssText(
+            '${day.month}月${day.day}日',
+            textAlign: TextAlign.center,
+            style: DText.s15w600.tint(DColors.cFF33262B),
+          ),
+          const SizedBox(height: 8),
+          for (final m in CycleMark.values)
+            Semantics(
+              button: true,
+              selected: m == current,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).pop(m),
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CssText(
+                          _labels[m]!,
+                          style: DText.s16w400.tint(DColors.cFF33262B),
+                        ),
+                      ),
+                      if (m == current)
+                        const Icon(
+                          Icons.check,
+                          size: 20,
+                          color: DColors.cFFA63D55,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

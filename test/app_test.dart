@@ -352,6 +352,44 @@ void main() {
     });
   });
 
+  testWidgets('a past day: light bleeding, then a period, then nothing', (
+    t,
+  ) async {
+    final kv = MemoryKeyValues();
+    final saved = await AppState.load(kv);
+    await _app(
+      t,
+      gender: Gender.female,
+      cycle: CycleInfo(lastStart: DateTime(2026, 12, 3)),
+      saved: saved,
+    );
+    final sem = t.ensureSemantics();
+    openScreen(_shell(t), 'Cycle');
+    await _settle(t);
+    final store = _model(t).cycle!;
+    final day = DateTime(2026, 12, 14);
+    Future<void> mark(String label) async {
+      await t.tap(find.bySemanticsLabel('12月14日'));
+      await _settle(t);
+      await t.tap(find.text(label).last); // the sheet's row
+      await _settle(t);
+    }
+
+    await mark('少量の出血');
+    expect([store.isSpotted(day), store.isRecorded(day)], [true, false]);
+    await mark('生理');
+    expect([store.isSpotted(day), store.isRecorded(day)], [false, true]);
+    final again = await AppState.load(kv);
+    expect(again[AppState.cycleKey]?['recorded'], contains('2026-12-14'));
+    await mark('記録しない');
+    expect([store.isSpotted(day), store.isRecorded(day)], [false, false]);
+    // Days ahead cannot be tapped.
+    expect(find.bySemanticsLabel('12月20日'), findsNothing);
+    expect(t.takeException(), isNull);
+    sem.dispose();
+    await _close(t);
+  });
+
   testWidgets('a weekly notice opens 今週のまとめ', (t) async {
     final n = FakeNotifier(allowed: true);
     appNotifier = n;

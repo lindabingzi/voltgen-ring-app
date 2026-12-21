@@ -374,8 +374,9 @@ Future<void> openCycle(BuildContext context) async {
   if (store.lock) {
     var ok = false;
     try {
-      ok = await (store.authenticate?.call() ??
-          deviceAuthenticate(reason: cycleUnlockReason));
+      ok =
+          await (store.authenticate?.call() ??
+              deviceAuthenticate(reason: cycleUnlockReason));
     } catch (_) {}
     if (!ok) {
       if (context.mounted && !await deviceAuthAvailable() && context.mounted) {
@@ -395,6 +396,10 @@ CycleData cycleData(CycleStore store, DateTime today) {
   final recorded = <DateTime>{
     for (var i = 0; i < 400; i++)
       if (store.isRecorded(addDays(t, -i))) addDays(t, -i),
+  };
+  final spotted = <DateTime>{
+    for (var i = 0; i < 400; i++)
+      if (store.isSpotted(addDays(t, -i))) addDays(t, -i),
   };
   final predicted = <DateTime>{
     for (var i = 1; i <= 62; i++)
@@ -425,6 +430,7 @@ CycleData cycleData(CycleStore store, DateTime today) {
     today: t,
     periodDays: recorded,
     predictedDays: predicted,
+    spottedDays: spotted,
     cycleLength: store.cycleLength,
     periodLength: store.periodLength,
     hideOnHome: store.hideOnHome,
@@ -507,6 +513,19 @@ class _CyclePageState extends State<CyclePage> with WidgetsBindingObserver {
         onBack: () => goBack(context),
         onPeriodToday: (d) {
           if (!store.isRecorded(d)) store.toggle(d, today: m.today);
+        },
+        // Days she missed, or light bleeding (mochi, 2026-12-21: keep it,
+        // from a tap on the calendar).
+        onDay: (d, mark) {
+          switch (mark) {
+            case CycleMark.period:
+              if (!store.isRecorded(d)) store.toggle(d, today: m.today);
+            case CycleMark.spotting:
+              if (!store.isSpotted(d)) store.toggleSpot(d, today: m.today);
+            case CycleMark.none:
+              if (store.isRecorded(d)) store.toggle(d, today: m.today);
+              if (store.isSpotted(d)) store.toggleSpot(d, today: m.today);
+          }
         },
         onChanged: (k, v) {
           switch (k) {
