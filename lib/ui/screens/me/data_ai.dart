@@ -129,9 +129,12 @@ class _DataAIViewState extends State<DataAIView> {
                   color: look.soft,
                   borderRadius: BorderRadius.circular(DRadius.r14),
                 ),
+                // A preview: two lines, as the design; コピー takes it all.
                 child: CssText(
                   widget.data.summary,
                   style: DText.s12w400h19.tint(look.dim),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (cycle != null) ...[

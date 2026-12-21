@@ -6,7 +6,7 @@ enum Monitor {
   spo2('血中酸素', Icons.water_drop_outlined, _onOff, 'オン'),
   hrv('心拍変動 (HRV)', Icons.monitor_heart_outlined, _onOff, 'オン'),
   temp('体表温', Icons.thermostat_outlined, _night, '睡眠中'),
-  stress('ストレス', Icons.spa_outlined, _onOff, 'オン'),
+  stress('ストレス', Icons.spa_outlined, _onOff, 'オフ'),
   bp('血圧 (推定)', Icons.speed, _bp, 'オフ');
 
   const Monitor(this.label, this.icon, this.options, this.initial);
@@ -61,9 +61,9 @@ class AppSettings extends ChangeNotifier {
   };
 
   Map<String, dynamic> toJson() => {
-        'monitor': {for (final e in _monitor.entries) e.key.name: e.value},
-        'notice': {for (final e in _notice.entries) e.key.name: e.value},
-      };
+    'monitor': {for (final e in _monitor.entries) e.key.name: e.value},
+    'notice': {for (final e in _notice.entries) e.key.name: e.value},
+  };
 
   /// Puts back what [toJson] wrote. An interval saved by an older
   /// version for an on/off-only monitor reads as オン. Any other choice
@@ -76,10 +76,10 @@ class AppSettings extends ChangeNotifier {
       _monitor[k] = v is! String
           ? k.initial
           : k.options.contains(v)
-              ? v
-              : identical(k.options, _onOff) && _legacyOn.contains(v)
-                  ? 'オン'
-                  : k.initial;
+          ? v
+          : identical(k.options, _onOff) && _legacyOn.contains(v)
+          ? 'オン'
+          : k.initial;
     }
     for (final k in Notice.values) {
       final v = n is Map ? n[k.name] : null;
