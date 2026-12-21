@@ -63,4 +63,26 @@ final onbScreens = <String, PixelScreen>{
   'Onb6': _s(() => const OnbDoneView(data: onbDoneFixture)),
   'RingNameHas': _s(() => const RingNameView(data: onbRingNameHasFixture)),
   'RingNameNone': _s(() => const RingNameView(data: onbRingNameNoneFixture)),
+  // Female (plum) screens.
+  'FWelcomeBack': _s(
+    () => const WelcomeBackView(data: onbFWelcomeBackFixture, female: true),
+  ),
+  'FLogin': _s(() => const OnbLoginView(fromMe: true, female: true)),
+  'FOnb2': _s(() => const OnbBluetoothView(female: true)),
+  'FOnb3': _s(() => const OnbSearchView(female: true, animate: false)),
+  'FOnb4': _s(
+    () => const OnbPickRingView(rings: onbFoundRingsFixture, female: true),
+  ),
+  'FOnbName': _s(
+    () =>
+        const OnbNameView(initial: onbRingName, autofocus: true, female: true),
+  ),
+  'FOnb5': _s(() => const OnbConsentView(ringName: onbRingName, female: true)),
+  'FOnb6': _s(() => const OnbDoneView(data: onbFDoneFixture, female: true)),
+  'FRingNameHas': _s(
+    () => const RingNameView(data: onbRingNameHasFixture, female: true),
+  ),
+  'FRingNameNone': _s(
+    () => const RingNameView(data: onbRingNameNoneFixture, female: true),
+  ),
 };

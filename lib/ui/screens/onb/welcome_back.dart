@@ -25,8 +25,16 @@ class WelcomeBackData {
 const _prototypeLinksSpace = DSpace.s48;
 
 class WelcomeBackView extends StatelessWidget {
-  const WelcomeBackView({super.key, required this.data, this.onConnect});
+  const WelcomeBackView({
+    super.key,
+    required this.data,
+    this.female = false,
+    this.onConnect,
+  });
   final WelcomeBackData data;
+
+  /// Plum colours and the friendly copy (design FWelcomeBack).
+  final bool female;
 
   /// リングとつなぐ.
   final VoidCallback? onConnect;
@@ -34,62 +42,69 @@ class WelcomeBackView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = DText.s15w600;
-    return OnbPage(
-      color: DColors.cFFF5F5F7,
-      padding: const EdgeInsets.fromLTRB(20, 62, 20, 30),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: DSpace.s40),
-          const Align(alignment: Alignment.centerLeft, child: OnbCheckDisc()),
-          const SizedBox(height: DSpace.s26),
-          const Text('おかえりなさい', style: DText.s28w700h36),
-          const SizedBox(height: DSpace.s14),
-          Text(
-            'アカウントが見つかりました。\nこれまでの記録と設定を引き継ぎました。',
-            style: DText.s15w400h23.tint(DColors.cFF6E6E73),
-          ),
-          const SizedBox(height: DSpace.s26),
-          OnbFactsCard(
-            rows: [
-              (
-                '記録',
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${data.days}',
-                        style: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const TextSpan(text: ' 日分'),
-                    ],
-                  ),
-                  style: value,
-                ),
-              ),
-              (
-                '前回のリング',
-                Text('${data.ringName}（${data.serial}）', style: value),
-              ),
-              ('性別', Text(data.gender, style: value)),
-              ('健康データの同意', Text(data.consent, style: value)),
-            ],
-          ),
-          const SizedBox(height: DSpace.s18),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-            child: Text(
-              'このスマホで使うには、リングとつなぎ直してください。同じリングなら、名前もそのまま使えます。',
-              style: DText.s13w400h20.tint(DColors.cFF6E6E73),
+    final f = female;
+    final look = OnbLook.pick(f);
+    return look.scope(
+      OnbPage(
+        padding: const EdgeInsets.fromLTRB(20, 62, 20, 30),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: DSpace.s40),
+            const Align(alignment: Alignment.centerLeft, child: OnbCheckDisc()),
+            const SizedBox(height: DSpace.s26),
+            const Text('おかえりなさい', style: DText.s28w700h36),
+            const SizedBox(height: DSpace.s14),
+            Text(
+              f
+                  ? 'アカウントが見つかったよ。\nこれまでの記録と設定を引き継いだよ。'
+                  : 'アカウントが見つかりました。\nこれまでの記録と設定を引き継ぎました。',
+              style: DText.s15w400h23.tint(look.dim),
             ),
-          ),
-          const SizedBox(height: DSpace.s12),
-          const Spacer(),
-          const SizedBox(height: _prototypeLinksSpace),
-          OnbPill('リングとつなぐ', onTap: onConnect),
-        ],
+            const SizedBox(height: DSpace.s26),
+            OnbFactsCard(
+              rows: [
+                (
+                  '記録',
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${data.days}',
+                          style: const TextStyle(
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const TextSpan(text: ' 日分'),
+                      ],
+                    ),
+                    style: value,
+                  ),
+                ),
+                (
+                  '前回のリング',
+                  Text('${data.ringName}（${data.serial}）', style: value),
+                ),
+                ('性別', Text(data.gender, style: value)),
+                ('健康データの同意', Text(data.consent, style: value)),
+              ],
+            ),
+            const SizedBox(height: DSpace.s18),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
+              child: Text(
+                f
+                    ? 'このスマホで使うには、リングとつなぎ直してね。\n同じリングなら、名前もそのまま使えるよ。'
+                    : 'このスマホで使うには、リングとつなぎ直してください。同じリングなら、名前もそのまま使えます。',
+                style: DText.s13w400h20.tint(look.dim),
+              ),
+            ),
+            const SizedBox(height: DSpace.s12),
+            const Spacer(),
+            const SizedBox(height: _prototypeLinksSpace),
+            OnbPill('リングとつなぐ', onTap: onConnect),
+          ],
+        ),
       ),
     );
   }

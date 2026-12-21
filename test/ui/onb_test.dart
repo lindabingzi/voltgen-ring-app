@@ -108,6 +108,83 @@ final _screens = <String, (Widget Function(List<String> log), List<String>)>{
     ),
     ['このリングには、\nまだ名前がありません', 'VOLTGEN スマートリング', '名前をつける', 'あとで'],
   ),
+  // Female (plum) screens.
+  'FWelcomeBack': (
+    (log) => WelcomeBackView(
+      data: onbFWelcomeBackFixture,
+      female: true,
+      onConnect: () => log.add('connect'),
+    ),
+    ['アカウントが見つかったよ。\nこれまでの記録と設定を引き継いだよ。', '女性', 'リングとつなぐ'],
+  ),
+  'FLogin': (
+    (log) =>
+        OnbLoginView(fromMe: true, female: true, onBack: () => log.add('back')),
+    ['記録をクラウドに\n保存する', '機種変更しても、記録を引き継げるよ。', 'メールアドレスで続ける'],
+  ),
+  'FOnb2': (
+    (log) => OnbBluetoothView(female: true, onAllow: () => log.add('allow')),
+    ['Bluetooth を\nオンにしてね', 'リングとの接続だけに使うよ。\n位置情報や連絡先は使わないから、安心してね。', '許可する'],
+  ),
+  'FOnb3': (
+    (log) => OnbSearchView(female: true, onShowFound: () => log.add('found')),
+    ['リングを\n探しているよ', '見つからないときは、充電ケースに 3 秒戻してみてね', '見つかったリングを見る'],
+  ),
+  'FOnb4': (
+    (log) => OnbPickRingView(
+      rings: onbFoundRingsFixture,
+      female: true,
+      onConnect: log.add,
+    ),
+    ['リングを選ぶ', 'リングの内側にある 4 桁と、同じものを選んでね。', '接続'],
+  ),
+  'FOnbName': (
+    (log) => OnbNameView(initial: onbRingName, female: true, onSubmit: log.add),
+    ['リングに\n名前をつけよう', 'ソラ', 'コハク', 'まもる', '名前はいつでも変えられます。'],
+  ),
+  'FOnb5': (
+    (log) => OnbConsentView(
+      ringName: onbRingName,
+      female: true,
+      onStart: () => log.add('start'),
+    ),
+    ['心拍・血中酸素・HRV・睡眠・歩数・生理周期の記録', '毎朝のひとこと、運動の目安づくり、周期のリズム'],
+  ),
+  'FOnb5Sync': (
+    (log) => OnbConsentView(
+      ringName: onbRingName,
+      sync: onbSyncFixture,
+      female: true,
+      onNext: () => log.add('next'),
+    ),
+    ['記録を\n同期しているよ', 'ルナとつながったよ', '時刻を合わせたよ', '7 日分の記録を保存しているよ'],
+  ),
+  'FOnb6': (
+    (log) => OnbDoneView(
+      data: onbFDoneFixture,
+      female: true,
+      onHome: () => log.add('home'),
+    ),
+    ['ルナの準備が\nできたよ', '心拍・血中酸素の自動記録', 'あとから、マイページで変えられるよ'],
+  ),
+  'FRingNameHas': (
+    (log) => RingNameView(
+      data: onbRingNameHasFixture,
+      female: true,
+      onKeep: () => log.add('keep'),
+      onRename: () => log.add('rename'),
+    ),
+    ['このリングの名前は\n「ルナ」だよ', '前に使っていたときの名前が残っているよ。', '名前を変える？'],
+  ),
+  'FRingNameNone': (
+    (log) => RingNameView(
+      data: onbRingNameNoneFixture,
+      female: true,
+      onRename: () => log.add('rename'),
+      onLater: () => log.add('later'),
+    ),
+    ['このリングには、\nまだ名前がないよ', '名前をつける？', 'あとで'],
+  ),
 };
 
 void main() {
@@ -327,10 +404,39 @@ void main() {
       ('RingNameHas', '名前を変える', 'rename'),
       ('RingNameNone', '名前をつける', 'rename'),
       ('RingNameNone', 'あとで', 'later'),
+      ('FWelcomeBack', 'リングとつなぐ', 'connect'),
+      ('FOnb2', '許可する', 'allow'),
+      ('FOnb3', '見つかったリングを見る', 'found'),
+      ('FOnb4', '接続', 'A1F3'),
+      ('FOnb5Sync', '次へ', 'next'),
+      ('FOnb6', 'ホームへ', 'home'),
+      ('FRingNameHas', 'このまま使う', 'keep'),
+      ('FRingNameHas', '名前を変える', 'rename'),
+      ('FRingNameNone', '名前をつける', 'rename'),
+      ('FRingNameNone', 'あとで', 'later'),
     ]) {
       final log = await pump(t, name);
       await t.tap(find.text(label));
       expect(log, [want], reason: '$name $label');
     }
+  });
+
+  testWidgets('female name: a suggestion becomes the name', (t) async {
+    final log = await pump(t, 'FOnbName');
+    await t.tap(find.text('コハク'));
+    await t.pump();
+    expect(find.text('3 / 10'), findsOneWidget);
+    await t.tap(find.text('この名前にする'));
+    expect(log, ['コハク']);
+  });
+
+  testWidgets('female consent: start needs the box ticked', (t) async {
+    final log = await pump(t, 'FOnb5');
+    await t.tap(find.text('同意して保存をはじめる'));
+    expect(log, isEmpty);
+    await t.tap(find.text('健康データの保存と分析に同意する'));
+    await t.pump();
+    await t.tap(find.text('同意して保存をはじめる'));
+    expect(log, ['start']);
   });
 }
