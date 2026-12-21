@@ -5,7 +5,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "login-ios"
  },
  "SignupMail": {
@@ -14,7 +14,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "contact-email"
  },
  "SignupMailCode": {
@@ -23,7 +23,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "code-email"
  },
  "SignupPhone": {
@@ -32,7 +32,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "contact-phone"
  },
  "SignupPhoneCode": {
@@ -41,7 +41,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "code-phone"
  },
  "WelcomeBack": {
@@ -50,7 +50,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "welcomeBack"
  },
  "RingNameHas": {
@@ -59,7 +59,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "nameConfirm"
  },
  "RingNameNone": {
@@ -68,7 +68,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRingNameHas": {
   "title": "5b 名前の確認（再ログイン・名前あり）",
@@ -715,7 +715,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "account-guest"
  },
  "Main": {
@@ -724,7 +724,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "welcome"
  },
  "Me": {
@@ -760,7 +760,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "bluetooth"
  },
  "Onb3": {
@@ -769,7 +769,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "search"
  },
  "Onb4": {
@@ -778,7 +778,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "select"
  },
  "Onb5": {
@@ -787,7 +787,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "consent"
  },
  "Onb6": {
@@ -796,7 +796,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "done-paired-ios"
  },
  "OnbGender": {
@@ -805,7 +805,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "gender"
  },
  "OnbName": {
@@ -814,7 +814,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "name"
  },
  "Ring": {
