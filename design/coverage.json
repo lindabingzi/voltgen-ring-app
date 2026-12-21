@@ -92,7 +92,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxStart"
  },
  "RelaxSession": {
@@ -101,7 +101,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxRun"
  },
  "RelaxResult": {
@@ -110,7 +110,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxDone"
  },
  "KirokuWeek": {
@@ -602,7 +602,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCheckDone": {
   "title": "はじめて 3 目安が決まる",
@@ -610,7 +610,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCheckRun": {
   "title": "はじめて 2 計測中",
@@ -618,7 +618,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCountdown": {
   "title": "1 カウントダウン (5 秒)",
@@ -626,7 +626,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwCountdown"
  },
  "IwFast": {
@@ -635,7 +635,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwBrisk"
  },
  "IwIntro": {
@@ -644,7 +644,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwIntro"
  },
  "IwPause": {
@@ -653,7 +653,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwPaused"
  },
  "IwSlow": {
@@ -662,7 +662,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwEasy"
  },
  "IwSummary": {
@@ -671,7 +671,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwSummary"
  },
  "Kiroku": {
@@ -832,7 +832,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "activity-fixtures"
  },
  "SportList": {
@@ -841,7 +841,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "picker"
  },
  "SportRec": {
@@ -850,7 +850,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "recording"
  },
  "SportRecDone": {
@@ -859,7 +859,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "workoutDone"
  },
  "SportRecPause": {
@@ -868,7 +868,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "recording-paused"
  },
  "Today": {
