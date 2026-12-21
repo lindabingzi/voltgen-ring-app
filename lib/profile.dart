@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'screens/onboarding/setup_services.dart';
+import 'setup/setup_services.dart';
 
 /// Who is using the app: set by the first-run setup, changed on
 /// マイページ.
@@ -9,6 +9,7 @@ class Profile extends ChangeNotifier {
     this.gender,
     this.signIn,
     this.ringName,
+    this.ringSerial,
     this.setupDone = false,
     this.healthConsent = false,
   });
@@ -18,6 +19,7 @@ class Profile extends ChangeNotifier {
         gender: _named(Gender.values, j?['gender']),
         signIn: _named(SignInMethod.values, j?['signIn']),
         ringName: _name(j?['ringName']),
+        ringSerial: _name(j?['ringSerial']),
         setupDone: j?['setupDone'] == true,
         healthConsent: j?['healthConsent'] == true,
       );
@@ -27,6 +29,9 @@ class Profile extends ChangeNotifier {
 
   /// The name she gave the ring at setup; null shows the ring's own.
   String? ringName;
+
+  /// The 4 characters engraved in the paired ring, when known.
+  String? ringSerial;
 
   /// The first-run setup was finished on this phone.
   bool setupDone;
@@ -38,6 +43,7 @@ class Profile extends ChangeNotifier {
         'gender': gender?.name,
         'signIn': signIn?.name,
         'ringName': ringName,
+        'ringSerial': ringSerial,
         'setupDone': setupDone,
         'healthConsent': healthConsent,
       };
@@ -56,6 +62,19 @@ class Profile extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A ring was paired (or let go: null) outside the setup.
+  void setRing(String? serial, {String? name}) {
+    ringSerial = _name(serial);
+    ringName = _name(name);
+    notifyListeners();
+  }
+
+  /// Signed in from マイページ.
+  void setSignIn(SignInMethod m) {
+    signIn = m;
+    notifyListeners();
+  }
+
   void setHealthConsent(bool agreed) {
     if (healthConsent == agreed) return;
     healthConsent = agreed;
@@ -66,12 +85,14 @@ class Profile extends ChangeNotifier {
     SignInMethod? method,
     Gender g, {
     String? ringName,
+    String? ringSerial,
     bool healthConsent = false,
   }) {
     signIn = method;
     gender = g;
     // No name this time (あとで, or no ring): an earlier ring's name goes.
     this.ringName = _name(ringName);
+    this.ringSerial = _name(ringSerial);
     this.healthConsent = healthConsent;
     setupDone = true;
     notifyListeners();
@@ -82,6 +103,7 @@ class Profile extends ChangeNotifier {
   void signOut() {
     signIn = null;
     ringName = null;
+    ringSerial = null;
     setupDone = false;
     notifyListeners();
   }
@@ -91,6 +113,7 @@ class Profile extends ChangeNotifier {
     gender = other.gender;
     signIn = other.signIn;
     ringName = other.ringName;
+    ringSerial = other.ringSerial;
     setupDone = other.setupDone;
     healthConsent = other.healthConsent;
     notifyListeners();
@@ -101,6 +124,7 @@ class Profile extends ChangeNotifier {
     gender = null;
     signIn = null;
     ringName = null;
+    ringSerial = null;
     setupDone = false;
     healthConsent = false;
     notifyListeners();

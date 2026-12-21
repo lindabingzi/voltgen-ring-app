@@ -111,7 +111,7 @@ class _HeartPainter extends CustomPainter {
         _hrStroke,
       );
     }
-    for (var m = 0; m <= minutes; m += 5) {
+    for (var m = 0; minutes > 0 && m <= minutes; m += 5) {
       final x = 28 + 290 * m / minutes;
       final last = m + 5 > minutes;
       mvSvgText(

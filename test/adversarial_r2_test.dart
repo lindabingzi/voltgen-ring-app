@@ -2,12 +2,11 @@ import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
-import 'package:voltgen_ring/screens/cycle_screen.dart';
+import 'package:voltgen_ring/data/days.dart';
 import 'package:voltgen_ring/sync_policy.dart';
 
 class _Ring implements RingDevice {
@@ -157,52 +156,6 @@ void main() {
   });
 
   group('cycle page at midnight', () {
-    testWidgets('the calendar follows today into the next month',
-        (t) async {
-      await t.binding.setSurfaceSize(const Size(390, 1600));
-      addTearDown(() => t.binding.setSurfaceSize(null));
-      final opened = DateTime(2026, 12, 31, 23);
-      final outer = clock;
-      final from = outer.now();
-      await withClock(
-          Clock(() => opened.add(outer.now().difference(from))), () async {
-        final s = CycleStore(CycleInfo(lastStart: DateTime(2026, 12, 20)),
-            today: opened);
-        await t.pumpWidget(
-            MaterialApp(home: CycleScreen(store: s, today: opened)));
-        await t.pumpAndSettle();
-        expect(find.text('2026年12月'), findsOneWidget);
-        await t.pump(const Duration(hours: 2));
-        await t.pump();
-        expect(find.text('2027年1月'), findsOneWidget);
-        // Today is on the page, and recording it marks it there.
-        await t.tap(find.text('今日、生理がきた'));
-        await t.pump();
-        expect(s.isRecorded(DateTime(2027, 1, 1)), isTrue);
-        expect(find.byKey(const ValueKey('cycle-day-1-1')), findsOneWidget);
-      });
-    });
 
-    testWidgets('a month she went to herself stays', (t) async {
-      await t.binding.setSurfaceSize(const Size(390, 1600));
-      addTearDown(() => t.binding.setSurfaceSize(null));
-      final opened = DateTime(2026, 12, 31, 23);
-      final outer = clock;
-      final from = outer.now();
-      await withClock(
-          Clock(() => opened.add(outer.now().difference(from))), () async {
-        final s = CycleStore(CycleInfo(lastStart: DateTime(2026, 12, 20)),
-            today: opened);
-        await t.pumpWidget(
-            MaterialApp(home: CycleScreen(store: s, today: opened)));
-        await t.pumpAndSettle();
-        await t.tap(find.byKey(const ValueKey('cycle-prev')));
-        await t.pump();
-        expect(find.text('2026年11月'), findsOneWidget);
-        await t.pump(const Duration(hours: 2));
-        await t.pump();
-        expect(find.text('2026年11月'), findsOneWidget);
-      });
-    });
   });
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../screens/onboarding/setup_services.dart';
+import '../setup/setup_services.dart';
 import 'models.dart';
 import 'qc_ring_device.dart';
 import 'ring_device.dart';

@@ -651,12 +651,13 @@ class RelaxResultData {
   const RelaxResultData({
     required this.minutes,
     required this.line,
-    required this.heart,
-    required this.hrv,
+    this.heart,
+    this.hrv,
   });
   final int minutes;
   final String line;
-  final RelaxChange heart, hrv;
+  /// Null when the ring gave no reading before and after.
+  final RelaxChange? heart, hrv;
 }
 
 class RelaxResultView extends StatelessWidget {
@@ -780,10 +781,14 @@ class RelaxResultView extends StatelessWidget {
           SizedBox(height: 10),
           CssText(data.line, style: DText.s15w400h23.tint(k.dim)),
           SizedBox(height: 14),
-          _card(k, data.heart, DColors.cFFE5484D),
-          SizedBox(height: 14),
-          _card(k, data.hrv, DColors.cFF7A5AE0),
-          SizedBox(height: 14),
+          if (data.heart case final h?) ...[
+            _card(k, h, DColors.cFFE5484D),
+            SizedBox(height: 14),
+          ],
+          if (data.hrv case final h?) ...[
+            _card(k, h, DColors.cFF7A5AE0),
+            SizedBox(height: 14),
+          ],
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
             child: CssText(

@@ -18,14 +18,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'harness.dart';
-import 'legacy_cases.dart';
 import 'screens.dart';
 
 void main() {
   final coverage = (jsonDecode(
     File('design/coverage.json').readAsStringSync(),
   ) as Map<String, dynamic>).cast<String, Map<String, dynamic>>();
-  final legacy = legacyCases();
   final report = <String, Map<String, Object?>>{};
   const only = String.fromEnvironment('ONLY');
 
@@ -47,7 +45,6 @@ void main() {
     final status = entry['status'] as String;
     final threshold = (entry['threshold'] as num?)?.toDouble() ?? 0.03;
     final rebuilt = rebuiltScreens[name];
-    final old = legacy[entry['legacy']];
     testWidgets('pixel $name ($status)', (t) async {
       final size = referenceSize(name);
       t.view.physicalSize = size * pixelScale.toDouble();
@@ -65,26 +62,14 @@ void main() {
       // prototype's are soft, so compare with real shadows. Restored below,
       // before the binding checks it at the end of the test.
       debugDisableShadows = false;
-      if (status == 'gated') {
-        expect(
-          rebuilt,
-          isNotNull,
-          reason: '$name is gated but has no builder in screens.dart',
-        );
-        await t.pumpWidget(rebuilt!.build());
-        await rebuilt.settle(t);
-      } else {
-        // Old screens may throw or overflow; that is what the rebuild fixes.
-        final onError = FlutterError.onError;
-        FlutterError.onError = (_) {};
-        addTearDown(() => FlutterError.onError = onError);
-        await t.pumpWidget(old!.build());
-        await settle(t, 2);
-        try {
-          await old.drive?.call(t);
-        } catch (_) {}
-        await settle(t, 1);
-      }
+      // Only gated screens run: the old screens they replaced are gone.
+      expect(
+        rebuilt,
+        isNotNull,
+        reason: '$name is gated but has no builder in screens.dart',
+      );
+      await t.pumpWidget(rebuilt!.build());
+      await rebuilt.settle(t);
       final r = await compareWithReference(t, name);
       debugDisableShadows = true;
       final failures = r.failures(threshold);
@@ -104,6 +89,6 @@ void main() {
               '$name differs from the design; see build/pixel/$name.diff.png',
         );
       }
-    }, skip: status == 'todo' || (status == 'baseline' && old == null));
+    }, skip: status != 'gated');
   }
 }

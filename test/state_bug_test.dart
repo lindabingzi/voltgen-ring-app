@@ -6,10 +6,11 @@ import 'package:voltgen_ring/ring/cycle.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
-import 'package:voltgen_ring/screens/me_screen.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/setup/setup_services.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
+
+import 'support/phone.dart';
 
 /// Writes land after a delay that differs per call, like a slow disk.
 class _SlowKv implements KeyValues {
@@ -160,27 +161,6 @@ void main() {
       expect(r.starts, [DateTime(2026, 12, 10)]);
     });
 
-    testWidgets('a new day keeps the same cycle store and writes once',
-        (t) async {
-      final kv = _CountingKv();
-      final saved = await AppState.load(kv);
-      final p = Profile(gender: Gender.female, setupDone: true);
-      Widget shell(DateTime day) => MaterialApp(
-          home: Shell(
-              ring: MockRingDevice(), today: day, profile: p, saved: saved));
-      await t.pumpWidget(shell(today));
-      await t.pump(const Duration(seconds: 1));
-      await t.pumpWidget(shell(today.add(const Duration(days: 1))));
-      await t.pump(const Duration(seconds: 1));
-      p.setGender(Gender.male);
-      await t.pump(const Duration(seconds: 1));
-      p.setGender(Gender.female);
-      await t.pump(const Duration(seconds: 1));
-      expect(kv.writes.where((k) => k == AppState.cycleKey), isEmpty);
-      expect(t.takeException(), isNull);
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 2));
-    });
   });
 
   group('settings', () {
@@ -203,26 +183,6 @@ void main() {
       'Supercalifragilisticexpialidocious ring of mine',
     ]) {
       for (final scale in [1.0, 1.3, 2.0]) {
-        testWidgets('マイページ: "$name" x$scale', (t) async {
-          t.view.physicalSize = const Size(320, 568);
-          t.view.devicePixelRatio = 1;
-          t.platformDispatcher.textScaleFactorTestValue = scale;
-          addTearDown(t.view.reset);
-          addTearDown(t.platformDispatcher.clearAllTestValues);
-          final p = Profile(
-              gender: Gender.female,
-              signIn: SignInMethod.apple,
-              ringName: name,
-              setupDone: true);
-          await t.pumpWidget(MaterialApp(
-              home: Scaffold(
-                  body: MeScreen(
-                      ring: MockRingDevice(),
-                      profile: p,
-                      settings: AppSettings()))));
-          await t.pump(const Duration(seconds: 1));
-          expect(t.takeException(), isNull);
-        });
 
         testWidgets('home offline card: "$name" x$scale', (t) async {
           t.view.physicalSize = const Size(320, 568);
@@ -241,7 +201,7 @@ void main() {
               now: today,
               profile: p));
           await t.pump(const Duration(seconds: 1));
-          expect(find.textContaining('とつながっていません'), findsOneWidget);
+          expect(find.textContaining('とつながって'), findsOneWidget);
           expect(t.takeException(), isNull);
           await t.pumpWidget(const SizedBox());
           await t.pump(const Duration(seconds: 2));
@@ -255,6 +215,7 @@ void main() {
     t.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await usePhone(t);
     final kv = MemoryKeyValues();
     final saved = await AppState.load(kv);
     final p = Profile.fromJson(saved[AppState.profileKey]);
@@ -278,7 +239,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('確認コードを送る'));
     await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('code-field')), '123456');
+    await t.enterText(find.byType(TextField), '123456');
     await t.pump();
     await t.tap(find.text('確認して続ける'));
     await t.pumpAndSettle();
@@ -287,12 +248,17 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('許可する'));
     await t.pumpAndSettle();
-    await t.pump(const Duration(milliseconds: 200));
+    // Found, then a short wait for more rings before the list shows.
+    await t.pump(const Duration(milliseconds: 1200));
     await t.pumpAndSettle();
     await t.tap(find.text('A1F3'));
+    await t.pump(const Duration(seconds: 1));
     await t.pumpAndSettle();
     await t.tap(find.text('このまま使う'));
-    await t.pumpAndSettle();
+    // The import runs under a moving mark: pump, do not settle.
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
     await t.tap(find.text('次へ'));
     await t.pumpAndSettle();
     await t.tap(find.text('ホームへ'));

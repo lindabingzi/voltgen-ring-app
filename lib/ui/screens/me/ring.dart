@@ -19,7 +19,10 @@ class RingData {
     required this.quietHours,
   });
   final String name;
-  final int battery, size;
+  final int battery;
+
+  /// Null when the ring does not say (shown —).
+  final int? size;
   final String firmware;
 
   /// 最新です
@@ -102,7 +105,7 @@ class _RingViewState extends State<RingView> {
             children: [
               Expanded(child: _stat(look, 'バッテリー', '${d.battery}%')),
               const SizedBox(width: 8),
-              Expanded(child: _stat(look, 'サイズ', '${d.size}')),
+              Expanded(child: _stat(look, 'サイズ', d.size?.toString() ?? '—')),
               const SizedBox(width: 8),
               Expanded(child: _stat(look, 'ファームウェア', d.firmware)),
             ],

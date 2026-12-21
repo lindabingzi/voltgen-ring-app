@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
@@ -548,40 +549,47 @@ class MvStopwatch extends StatefulWidget {
 
 class MvStopwatchState extends State<MvStopwatch>
     with SingleTickerProviderStateMixin {
+  // The ticker only redraws; the time comes from the wall clock, so a
+  // session keeps counting while the app is in the background.
   late final Ticker _ticker = createTicker(_tick);
-  late Duration _base = widget.start ?? Duration.zero;
-  Duration _run = Duration.zero;
-  bool _running = false;
+  late Duration _banked = widget.start ?? Duration.zero;
+  DateTime? _since;
+  int _shown = -1;
 
-  Duration get elapsed => _base + _run;
-  bool get running => _running;
+  Duration get elapsed {
+    final since = _since;
+    if (since == null) return _banked;
+    final d = clock.now().difference(since);
+    // A clock set back never runs the time backwards.
+    return _banked + (d.isNegative ? Duration.zero : d);
+  }
 
-  void _tick(Duration d) {
-    final redraw = d.inSeconds != _run.inSeconds;
-    _run = d;
-    if (redraw) setState(() {});
+  bool get running => _since != null;
+
+  void _tick(Duration _) {
+    final s = elapsed.inSeconds;
+    if (s != _shown) setState(() => _shown = s);
   }
 
   /// Anything the flow wants to remember between frames.
   Object? marker;
 
   /// Skips ahead (or back) to [t].
-  void jumpTo(Duration t) => setState(() => _base = t - _run);
+  void jumpTo(Duration t) => setState(() => _banked += t - elapsed);
 
   void start() {
-    if (_running) return;
-    _running = true;
+    if (_since != null) return;
+    _since = clock.now();
     _ticker.start();
     setState(() {});
   }
 
   void pause() {
-    if (!_running) return;
+    if (_since == null) return;
     _ticker.stop();
     setState(() {
-      _base += _run;
-      _run = Duration.zero;
-      _running = false;
+      _banked = elapsed;
+      _since = null;
     });
   }
 

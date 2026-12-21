@@ -3,30 +3,23 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'device_auth.dart';
+import 'app/app_model.dart';
+import 'app/shell.dart';
 import 'notify/notifier.dart';
 import 'notify/notify_host.dart';
 import 'profile.dart';
-import 'ring/activity.dart';
 import 'ring/cycle.dart';
-import 'ring/cycle_store.dart';
 import 'ring/monitor_sync.dart';
 import 'ring/qc_ring_device.dart';
 import 'ring/qc_ring_setup.dart';
 import 'ring/ring_device.dart';
-import 'screens/activity_screen.dart';
-import 'screens/cycle_screen.dart';
-import 'screens/home_screen.dart';
-import 'screens/me_screen.dart';
-import 'screens/onboarding/setup_flow.dart';
-import 'screens/onboarding/setup_services.dart';
-import 'screens/settings/settings_state.dart';
-import 'screens/sleep_screen.dart';
+import 'setup/setup_flow.dart';
+import 'setup/setup_services.dart';
 import 'store/app_state.dart';
 import 'store/erase.dart';
-import 'theme/look.dart';
+import 'store/settings.dart';
+import 'store/workout_store.dart';
 import 'theme/tokens.dart';
-import 'widgets/tab_icon.dart';
 
 /// Login asks for a code that only a server can send. There is no server
 /// yet, so a build for the real ring skips it (`LOGIN=true` turns it on).
@@ -106,7 +99,7 @@ class VoltgenApp extends StatefulWidget {
     required this.ring,
     this.now,
     this.cycle,
-    this.look,
+    this.workouts,
     this.showSetup = false,
     this.auth,
     this.ringSetup,
@@ -131,8 +124,8 @@ class VoltgenApp extends StatefulWidget {
   /// A known last period start. Implies a woman's profile.
   final CycleInfo? cycle;
 
-  /// Overrides the look; by default it follows the profile's gender.
-  final Look? look;
+  /// The finished sessions; opened from the phone when null.
+  final WorkoutStore? workouts;
 
   /// Start with the first-run setup (login, pairing, consent).
   final bool showSetup;
@@ -149,10 +142,35 @@ class _VoltgenAppState extends State<VoltgenApp> {
       widget.profile ??
       Profile(gender: widget.cycle != null ? Gender.female : null);
 
+  /// What every page reads (ring, day, profile, stores), above the
+  /// navigator so that pushed pages see it too.
+  late final AppModel _model = AppModel(
+    ring: widget.ring,
+    today: widget.now ?? clock.now(),
+    profile: _profile,
+    settings: appSettings,
+    saved: widget.saved,
+  );
+
   @override
   void initState() {
     super.initState();
     widget.saved?.follow(AppState.profileKey, _profile, _profile.toJson);
+    _wire();
+  }
+
+  /// What マイページ needs from the app: pairing, sign-in, leaving.
+  void _wire() {
+    final ring = _ring;
+    final pairing = ring is RingPairing ? ring as RingPairing : null;
+    _model
+      ..ring = ring
+      ..ringSetup = pairing != null ? _rings : null
+      ..forgetRing = pairing?.forget
+      ..boundId = pairing?.boundId
+      ..auth = widget.auth ?? (_loginReady ? FakeAuthService() : null)
+      ..signOut = _signOut
+      ..deleteAccount = _delete;
   }
 
   final _nav = GlobalKey<NavigatorState>();
@@ -165,9 +183,15 @@ class _VoltgenAppState extends State<VoltgenApp> {
   Widget _liveShell() =>
       ListenableBuilder(listenable: _ringNow, builder: (_, _) => _shell());
 
+  void _setRing(RingDevice next) {
+    _ring = _ringNow.value = next;
+    _wire();
+  }
+
   @override
   void dispose() {
     _ringNow.dispose();
+    _model.dispose();
     super.dispose();
   }
 
@@ -193,6 +217,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
         result.account?.method,
         result.gender,
         ringName: result.ringName,
+        ringSerial: result.ringSerial,
         healthConsent: result.healthConsent,
       );
       Navigator.of(context)
@@ -330,7 +355,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
         );
       }
       final next = await reopen();
-      if (mounted) setState(() => _ring = _ringNow.value = next);
+      if (mounted) setState(() => _setRing(next));
       return true;
     } catch (e) {
       debugPrint('delete: ring not reopened ($e)');
@@ -351,7 +376,7 @@ class _VoltgenAppState extends State<VoltgenApp> {
       try {
         final next = await reopen();
         if (!mounted) return const SizedBox.shrink();
-        setState(() => _ring = _ringNow.value = next);
+        setState(() => _setRing(next));
         then();
         return const SizedBox.shrink();
       } catch (e) {
@@ -369,25 +394,13 @@ class _VoltgenAppState extends State<VoltgenApp> {
   @override
   void didUpdateWidget(VoltgenApp old) {
     super.didUpdateWidget(old);
-    if (old.ring != widget.ring) _ring = _ringNow.value = widget.ring;
+    if (old.ring != widget.ring) _setRing(widget.ring);
     if (old.cycle == null && widget.cycle != null && widget.profile == null) {
       _profile.setGender(Gender.female);
     }
   }
 
   Widget _shell() {
-    Widget shell(DateTime today) => Shell(
-      ring: _ring,
-      today: today,
-      cycle: widget.cycle,
-      profile: _profile,
-      saved: widget.saved,
-      onSignOut: _signOut,
-      onDelete: _delete,
-      ringSetup: _ring is RingPairing ? _rings : null,
-      onForget: _ring is RingPairing ? (_ring as RingPairing).forget : null,
-      boundId: _ring is RingPairing ? (_ring as RingPairing).boundId : null,
-    );
     // Notifications (lib/notify): schedules after syncs, opens 今週のまとめ.
     return NotifyHost(
       ring: _ring,
@@ -395,27 +408,34 @@ class _VoltgenAppState extends State<VoltgenApp> {
       notifier: appNotifier,
       saved: widget.saved,
       control: _notices,
-      child: widget.now != null ? shell(widget.now!) : _LiveDay(builder: shell),
+      child: AppShell(cycle: widget.cycle, workouts: widget.workouts),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _profile,
-      builder: (context, _) => LookScope(
-        look:
-            widget.look ??
-            (_profile.gender == Gender.female ? Look.soft : Look.standard),
-        child: MaterialApp(
-          title: 'VOLTGEN',
-          navigatorKey: _nav,
-          debugShowCheckedModeBanner: false,
-          locale: const Locale('ja'),
-          theme: buildTheme(),
-          home: widget.showSetup ? _setup : _shell(),
-        ),
+    final app = AppScope(
+      model: _model,
+      child: MaterialApp(
+        title: 'VOLTGEN',
+        navigatorKey: _nav,
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ja'),
+        theme: buildTheme(),
+        // The design's pages have no Scaffold: text fields still need a
+        // Material above them.
+        builder: (context, child) =>
+            Material(type: MaterialType.transparency, child: child),
+        home: widget.showSetup ? _setup : _shell(),
       ),
+    );
+    if (widget.now != null) return app;
+    // The day moves on at midnight and on coming back to the app.
+    return _LiveDay(
+      builder: (today) {
+        _model.today = today;
+        return app;
+      },
     );
   }
 }
@@ -471,204 +491,6 @@ class _LiveDayState extends State<_LiveDay> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => widget.builder(_today);
-}
-
-class Shell extends StatefulWidget {
-  const Shell({
-    super.key,
-    required this.ring,
-    required this.today,
-    this.cycle,
-    this.profile,
-    this.saved,
-    this.onSignOut,
-    this.onDelete,
-    this.ringSetup,
-    this.onForget,
-    this.boundId,
-  });
-  final RingDevice ring;
-  final DateTime today;
-
-  /// Pairing and unpairing from マイページ.
-  final RingSetup? ringSetup;
-  final Future<void> Function()? onForget;
-  final Future<String?> Function()? boundId;
-
-  /// ログアウト and アカウントを削除 on マイページ.
-  final Future<void> Function()? onSignOut, onDelete;
-  final CycleInfo? cycle;
-  final Profile? profile;
-  final AppState? saved;
-
-  @override
-  State<Shell> createState() => _ShellState();
-}
-
-class _ShellState extends State<Shell> {
-  int _tab = 0;
-  final _seen = {0};
-  // Always there, so what she recorded survives a change of 性別; shown
-  // only for a woman's profile.
-  late CycleStore _cycle = _openCycle();
-
-  /// What she recorded earlier comes back; every change is written.
-  CycleStore _openCycle() {
-    final store = CycleStore(
-      widget.cycle,
-      today: widget.today,
-      authenticate: () => deviceAuthenticate(reason: cycleUnlockReason),
-    );
-    final saved = widget.saved;
-    if (saved != null) {
-      store.restore(saved[AppState.cycleKey]);
-      saved.follow(AppState.cycleKey, store, store.toJson);
-    }
-    return store;
-  }
-
-  late final Profile _profile =
-      widget.profile ??
-      Profile(gender: widget.cycle != null ? Gender.female : null);
-
-  @override
-  void initState() {
-    super.initState();
-    _profile.addListener(_changed);
-  }
-
-  void _changed() => setState(() {});
-
-  @override
-  void didUpdateWidget(Shell old) {
-    super.didUpdateWidget(old);
-    if (old.cycle != widget.cycle) {
-      _cycle.dispose();
-      _cycle = _openCycle();
-      if (widget.profile == null && widget.cycle != null) {
-        _profile.setGender(Gender.female);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _profile.removeListener(_changed);
-    _cycle.dispose();
-    super.dispose();
-  }
-
-  static const _tabs = ['ホーム', '睡眠', '運動＆休息', 'マイページ'];
-
-  @override
-  Widget build(BuildContext context) {
-    final pages = [
-      HomeScreen(
-        ring: widget.ring,
-        today: widget.today,
-        ringName: _profile.ringName,
-        cycle: _profile.gender == Gender.female ? _cycle : null,
-      ),
-      SleepScreen(ring: widget.ring, day: widget.today),
-      // Workouts: demo rows for the mock ring only; saved sessions come
-      // from the WorkoutStore that ActivityScreen opens itself.
-      ActivityScreen(
-        today: widget.today,
-        recent: widget.ring is MockRingDevice ? fixtureWorkouts() : const [],
-      ),
-      MeScreen(
-        ring: widget.ring,
-        today: widget.today,
-        profile: _profile,
-        onSignOut: widget.onSignOut,
-        onDelete: widget.onDelete,
-        ringSetup: widget.ringSetup,
-        onForget: widget.onForget,
-        boundId: widget.boundId,
-      ),
-    ];
-    return Scaffold(
-      // Tabs keep their state (scroll, 日/週/月) while hidden. A tab is
-      // built on first visit and fades in each time it is shown.
-      body: Stack(
-        children: [
-          for (var i = 0; i < pages.length; i++)
-            if (_seen.contains(i))
-              Offstage(
-                offstage: i != _tab,
-                child: TickerMode(
-                  enabled: i == _tab,
-                  child: AnimatedOpacity(
-                    opacity: i == _tab ? 1 : 0,
-                    duration: i == _tab
-                        ? Tk.motion(context, Tk.tabFade)
-                        : Duration.zero,
-                    child: pages[i],
-                  ),
-                ),
-              ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Tk.card.withValues(alpha: 240 / 255),
-          border: const Border(top: BorderSide(color: Tk.line, width: .5)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 56,
-            child: Row(
-              children: [
-                for (var i = 0; i < _tabs.length; i++)
-                  Expanded(
-                    child: Semantics(
-                      selected: i == _tab,
-                      button: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() {
-                          _tab = i;
-                          _seen.add(i);
-                        }),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            TabIcon(
-                              TabGlyph.values[i],
-                              selected: i == _tab,
-                              color: Look.of(context).accent,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _tabs[i],
-                              maxLines: 1,
-                              // The bar has a fixed height: labels grow
-                              // only as far as it has room.
-                              textScaler: MediaQuery.textScalerOf(context)
-                                  .clamp(maxScaleFactor: 1.3),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: i == _tab
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: i == _tab
-                                    ? Look.of(context).accent
-                                    : Tk.grey2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Shown when the app could not start (the ring or its store did not

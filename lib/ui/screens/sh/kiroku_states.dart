@@ -77,7 +77,10 @@ class SleepWeekData {
     required this.compare,
   });
   final String title, line, spread, bedLine;
-  final int nightsSlept, avgMinutes, avgScore;
+  final int nightsSlept;
+
+  /// Null when no night of the week was recorded (shown as —).
+  final int? avgMinutes, avgScore;
   final List<WeekNight> nights;
   final List<BedWake?> bedWake;
   final List<CompareRow> compare;
@@ -117,12 +120,14 @@ class SleepWeekView extends StatelessWidget {
       ShPeriodHero(
         label: '今週の平均（${data.nightsSlept} 日）',
         number: [
-          '${data.avgMinutes ~/ 60}',
-          '時間',
-          (data.avgMinutes % 60).toString().padLeft(2, '0'),
+          if (data.avgMinutes case final m?) ...[
+            '${m ~/ 60}',
+            '時間',
+            (m % 60).toString().padLeft(2, '0'),
+          ] else ...['—', '時間', '—'],
           '分',
         ],
-        pill: ('平均スコア', '${data.avgScore}'),
+        pill: ('平均スコア', data.avgScore?.toString() ?? '—'),
         line: data.line,
       ),
       ShWeekBarsCard(nights: data.nights, onOpen: onOpen),
@@ -148,7 +153,10 @@ class SleepMonthData {
     required this.watcher,
   });
   final String title, line, watcher;
-  final int month, avgScore;
+  final int month;
+
+  /// Null when no night of the month was recorded (shown as —).
+  final int? avgScore;
   final List<MonthDay> days;
 }
 
@@ -185,7 +193,7 @@ class SleepMonthView extends StatelessWidget {
     children: [
       ShPeriodHero(
         label: '今月の睡眠スコア（平均）',
-        number: ['${data.avgScore}', '点'],
+        number: [data.avgScore?.toString() ?? '—', '点'],
         line: data.line,
       ),
       ShMonthCard(month: data.month, days: data.days, onOpen: onOpen),

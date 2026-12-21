@@ -4,10 +4,10 @@ import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ring/ring_device.dart';
-import '../screens/settings/settings_state.dart';
-import '../screens/weekly_screen.dart';
+import '../store/settings.dart';
 import '../store/app_state.dart';
-import '../widgets/nav.dart';
+import '../app/pages/sh_pages.dart';
+import '../app/routes.dart';
 import 'notifier.dart';
 import 'notify_policy.dart';
 
@@ -136,7 +136,7 @@ class _NotifyHostState extends State<NotifyHost> {
     if (k != NoticeKind.weekly || !mounted) return;
     final today = week ?? _policy?.weeklyEnd ?? clock.now();
     Navigator.of(context)
-        .push(pushRoute<void>(WeeklyScreen(ring: widget.ring, today: today)));
+        .push(pushRoute<void>(WeeklyPage(today: today)));
   }
 
   @override

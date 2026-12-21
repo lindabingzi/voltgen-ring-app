@@ -9,7 +9,7 @@ import 'package:voltgen_ring/ring/monitor_sync.dart';
 import 'package:voltgen_ring/ring/qc_ring_device.dart';
 import 'package:voltgen_ring/ring/ring_store.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/store/settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

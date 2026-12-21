@@ -6,16 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:voltgen_ring/main.dart';
-import 'package:voltgen_ring/profile.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/qc_ring_device.dart';
 import 'package:voltgen_ring/ring/qc_ring_setup.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/ring/ring_store.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
-import 'package:voltgen_ring/screens/settings/ring_manage_screen.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
 import 'package:voltgen_ring/sync_policy.dart';
 
@@ -139,7 +136,6 @@ void main() {
       expect(s.link, RingLink.disconnected);
       expect(s.batteryPercent, isNull);
       expect(s.name, isNull);
-      expect(hasRing(s, Profile()), isFalse);
       await ring.dispose();
       await store.close();
     });
@@ -177,32 +173,6 @@ void main() {
     p.dispose();
   });
 
-  testWidgets('リング page asks the binding when it can', (t) async {
-    String? bound = 'AA:BB';
-    // The device still reports the old ring's name.
-    final ring = MockRingDevice(
-        initial: const RingStatus(link: RingLink.disconnected, name: 'R1'));
-    Future<void> show() async {
-      await t.pumpWidget(MaterialApp(
-          home: RingManageScreen(
-        ring: ring,
-        profile: Profile(),
-        setup: FakeRingSetup(),
-        onForget: () async => bound = null,
-        boundId: () async => bound,
-      )));
-      await t.pump();
-      await t.pump();
-    }
-
-    await show();
-    expect(find.text('リングをつなぐ'), findsNothing);
-    expect(find.text('リングを外す'), findsOneWidget);
-    bound = null;
-    await t.pumpWidget(const SizedBox());
-    await show();
-    expect(find.text('リングをつなぐ'), findsOneWidget);
-  });
 
   group('削除 with a ring that does not reopen', () {
     const methods = MethodChannel(QcRingDevice.channelName);

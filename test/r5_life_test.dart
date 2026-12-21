@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -7,44 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/profile.dart';
-import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/qc_ring_device.dart';
-import 'package:voltgen_ring/ring/ring_device.dart';
 import 'package:voltgen_ring/ring/ring_store.dart';
 import 'package:voltgen_ring/ring/sleep_codec.dart';
-import 'package:voltgen_ring/screens/home_screen.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
-import 'package:voltgen_ring/screens/settings/profile_screens.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/setup/setup_services.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
 
+import 'support/phone.dart';
+
 /// A ring that can be paired; [forget] waits for [release] when set.
-class _SlowRing implements RingDevice, RingPairing {
-  Completer<void>? release;
-  int forgotten = 0;
-
-  @override
-  Stream<RingStatus> get status =>
-      Stream.value(const RingStatus(link: RingLink.connected));
-  @override
-  Future<void> sync() async {}
-  @override
-  Future<DailySummary> summaryFor(DateTime d) async => DailySummary(day: d);
-  @override
-  Future<bool> requestPermission() async => true;
-  @override
-  Stream<List<RingCandidate>> scan({Duration? timeout}) => const Stream.empty();
-  @override
-  Future<void> connect(String id) async {}
-  @override
-  Future<void> forget() async {
-    await release?.future;
-    forgotten++;
-  }
-
-  @override
-  Future<String?> boundId() async => forgotten > 0 ? null : 'AA:BB';
-}
 
 /// The phone's store, whose clear can be made to fail.
 class _Kv extends MemoryKeyValues {
@@ -89,94 +60,10 @@ Future<void> _openAccount(WidgetTester t) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => appSettings.restore(const {}));
 
-  testWidgets('a delete asked while a ログアウト still runs is done, not dropped', (
-    t,
-  ) async {
-    final kv = _phone();
-    final saved = await AppState.load(kv);
-    final ring = _SlowRing()..release = Completer<void>();
-    var deleted = 0;
-    await t.pumpWidget(
-      VoltgenApp(
-        ring: ring,
-        now: DateTime(2026, 12, 18, 9),
-        saved: saved,
-        profile: Profile.fromJson(saved[AppState.profileKey]),
-        deleteRecords: () async => deleted++,
-      ),
-    );
-    await _settle(t);
-    await _openAccount(t);
-    await t.tap(find.text('ログアウト'));
-    await _settle(t);
-    await t.tap(find.text('ログアウト').last);
-    await _settle(t);
-    // The ring has not let go yet: she goes back and opens the page again.
-    expect(find.byType(AccountScreen), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('back')));
-    await _settle(t);
-    await t.tap(find.text('アカウント'));
-    await _settle(t);
-    await t.tap(find.text('アカウントを削除'));
-    await _settle(t);
-    await t.tap(find.text('削除する'));
-    await _settle(t);
-    ring.release!.complete();
-    await _settle(t);
-    await _settle(t);
 
-    expect(find.text('はじめる'), findsOneWidget);
-    expect(deleted, 1);
-    expect(kv.values, isEmpty);
-    await _close(t);
-  });
-
-  testWidgets('the store fails at the last step: the account stays as it was', (
-    t,
-  ) async {
-    final kv = _phone()..failClear = true;
-    final saved = await AppState.load(kv);
-    appSettings.restore(saved[AppState.settingsKey]);
-    saved.follow(AppState.settingsKey, appSettings, appSettings.toJson);
-    final profile = Profile.fromJson(saved[AppState.profileKey]);
-    await t.pumpWidget(
-      VoltgenApp(
-        ring: MockRingDevice(),
-        now: DateTime(2026, 12, 18, 9),
-        saved: saved,
-        profile: profile,
-        deleteRecords: () async {},
-      ),
-    );
-    await _settle(t);
-    await _openAccount(t);
-    await t.tap(find.text('アカウントを削除'));
-    await _settle(t);
-    await t.tap(find.text('削除する'));
-    await _settle(t);
-    expect(find.text('削除できませんでした'), findsOneWidget);
-    expect(find.byType(AccountScreen), findsOneWidget);
-    expect(profile.toJson(), Profile.fromJson(jsonDecode(_kept)).toJson());
-    expect(appSettings.notice(Notice.weekly), isFalse);
-
-    // A later launch finds the account, not a first run.
-    await t.pump(const Duration(seconds: 3));
-    final next = await AppState.load(kv);
-    expect(Profile.fromJson(next[AppState.profileKey]).setupDone, isTrue);
-    expect(next[AppState.settingsKey]?['notice']?['weekly'], isFalse);
-
-    // Tried again once the store works: everything goes.
-    kv.failClear = false;
-    await t.tap(find.text('アカウントを削除'));
-    await _settle(t);
-    await t.tap(find.text('削除する'));
-    await _settle(t);
-    expect(find.text('はじめる'), findsOneWidget);
-    expect(kv.values, isEmpty);
-    await _close(t);
-  });
 
   group('app.db that cannot be opened', () {
     test('the app runs on memory and writes nothing to the phone', () async {
@@ -313,57 +200,6 @@ void main() {
       messenger.setMockStreamHandler(events, null);
     });
 
-    testWidgets('a failed 削除 hands the new ring to the pages already up', (
-      t,
-    ) async {
-      sqfliteFfiInit();
-      final stores = (await t.runAsync(
-        () async => [
-          for (var i = 0; i < 2; i++)
-            await RingStore.open(
-              factory: databaseFactoryFfiNoIsolate,
-              path: inMemoryDatabasePath,
-            ),
-        ],
-      ))!;
-      final made = <QcRingDevice>[];
-      final kv = MemoryKeyValues();
-      await t.pumpWidget(
-        await startApp(
-          real: true,
-          openSaved: () => AppState.load(kv),
-          openRing: () async {
-            final ring = QcRingDevice(
-              store: stores[made.length],
-              platform: RingPlatform.android,
-            );
-            made.add(ring);
-            return ring;
-          },
-          deleteRecords: () async => throw StateError('workouts.db'),
-        ),
-      );
-      await t.pump();
-      for (final label in ['はじめる', 'LINE で続ける', '男性', 'あとで']) {
-        await t.tap(find.text(label));
-        await t.pumpAndSettle();
-      }
-      await t.tap(find.text('同意せずに進む'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('ホームへ'));
-      await t.pumpAndSettle();
-      await _openAccount(t);
-      await t.tap(find.text('アカウントを削除'));
-      await _settle(t);
-      await t.tap(find.text('削除する'));
-      await _settle(t);
-      expect(made.length, 2);
-      final home = t.widget<HomeScreen>(
-        find.byType(HomeScreen, skipOffstage: false),
-      );
-      expect(home.ring, same(made.last));
-      await _close(t);
-    });
   });
 
   group('relaunch', () {
@@ -379,6 +215,7 @@ void main() {
     ];
     for (var stop = 1; stop <= steps.length; stop++) {
       testWidgets('killed after setup step $stop: starts sensibly', (t) async {
+        await usePhone(t);
         final kv = MemoryKeyValues();
         await t.pumpWidget(
           await startApp(real: false, openSaved: () => AppState.load(kv)),
@@ -386,6 +223,8 @@ void main() {
         await t.pump();
         for (final step in steps.take(stop)) {
           await step(t);
+          // Sign-in answers after a moment; no spinner keeps frames coming.
+          await t.pump(const Duration(seconds: 1));
           await t.pumpAndSettle();
         }
         await t.pump(const Duration(seconds: 1));

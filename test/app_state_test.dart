@@ -4,8 +4,8 @@ import 'package:voltgen_ring/main.dart';
 import 'package:voltgen_ring/profile.dart';
 import 'package:voltgen_ring/ring/cycle_store.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
-import 'package:voltgen_ring/screens/onboarding/setup_services.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
+import 'package:voltgen_ring/setup/setup_services.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
 
 void main() {
@@ -132,12 +132,13 @@ void main() {
         profile: q, saved: second));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('ホーム'), findsOneWidget);
-    expect(find.text('生理周期を記録する'), findsOneWidget);
     expect(q.ringName, 'Mochi');
     await t.tap(find.text('マイページ'));
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('Mochi'), findsOneWidget);
-    expect(find.text('ルナ'), findsNothing);
+    // Her look: the cycle row is on マイページ.
+    expect(find.text('生理周期'), findsOneWidget);
+    expect(find.textContaining('Mochi', findRichText: true), findsWidgets);
+    expect(find.textContaining('ルナ', findRichText: true), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   });

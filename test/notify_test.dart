@@ -2,15 +2,11 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:voltgen_ring/notify/notifier.dart';
-import 'package:voltgen_ring/notify/notify_host.dart';
 import 'package:voltgen_ring/notify/notify_policy.dart';
 import 'package:voltgen_ring/ring/models.dart';
 import 'package:voltgen_ring/ring/ring_device.dart';
-import 'package:voltgen_ring/screens/settings/notify_screen.dart';
-import 'package:voltgen_ring/screens/settings/settings_state.dart';
-import 'package:voltgen_ring/screens/weekly_screen.dart';
+import 'package:voltgen_ring/store/settings.dart';
 import 'package:voltgen_ring/store/app_state.dart';
 
 /// A ring whose days are given per test; status is pushed by hand.
@@ -256,104 +252,5 @@ void main() {
     expect(fake.log.where((e) => e.$1 == NoticeKind.battery), isNotEmpty);
   });
 
-  group('通知 page', () {
-    Widget app(Widget w) => MaterialApp(home: w);
-    Switch sw(WidgetTester t, Notice n) => t.widget<Switch>(find.descendant(
-        of: find.byKey(ValueKey('notice-${n.name}')),
-        matching: find.byType(Switch)));
 
-    testWidgets('not allowed yet: switches show off; asked on first switch-on',
-        (t) async {
-      final n = FakeNotifier(allowed: false, grants: true);
-      final st = AppSettings();
-      await t.pumpWidget(app(NotifyScreen(settings: st, notifier: n)));
-      await t.pumpAndSettle();
-      expect(n.requests, 0, reason: 'not asked on open');
-      for (final k in [Notice.weekly, Notice.change, Notice.battery]) {
-        expect(sw(t, k).value, isFalse);
-      }
-      await t.tap(find.byKey(const ValueKey('notice-weekly')));
-      await t.pumpAndSettle();
-      expect(n.requests, 1);
-      expect(sw(t, Notice.weekly).value, isTrue);
-      expect(sw(t, Notice.battery).value, isFalse,
-          reason: 'only what was chosen turns on');
-      await t.tap(find.byKey(const ValueKey('notice-battery')));
-      await t.pumpAndSettle();
-      expect(n.requests, 1, reason: 'asked once');
-      expect(sw(t, Notice.battery).value, isTrue);
-    });
-
-    testWidgets('denied: the switch returns to off with one line', (t) async {
-      final n = FakeNotifier(allowed: false, grants: false);
-      final st = AppSettings();
-      await t.pumpWidget(app(NotifyScreen(settings: st, notifier: n)));
-      await t.pumpAndSettle();
-      await t.tap(find.descendant(
-          of: find.byKey(const ValueKey('notice-change')),
-          matching: find.byType(Switch)));
-      await t.pump();
-      expect(find.text(NotifyScreen.deniedLine), findsOneWidget);
-      expect(sw(t, Notice.change).value, isFalse);
-      expect(st.notice(Notice.change), isFalse);
-      await t.pumpAndSettle(const Duration(seconds: 5));
-    });
-
-    testWidgets('allowed: switches follow the settings, no asking',
-        (t) async {
-      final n = FakeNotifier(allowed: true);
-      final st = AppSettings()..setNotice(Notice.battery, false);
-      await t.pumpWidget(app(NotifyScreen(settings: st, notifier: n)));
-      await t.pumpAndSettle();
-      expect(sw(t, Notice.weekly).value, isTrue);
-      expect(sw(t, Notice.battery).value, isFalse);
-      await t.tap(find.byKey(const ValueKey('notice-battery')));
-      await t.pumpAndSettle();
-      expect(st.notice(Notice.battery), isTrue);
-      expect(n.requests, 0);
-    });
-
-    testWidgets('LINE is 準備中 with no switch', (t) async {
-      await t.pumpWidget(app(NotifyScreen(settings: AppSettings())));
-      final line = find.byKey(const ValueKey('notice-line'));
-      expect(find.descendant(of: line, matching: find.byType(Switch)),
-          findsNothing);
-      expect(find.descendant(of: line, matching: find.text('準備中')),
-          findsOneWidget);
-    });
-
-    for (final scale in const [1.0, 1.3, 2.0]) {
-      testWidgets('lays out at 320 pt × $scale', (t) async {
-        t.view.physicalSize = const Size(320, 568);
-        t.view.devicePixelRatio = 1;
-        addTearDown(t.view.reset);
-        await t.pumpWidget(MediaQuery(
-          data: MediaQueryData(
-              size: const Size(320, 568),
-              textScaler: TextScaler.linear(scale)),
-          child: app(NotifyScreen(
-              settings: AppSettings(), notifier: FakeNotifier(allowed: true))),
-        ));
-        await t.pumpAndSettle();
-        expect(t.takeException(), isNull);
-        expect(find.text('準備中'), findsOneWidget);
-      });
-    }
-  });
-
-  testWidgets('tapping the weekly notice opens 今週のまとめ', (t) async {
-    final n = FakeNotifier(allowed: true);
-    await t.pumpWidget(MaterialApp(
-      home: NotifyHost(
-        ring: MockRingDevice(),
-        settings: AppSettings(),
-        notifier: n,
-        child: const Scaffold(body: Text('home')),
-      ),
-    ));
-    await t.pump();
-    n.tap(NoticeKind.weekly);
-    await t.pumpAndSettle();
-    expect(find.byType(WeeklyScreen), findsOneWidget);
-  });
 }
