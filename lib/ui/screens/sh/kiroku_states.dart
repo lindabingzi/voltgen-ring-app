@@ -124,7 +124,11 @@ class SleepWeekView extends StatelessWidget {
             '${m ~/ 60}',
             '時間',
             (m % 60).toString().padLeft(2, '0'),
-          ] else ...['—', '時間', '—'],
+          ] else ...[
+            '—',
+            '時間',
+            '—',
+          ],
           '分',
         ],
         pill: ('平均スコア', data.avgScore?.toString() ?? '—'),
@@ -313,8 +317,8 @@ class SleepLowView extends StatelessWidget {
       children: [
         NightHeroCard(
           range: '${_clock(n.bedMinute)} – ${_clock(n.bedMinute + n.total)}',
-          hours: n.total ~/ 60,
-          minutes: n.total % 60,
+          hours: n.asleep ~/ 60,
+          minutes: n.asleep % 60,
           score: n.score,
           shares: n.shares,
           line: n.line,

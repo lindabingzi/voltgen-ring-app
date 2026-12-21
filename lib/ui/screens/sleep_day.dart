@@ -22,13 +22,18 @@ class NightData {
     required this.compare,
     this.nap,
     this.cycle,
-  });
+    int? asleep,
+  }) : asleep = asleep ?? total;
 
   /// 12月11日(金) の夜
   final String title;
 
   /// Bedtime in minutes after midnight, and the night's length in minutes.
   final int bedMinute, total;
+
+  /// Minutes asleep (the night less time awake): the big number, the same
+  /// as on ホーム.
+  final int asleep;
   final int score;
 
   /// Percent in deep, light, REM and awake.
@@ -104,8 +109,8 @@ class SleepDayView extends StatelessWidget {
                       range:
                           '${_clock(data.bedMinute)} – '
                           '${_clock(data.bedMinute + data.total)}',
-                      hours: data.total ~/ 60,
-                      minutes: data.total % 60,
+                      hours: data.asleep ~/ 60,
+                      minutes: data.asleep % 60,
                       score: data.score,
                       shares: data.shares,
                       line: data.line,

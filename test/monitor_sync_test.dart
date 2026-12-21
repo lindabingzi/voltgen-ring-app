@@ -175,7 +175,7 @@ void main() {
         {'kind': 'heartRate', 'enabled': true, 'intervalMinutes': 30},
         {'kind': 'spo2', 'enabled': true},
         {'kind': 'hrv', 'enabled': true},
-        {'kind': 'stress', 'enabled': true},
+        {'kind': 'stress', 'enabled': false},
         {'kind': 'bp', 'enabled': false, 'intervalMinutes': 60},
       ]);
       expect(sync.results, {
@@ -248,10 +248,10 @@ void main() {
 
       // Asked again only when the option changes.
       calls.clear();
-      settings.setMonitor(Monitor.stress, 'オフ');
+      settings.setMonitor(Monitor.stress, 'オン');
       await pumpEventQueue();
       expect(sets(), [
-        {'kind': 'stress', 'enabled': false},
+        {'kind': 'stress', 'enabled': true},
       ]);
       await ring.sync();
       silent.complete(null);

@@ -121,9 +121,10 @@ void main() {
 
 
   group('sports', () {
-    test('the picker list has no duplicates and starts with the usual six', () {
+    test('the picker lists the design\'s 176 sports once each', () {
       expect(allSports.toSet().length, allSports.length);
-      expect(allSports.take(6), frequentSports);
+      expect(allSports, hasLength(176));
+      expect(allSports, containsAll(frequentSports));
       expect(sportTypes.values, containsAll(frequentSports));
     });
   });

@@ -24,7 +24,6 @@ SleepNight? nightOf(List<DailySummary> byWake, DateTime start) {
   return null;
 }
 
-
 /// 「12月11日(金) の夜」
 String nightTitle(DateTime start) => '${jpDate(start)} の夜';
 
@@ -107,9 +106,7 @@ class _Usual {
       asleep = averageOf(before.map((n) => n.asleepMinutes)),
       deepShare = before.isEmpty
           ? null
-          : (before
-                        .map((n) => stageShares(n)[0])
-                        .reduce((a, b) => a + b) /
+          : (before.map((n) => stageShares(n)[0]).reduce((a, b) => a + b) /
                     before.length)
                 .round(),
       bedKey = averageOf(before.map((n) => _bedKey(n.bedtime))),
@@ -149,15 +146,15 @@ NightData nightData(
     final more = deep - u >= 2, less = u - deep >= 2;
     line = female
         ? '深い眠りが全体の $deep%。いつも ($u%) ${more
-                  ? 'より\n多くて、よく休めた夜だったね。'
-                  : less
-                  ? 'より\n少なめの夜だったね。'
-                  : 'と\n同じくらいの夜だったね。'}'
+              ? 'より\n多くて、よく休めた夜だったね。'
+              : less
+              ? 'より\n少なめの夜だったね。'
+              : 'と\n同じくらいの夜だったね。'}'
         : '深い睡眠が全体の $deep%。いつも ($u%) ${more
-                  ? 'より多く、よく休めた夜でした。'
-                  : less
-                  ? 'より少なめの夜でした。'
-                  : 'と同じくらいの夜でした。'}';
+              ? 'より多く、よく休めた夜でした。'
+              : less
+              ? 'より少なめの夜でした。'
+              : 'と同じくらいの夜でした。'}';
   }
   const order = [
     SleepStage.deep,
@@ -207,11 +204,13 @@ NightData nightData(
     title: nightTitle(start),
     bedMinute: _minuteOfDay(n.bedtime),
     total: n.spanMinutes,
+    asleep: n.asleepMinutes,
     score: sleepScore(n),
     shares: shares,
     line: line,
     blocks: [
-      for (final s in n.segments) StageBlock(_stage(s.stage), s.startMin, s.minutes),
+      for (final s in n.segments)
+        StageBlock(_stage(s.stage), s.startMin, s.minutes),
     ],
     stats: stats,
     compare: compare,
@@ -278,7 +277,8 @@ SleepWeekData weekData({
   final slept = <(DateTime, SleepNight)>[];
   for (var i = 0; i < 7; i++) {
     final s = addDays(first, i);
-    final n = nightOf(byWake, s);
+    // Tonight's night has not happened yet, whatever a store returns.
+    final n = s.isBefore(dayOf(today)) ? nightOf(byWake, s) : null;
     final head = '${s.month}月${s.day}日(${jpWeekday(s)})';
     if (n == null) {
       final tonight = !s.isBefore(dayOf(today));
@@ -379,7 +379,9 @@ SleepWeekData weekData({
     final k = ns.map((n) => _bedKey(n.bedtime)).toList();
     final m = k.reduce((a, b) => a + b) / k.length;
     return math
-        .sqrt(k.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) / k.length)
+        .sqrt(
+          k.map((x) => (x - m) * (x - m)).reduce((a, b) => a + b) / k.length,
+        )
         .round();
   }
 
@@ -427,7 +429,9 @@ SleepMonthData monthData({
   final daysIn = DateTime(month.year, month.month + 1, 0).day;
   final lead = first.weekday % 7; // Sunday first
   final t = dayOf(today);
-  final days = <MonthDay>[for (var i = 0; i < lead; i++) const MonthDay.blank()];
+  final days = <MonthDay>[
+    for (var i = 0; i < lead; i++) const MonthDay.blank(),
+  ];
   final scores = <int>[];
   for (var d = 1; d <= daysIn; d++) {
     final s = DateTime(month.year, month.month, d);
@@ -435,7 +439,7 @@ SleepMonthData monthData({
       days.add(MonthDay(MonthDayKind.future, day: d));
       continue;
     }
-    final n = nightOf(byWake, s);
+    final n = s.isBefore(t) ? nightOf(byWake, s) : null;
     if (n == null) {
       days.add(
         s == t
