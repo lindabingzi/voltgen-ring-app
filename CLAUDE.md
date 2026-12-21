@@ -10,6 +10,7 @@ Flutter app (iOS + Android) for the VOLTGEN R1 smart ring, Japan market.
 - Screens depend on `RingDevice` (`lib/ring/ring_device.dart`) only, never on the vendor SDK directly. Use `MockRingDevice` in tests.
 - Copy is the prototype's copy, word for word (except 指輪 → リング). Health values are reference values: use 目安 / 推定値 / 参考値, never diagnosis words (検知, 異常, 診断, 改善, 治療, 不眠).
 - Peer items share one card style and one height. Every row of a list has the same trailing elements.
+- Every page root uses `VPage` (`lib/ui/widgets/v_page.dart`): it paints the page colour full height and resets Material's letter spacing to 0.
 - Tab root pages use the date as the title (15px, w700, as the prototype). No big page titles.
 - Minimal text. Do not add explanatory paragraphs.
 - Before pushing: `flutter analyze` must report no issues and `flutter test` must pass. Add a widget test for each new screen.
