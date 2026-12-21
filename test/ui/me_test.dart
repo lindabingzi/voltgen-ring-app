@@ -67,6 +67,17 @@ void main() {
     'Gender': () => const GenderView(),
     'Cycle': () => CycleView(data: cycleFixture),
     'LockNotify': () => const LockNotifyView(data: lockFixture),
+    'FMe': () => const MeView(data: meFixtureF, female: true),
+    'FRing': () => const RingView(data: ringFixture, female: true),
+    'FMonitoring': () =>
+        const MonitoringView(data: monitoringFixtureF, female: true),
+    'FNotifySettings': () =>
+        const NotifySettingsView(data: notifyFixtureF, female: true),
+    'FHeartRate': () => const HeartRateView(female: true),
+    'FHelp': () => const HelpView(ringName: 'ルナ', female: true),
+    'FDataAI': () => const DataAIView(data: dataAIFixtureF, female: true),
+    'FGender': () => const GenderView(gender: MeGender.female, female: true),
+    'FLockNotify': () => const LockNotifyView(data: lockFixtureF, female: true),
   };
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
@@ -338,5 +349,106 @@ void main() {
     expect(find.text('VOLTGEN'), findsNWidgets(4));
     await t.tap(find.text('ルナより：昨夜はぐっすりでした'));
     expect(tapped, [2]);
+  });
+
+  testWidgets('FMe: cycle row, female copy, links', (t) async {
+    final opened = <String>[];
+    await _pump(t, MeView(data: meFixtureF, female: true, onOpen: opened.add));
+    _expectCopy(['生理周期', '11 日目', '女性', '健康モニタリング', '通知']);
+    await t.tap(find.text('生理周期'));
+    await t.tap(find.text('性別'));
+    expect(opened, ['Cycle', 'Gender']);
+  });
+
+  testWidgets('FMonitoring: friendly copy and cycle toggle', (t) async {
+    final changes = <String, bool>{};
+    await _pump(
+      t,
+      MonitoringView(
+        data: monitoringFixtureF,
+        female: true,
+        onToggle: (k, v) => changes[k] = v,
+      ),
+    );
+    _expectCopy([
+      'ルナが自動で記録するよ。\n間隔を短くすると、バッテリーの減りが早くなるよ。',
+      '生理周期の目安',
+      '体表温から、周期の目安を表示するよ',
+    ]);
+    expect(_isOn(t, '生理周期の目安'), isFalse);
+    await t.tap(_switch('生理周期の目安'));
+    await t.pumpAndSettle();
+    expect(_isOn(t, '生理周期の目安'), isTrue);
+    expect(changes, {'cycleEstimate': true});
+  });
+
+  testWidgets('FNotifySettings, FHeartRate, FHelp, FGender: copy', (t) async {
+    await _pump(
+      t,
+      const NotifySettingsView(data: notifyFixtureF, female: true),
+    );
+    _expectCopy(['まとめは週に 1 回。\nそのほかは、必要なときだけお知らせするね。', 'まとめを LINE に届けるよ']);
+    int? minutes;
+    await _pump(t, HeartRateView(female: true, onSelect: (m) => minutes = m));
+    _expectCopy(['心拍を自動で記録する間隔を選んでね。']);
+    await t.tap(find.text('10 分ごと'));
+    expect(minutes, 10);
+    var contacted = false;
+    await _pump(
+      t,
+      HelpView(ringName: 'ルナ', female: true, onContact: () => contacted = true),
+    );
+    _expectCopy([
+      'あわてなくて大丈夫。\n上から順に試してみてね。',
+      'ルナは約 7 日分の記録を覚えているよ。\nその間につながれば、記録はなくならないよ。',
+    ]);
+    await t.tap(find.text('お問い合わせ'));
+    expect(contacted, isTrue);
+    MeGender? chosen;
+    await _pump(
+      t,
+      GenderView(
+        gender: MeGender.female,
+        female: true,
+        onSelect: (g) => chosen = g,
+      ),
+    );
+    _expectCopy(['記録の計算と、ホームの表示に使うよ。', '男性を選ぶと、生理周期は表示されなくなるよ。いつでも戻せるよ。']);
+    await t.tap(find.text('男性'));
+    expect(chosen, MeGender.male);
+  });
+
+  testWidgets('FDataAI: include-cycle switch', (t) async {
+    bool? include;
+    await _pump(
+      t,
+      DataAIView(
+        data: dataAIFixtureF,
+        female: true,
+        onIncludeCycle: (v) => include = v,
+      ),
+    );
+    _expectCopy(['あなたのデータは、あなたのものだよ。', '生理周期も含める', 'オフのあいだは、周期の記録は入らないよ']);
+    await t.tap(_switch('生理周期も含める'));
+    await t.pumpAndSettle();
+    expect(include, isTrue);
+    expect(_isOn(t, '生理周期も含める'), isTrue);
+  });
+
+  testWidgets('FRing and FLockNotify: copy and taps', (t) async {
+    await _pump(t, const RingView(data: ringFixture, female: true));
+    _expectCopy(['ジェスチャー操作', 'ペアリングを解除']);
+    int? tapped;
+    await _pump(
+      t,
+      LockNotifyView(
+        data: lockFixtureF,
+        female: true,
+        onTapNote: (i) => tapped = i,
+      ),
+    );
+    _expectCopy(['ルナより：寝る前に充電してね', 'ルナより：きのうはぐっすりだったね']);
+    await t.tap(find.text('ルナより：寝る前に充電してね'));
+    expect(tapped, 1);
   });
 }

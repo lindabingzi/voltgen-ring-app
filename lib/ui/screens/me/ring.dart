@@ -33,6 +33,7 @@ class RingView extends StatefulWidget {
   const RingView({
     super.key,
     required this.data,
+    this.female = false,
     this.onBack,
     this.onOpen,
     this.onFind,
@@ -40,6 +41,9 @@ class RingView extends StatefulWidget {
     this.onToggle,
   });
   final RingData data;
+
+  /// Plum colours (design: FRing).
+  final bool female;
   final VoidCallback? onBack;
 
   /// Called with the design screen to go to (OnbName, QuietHours).
@@ -62,17 +66,17 @@ class _RingViewState extends State<RingView> {
   late bool _gestures = widget.data.gestures;
   late bool _shutter = widget.data.remoteShutter;
 
-  Widget _stat(String label, String value) => Column(
+  Widget _stat(MeLook look, String label, String value) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: DText.s12w600.tint(DColors.cFF6E6E73)),
+      Text(label, style: DText.s12w600.tint(look.dim)),
       const SizedBox(height: 4),
       Text(
         value,
         maxLines: 1,
         style: DText.s22w600.numeric
             .copyWith(letterSpacing: -0.22)
-            .tint(DColors.cFF0A0A0C),
+            .tint(look.ink),
       ),
     ],
   );
@@ -80,8 +84,10 @@ class _RingViewState extends State<RingView> {
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
+    final look = widget.female ? MeLook.female : MeLook.male;
     return MePage(
       title: d.name,
+      female: widget.female,
       onBack: widget.onBack,
       children: [
         Container(
@@ -93,11 +99,11 @@ class _RingViewState extends State<RingView> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _stat('バッテリー', '${d.battery}%')),
+              Expanded(child: _stat(look, 'バッテリー', '${d.battery}%')),
               const SizedBox(width: 8),
-              Expanded(child: _stat('サイズ', '${d.size}')),
+              Expanded(child: _stat(look, 'サイズ', '${d.size}')),
               const SizedBox(width: 8),
-              Expanded(child: _stat('ファームウェア', d.firmware)),
+              Expanded(child: _stat(look, 'ファームウェア', d.firmware)),
             ],
           ),
         ),

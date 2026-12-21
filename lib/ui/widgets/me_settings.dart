@@ -5,6 +5,94 @@ import '../../theme/tokens.dart';
 import '../text.dart';
 import 'me_icons.dart';
 
+/// The colours of the マイページ screens: [male] (greys) or [female] (plum).
+class MeLook {
+  const MeLook._({
+    required this.isFemale,
+    required this.background,
+    required this.ink,
+    required this.dim,
+    required this.faint,
+    required this.chevron,
+    required this.hairline,
+    required this.switchOn,
+    required this.switchOff,
+    required this.soft,
+    required this.accent,
+    required this.primary,
+    required this.badge,
+    required this.dot,
+  });
+  final bool isFemale;
+
+  /// Page background and body text.
+  final Color background, ink;
+
+  /// Secondary text (#6E6E73) and tertiary text (#A1A1A6).
+  final Color dim, faint;
+  final Color chevron, hairline, switchOn, switchOff;
+
+  /// Inset fills (preview box, chip, secondary button).
+  final Color soft;
+
+  /// Selected check and the cycle icon.
+  final Color accent;
+
+  /// Primary button.
+  final Color primary;
+
+  /// Ring badge behind the ring icon, and the connected dot.
+  final Color badge, dot;
+
+  static const male = MeLook._(
+    isFemale: false,
+    background: DColors.cFFF5F5F7,
+    ink: DColors.cFF0A0A0C,
+    dim: DColors.cFF6E6E73,
+    faint: DColors.cFFA1A1A6,
+    chevron: DColors.cFFC7C7CC,
+    hairline: DColors.cFFE8E8ED,
+    switchOn: DColors.cFF0A0A0C,
+    switchOff: DColors.cFFE9E9EB,
+    soft: DColors.cFFF5F5F7,
+    accent: DColors.cFF0A0A0C,
+    primary: DColors.cFF0A0A0C,
+    badge: DColors.cFFF5F5F7,
+    dot: DColors.cFF0A0A0C,
+  );
+
+  static const female = MeLook._(
+    isFemale: true,
+    background: DFColors.cFFFAF3EF,
+    ink: DFColors.cFF33262B,
+    dim: DFColors.cFF7B6A70,
+    faint: DFColors.cFFA89AA0,
+    chevron: DFColors.cFFD8C8CE,
+    hairline: DFColors.cFFEFE3DE,
+    switchOn: DFColors.cFFE5788F,
+    switchOff: DFColors.cFFE8DAD8,
+    soft: DFColors.cFFFAF3EF,
+    accent: DFColors.cFFA63D55,
+    primary: DFColors.cFF3D2438,
+    badge: DFColors.cFFF2E8E4,
+    dot: DFColors.cFFE5788F,
+  );
+
+  static MeLook of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<MeLookScope>()?.look ?? male;
+}
+
+/// Gives the widgets below the male or female [MeLook].
+class MeLookScope extends InheritedWidget {
+  const MeLookScope({super.key, required this.female, required super.child});
+  final bool female;
+
+  MeLook get look => female ? MeLook.female : MeLook.male;
+
+  @override
+  bool updateShouldNotify(MeLookScope old) => female != old.female;
+}
+
 /// A pushed settings page: back button, centred title, then [children]
 /// [gap] apart (prototype: padding 62 16 24, header 44 with margin -6 0 6).
 ///
@@ -16,40 +104,42 @@ class MePage extends StatelessWidget {
     required this.children,
     this.onBack,
     this.gap = 12,
-    this.background = DColors.cFFF5F5F7,
-    this.ink = DColors.cFF0A0A0C,
+    this.female = false,
   });
   final String title;
   final List<Widget> children;
   final VoidCallback? onBack;
   final double gap;
-  final Color background, ink;
+  final bool female;
 
   @override
-  Widget build(BuildContext context) => MeTextReset(
-    child: ColoredBox(
-      color: background,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
-            sliver: SliverFillRemaining(
-              hasScrollBody: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  MeNavBar(title: title, onBack: onBack, ink: ink),
-                  SizedBox(height: 6 + gap),
-                  for (final (i, c) in children.indexed) ...[
-                    if (i > 0) SizedBox(height: gap),
-                    c,
-                  ],
+  Widget build(BuildContext context) => MeLookScope(
+    female: female,
+    child: MeTextReset(child: Builder(builder: _page)),
+  );
+
+  Widget _page(BuildContext context) => ColoredBox(
+    color: MeLook.of(context).background,
+    child: CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
+          sliver: SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MeNavBar(title: title, onBack: onBack),
+                SizedBox(height: 6 + gap),
+                for (final (i, c) in children.indexed) ...[
+                  if (i > 0) SizedBox(height: gap),
+                  c,
                 ],
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }
@@ -68,80 +158,86 @@ class MeTextReset extends StatelessWidget {
 
 /// Back button and centred title (44 high).
 class MeNavBar extends StatelessWidget {
-  const MeNavBar({
-    super.key,
-    required this.title,
-    this.onBack,
-    this.ink = DColors.cFF0A0A0C,
-  });
+  const MeNavBar({super.key, required this.title, this.onBack});
   final String title;
   final VoidCallback? onBack;
-  final Color ink;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: Row(
-      children: [
-        Semantics(
-          button: true,
-          label: '戻る',
-          child: GestureDetector(
-            onTap: onBack,
-            child: Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: DColors.cFFFFFFFF,
-                borderRadius: BorderRadius.circular(DRadius.r18),
+  Widget build(BuildContext context) {
+    final ink = MeLook.of(context).ink;
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          Semantics(
+            button: true,
+            label: '戻る',
+            child: GestureDetector(
+              onTap: onBack,
+              child: Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: DColors.cFFFFFFFF,
+                  borderRadius: BorderRadius.circular(DRadius.r18),
+                ),
+                child: MeIconView(MeIcon.back, size: 20, color: ink),
               ),
-              child: MeIconView(MeIcon.back, size: 20, color: ink),
             ),
           ),
-        ),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DText.s17w600.tint(ink),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DText.s17w600.tint(ink),
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 36),
-      ],
-    ),
-  );
+          const SizedBox(width: 36),
+        ],
+      ),
+    );
+  }
 }
 
 /// Grey lead paragraph under the title (15 / 22, margin 0 4 4).
 class MeLede extends StatelessWidget {
-  const MeLede(this.text, {super.key, this.color = DColors.cFF6E6E73});
+  const MeLede(this.text, {super.key});
   final String text;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-    child: Text(text, style: DText.s15w400h22.tint(color)),
+    child: Text(text, style: DText.s15w400h22.tint(MeLook.of(context).dim)),
   );
 }
 
 /// Small note under a list (12 / 18, padding 0 18).
 class MeNote extends StatelessWidget {
-  const MeNote(this.text, {super.key, this.color = DColors.cFFA1A1A6});
+  const MeNote(this.text, {super.key, this.strong = false});
   final String text;
-  final Color color;
+
+  /// Secondary rather than tertiary grey (only differs on female screens).
+  final bool strong;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 18),
-    child: Text(text, style: DText.s12w400h18.tint(color)),
-  );
+  Widget build(BuildContext context) {
+    final look = MeLook.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Text(
+        text,
+        style: DText.s12w400h18.tint(
+          strong && look.isFemale ? look.dim : look.faint,
+        ),
+      ),
+    );
+  }
 }
 
 /// What sits at the end of a row.
@@ -152,6 +248,7 @@ class MeItem {
   const MeItem(
     this.title, {
     this.icon,
+    this.iconAccent = false,
     this.subtitle,
     this.value,
     this.chip,
@@ -163,6 +260,9 @@ class MeItem {
   });
   final String title;
   final MeIcon? icon;
+
+  /// The icon takes the accent colour (生理周期).
+  final bool iconAccent;
   final String? subtitle;
 
   /// Grey value before the chevron (an empty slot is kept on link rows).
@@ -189,8 +289,8 @@ class MeGroup extends StatelessWidget {
   /// The rows are choices of one radio group.
   final bool radio;
 
-  Widget _row(MeItem it, bool first) {
-    final ink = it.dimmed ? DColors.cFFA1A1A6 : DColors.cFF0A0A0C;
+  Widget _row(MeLook look, MeItem it, bool first) {
+    final ink = it.dimmed ? look.faint : look.ink;
     final value = it.value;
     final chip = it.chip;
     final Widget? end = switch (it.trailing) {
@@ -200,29 +300,27 @@ class MeGroup extends StatelessWidget {
         onChanged: it.onToggle,
       ),
       MeTrailing.check =>
-        it.on
-            ? const MeIconView(MeIcon.check, size: 20, color: DColors.cFF0A0A0C)
-            : null,
+        it.on ? MeIconView(MeIcon.check, size: 20, color: look.accent) : null,
       MeTrailing.chevron => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (value != null && value.isNotEmpty)
-            Text(value, style: DText.s15w400.tint(DColors.cFF6E6E73)),
+            Text(value, style: DText.s15w400.tint(look.dim)),
           const SizedBox(width: 6),
-          const MeIconView(MeIcon.chevron, size: 16, color: DColors.cFFC7C7CC),
+          MeIconView(MeIcon.chevron, size: 16, color: look.chevron),
         ],
       ),
       MeTrailing.none when chip != null => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: DColors.cFFF5F5F7,
+          color: look.soft,
           borderRadius: BorderRadius.circular(DRadius.r10),
         ),
-        child: Text(chip, style: DText.s12w600.tint(DColors.cFF6E6E73)),
+        child: Text(chip, style: DText.s12w600.tint(look.dim)),
       ),
       MeTrailing.none when value != null && value.isNotEmpty => Text(
         value,
-        style: DText.s15w400.tint(DColors.cFF6E6E73),
+        style: DText.s15w400.tint(look.dim),
       ),
       MeTrailing.none => null,
     };
@@ -232,10 +330,8 @@ class MeGroup extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 12, 18, 12),
       decoration: first
           ? null
-          : const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: DColors.cFFE8E8ED, width: 0.5),
-              ),
+          : BoxDecoration(
+              border: Border(top: BorderSide(color: look.hairline, width: 0.5)),
             ),
       child: Row(
         children: [
@@ -246,10 +342,7 @@ class MeGroup extends StatelessWidget {
                 Text(it.title, style: DText.s16w400h22.css.tint(ink)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: DText.s13w400h18.css.tint(DColors.cFF6E6E73),
-                  ),
+                  Text(subtitle, style: DText.s13w400h18.css.tint(look.dim)),
                 ],
               ],
             ),
@@ -266,7 +359,13 @@ class MeGroup extends StatelessWidget {
           if (icon != null) ...[
             SizedBox(
               width: 24,
-              child: Center(child: MeIconView(icon, size: 22, color: ink)),
+              child: Center(
+                child: MeIconView(
+                  icon,
+                  size: 22,
+                  color: it.iconAccent ? look.accent : ink,
+                ),
+              ),
             ),
             const SizedBox(width: 14),
           ],
@@ -290,20 +389,23 @@ class MeGroup extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r20),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [for (final (i, it) in items.indexed) _row(it, i == 0)],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final look = MeLook.of(context);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final (i, it) in items.indexed) _row(look, it, i == 0)],
+      ),
+    );
+  }
 }
 
-/// iOS-style switch, 51 × 31 (on: ink, off: #E9E9EB).
+/// iOS-style switch, 51 × 31 ([MeLook.switchOn] / [MeLook.switchOff]).
 class MeSwitch extends StatelessWidget {
   const MeSwitch({
     super.key,
@@ -318,6 +420,7 @@ class MeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = Tk.motion(context, Tk.tabFade);
+    final look = MeLook.of(context);
     return Semantics(
       label: label,
       toggled: value,
@@ -329,7 +432,7 @@ class MeSwitch extends StatelessWidget {
           width: 51,
           height: 31,
           decoration: BoxDecoration(
-            color: value ? DColors.cFF0A0A0C : DColors.cFFE9E9EB,
+            color: value ? look.switchOn : look.switchOff,
             borderRadius: BorderRadius.circular(DRadius.r16),
           ),
           child: Stack(

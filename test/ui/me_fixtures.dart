@@ -96,3 +96,78 @@ const lockFixture = LockNotifyData(
     ),
   ],
 );
+
+// Female (F*) screens: the same data, friendly copy where the data has copy.
+
+const meFixtureF = MeData(
+  ringName: 'ルナ',
+  ringId: 'A1F3',
+  status: '接続中 ・ 3分前に同期',
+  battery: 78,
+  batteryLeft: 'あと約 4 日',
+  account: '未ログイン',
+  gender: '女性',
+  cycleDay: '11 日目',
+);
+
+const monitoringFixtureF = MonitoringData(
+  ringName: 'ルナ',
+  heartInterval: '30 分ごと',
+  toggles: [
+    MeToggle('spo2', '血中酸素', '睡眠中', true),
+    MeToggle('hrv', '心拍変動 (HRV)', '30 分ごと', true),
+    MeToggle('temperature', '体表温', '睡眠中', true),
+    MeToggle('stress', 'ストレス', '日中 1 時間ごと', false),
+  ],
+  bloodPressure: MeToggle('bloodPressure', '血圧 (推定・参考値)', '医療機器ではありません', false),
+  cycleEstimate: MeToggle(
+    'cycleEstimate',
+    '生理周期の目安',
+    '体表温から、周期の目安を表示するよ',
+    false,
+  ),
+);
+
+const notifyFixtureF = NotifySettingsData(
+  ringName: 'ルナ',
+  toggles: [
+    MeToggle('weekly', '今週のまとめ', '毎週月曜の朝', true),
+    MeToggle('change', 'いつもと違う変化', '気づいたときだけ', true),
+    MeToggle('charge', '充電のお知らせ', 'バッテリーが 24 時間もたないとき、寝る前に', true),
+    MeToggle('line', 'LINE でも受け取る', 'まとめを LINE に届けるよ', false),
+  ],
+);
+
+const dataAIFixtureF = DataAIData(
+  summary:
+      '12/1〜12/30 の記録: 平均睡眠 6時間58分、就寝 23:42 (±24分)、安静時心拍数 59 bpm、1日平均 7,120 歩…',
+  appleHealth: true,
+  includeCycle: false,
+);
+
+const lockFixtureF = LockNotifyData(
+  date: '12月15日 月曜日',
+  time: '7:42',
+  notes: [
+    LockNote(
+      when: 'いま',
+      title: 'ルナより：今週のまとめ',
+      body: '寝る時刻がそろって、眠りが先週より 18 分伸びたよ。',
+    ),
+    LockNote(
+      when: '日 21:00',
+      title: 'ルナより：寝る前に充電してね',
+      body: '今夜の途中でバッテリーが切れそう。いま充電すると、今夜も眠りを見守れるよ。',
+    ),
+    LockNote(
+      when: '木 7:30',
+      title: 'ルナより：きのうはぐっすりだったね',
+      body: '深い眠りが、いつもより 20 分長めだったよ。きのうよく歩いたからかも。',
+    ),
+    LockNote(
+      when: '土 9:00',
+      title: 'ルナに 3 日分の記録がたまっているよ',
+      body: '覚えていられるのは約 7 日分だよ。開くだけで保存するね。',
+    ),
+  ],
+);

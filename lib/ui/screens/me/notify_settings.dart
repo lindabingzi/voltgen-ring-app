@@ -16,10 +16,14 @@ class NotifySettingsView extends StatefulWidget {
   const NotifySettingsView({
     super.key,
     required this.data,
+    this.female = false,
     this.onBack,
     this.onToggle,
   });
   final NotifySettingsData data;
+
+  /// Plum colours and friendly copy (design: FNotifySettings).
+  final bool female;
   final VoidCallback? onBack;
   final void Function(String key, bool value)? onToggle;
 
@@ -41,9 +45,14 @@ class _NotifySettingsViewState extends State<NotifySettingsView>
     return MePage(
       title: '通知',
       gap: 10,
+      female: widget.female,
       onBack: widget.onBack,
       children: [
-        MeLede('${d.ringName}からのまとめは週に 1 回。そのほかは、必要なときだけお知らせします。'),
+        MeLede(
+          widget.female
+              ? 'まとめは週に 1 回。\nそのほかは、必要なときだけお知らせするね。'
+              : '${d.ringName}からのまとめは週に 1 回。そのほかは、必要なときだけお知らせします。',
+        ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -51,7 +60,9 @@ class _NotifySettingsViewState extends State<NotifySettingsView>
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
               child: Text(
                 '${d.ringName}からのお知らせ',
-                style: DText.s13w500h18.css.tint(DColors.cFF6E6E73),
+                style: DText.s13w500h18.css.tint(
+                  widget.female ? MeLook.female.dim : MeLook.male.dim,
+                ),
               ),
             ),
             // gap 10, margin-bottom -4.
