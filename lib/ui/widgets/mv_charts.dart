@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../text.dart';
 import 'mv_parts.dart';
 
 /// Draws [text] in SVG fashion: [x] is the anchor, [baseline] the y of the
@@ -63,13 +64,15 @@ class MvHeartChart extends StatelessWidget {
     label: '$minutes 分間の心拍数の変化',
     child: AspectRatio(
       aspectRatio: 318 / 160,
-      child: CustomPaint(
-        painter: _HeartPainter(
-          samples,
-          minutes,
-          ticks,
-          DefaultTextStyle.of(context).style,
-          MvLook.of(context),
+      child: CssSnap(
+        child: CustomPaint(
+          painter: _HeartPainter(
+            samples,
+            minutes,
+            ticks,
+            DefaultTextStyle.of(context).style,
+            MvLook.of(context),
+          ),
         ),
       ),
     ),
@@ -151,14 +154,16 @@ class MvIntervalHeartChart extends StatelessWidget {
     label: '${sets * 6} 分間の心拍数の変化',
     child: AspectRatio(
       aspectRatio: 302 / 140,
-      child: CustomPaint(
-        painter: _IntervalPainter(
-          samples,
-          sets,
-          fastTarget,
-          slowTarget,
-          DefaultTextStyle.of(context).style,
-          MvLook.of(context),
+      child: CssSnap(
+        child: CustomPaint(
+          painter: _IntervalPainter(
+            samples,
+            sets,
+            fastTarget,
+            slowTarget,
+            DefaultTextStyle.of(context).style,
+            MvLook.of(context),
+          ),
         ),
       ),
     ),
@@ -247,11 +252,13 @@ class MvKcalBars extends StatelessWidget {
     label: '3 分ごとの消費カロリー',
     child: AspectRatio(
       aspectRatio: 302 / 88,
-      child: CustomPaint(
-        painter: _KcalPainter(
-          kcal,
-          DefaultTextStyle.of(context).style,
-          MvLook.of(context),
+      child: CssSnap(
+        child: CustomPaint(
+          painter: _KcalPainter(
+            kcal,
+            DefaultTextStyle.of(context).style,
+            MvLook.of(context),
+          ),
         ),
       ),
     ),
