@@ -6,6 +6,7 @@ import 'package:voltgen_ring/ui/screens/sleep_day.dart';
 import 'package:voltgen_ring/ui/screens/today.dart';
 
 import '../ui/fixtures.dart';
+import 'screens_onb.dart';
 
 /// Images screens load; decoded up front because decoding runs off the fake clock.
 const pixelAssets = [AssetImage('assets/ring-spin.jpg')];
@@ -32,6 +33,7 @@ Widget _host(Widget child) =>
     MaterialApp(debugShowCheckedModeBanner: false, home: Scaffold(body: child));
 
 final rebuiltScreens = <String, PixelScreen>{
+  ...onbScreens,
   'Today': PixelScreen(() => _host(TodayView(data: todayFixture))),
   'Kiroku': PixelScreen(
     () => _host(SleepDayView(data: nightFixture, onPrev: () {})),
