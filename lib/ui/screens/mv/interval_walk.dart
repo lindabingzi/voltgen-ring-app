@@ -269,7 +269,8 @@ class IwCountdownView extends StatelessWidget {
     return MvLookScope(
       look: k,
       child: MvPage(
-        color: DColors.cFFFFFFFF,
+        // White, but the female prototype keeps its cream page.
+        color: female ? k.bg : DColors.cFFFFFFFF,
         padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
         children: [
           SizedBox(height: 4),
@@ -279,7 +280,17 @@ class IwCountdownView extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('$count', style: DText.s168w600h168.numeric.tint(k.ink)),
+                  // CSS centres the box with the last glyph's negative
+                  // tracking in it; Flutter leaves it out.
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: -DText.s168w600h168.numeric.letterSpacing!,
+                    ),
+                    child: Text(
+                      '$count',
+                      style: DText.s168w600h168.numeric.tint(k.ink),
+                    ),
+                  ),
                   SizedBox(height: 28),
                   Text(
                     k.say('早歩きから始まります', '早歩きから始まるよ'),

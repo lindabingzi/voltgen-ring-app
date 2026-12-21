@@ -61,6 +61,10 @@ void main() {
       t.view.padding = safe;
       t.view.viewPadding = safe;
       addTearDown(t.view.reset);
+      // The test binding draws shadows unblurred (debugDisableShadows); the
+      // prototype's are soft, so compare with real shadows. Restored below,
+      // before the binding checks it at the end of the test.
+      debugDisableShadows = false;
       if (status == 'gated') {
         expect(
           rebuilt,
@@ -82,6 +86,7 @@ void main() {
         await settle(t, 1);
       }
       final r = await compareWithReference(t, name);
+      debugDisableShadows = true;
       final failures = r.failures(threshold);
       report[name] = {
         'status': status,

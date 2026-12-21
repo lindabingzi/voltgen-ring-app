@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/design_tokens.g.dart';
 import '../../text.dart';
 import '../../widgets/onb_parts.dart';
+import '../../widgets/v_page.dart';
 
 /// The night drawn under the ring on the welcome page (23:40 → 6:52).
 const _flowPath =
@@ -31,7 +32,7 @@ class WelcomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
+    return VPage(
       color: DColors.cFF000000,
       child: CustomScrollView(
         slivers: [

@@ -55,8 +55,8 @@ Widget _disc(double size, Widget child) => Container(
 
 Widget _hint(String text, Color color) => Padding(
   padding: const EdgeInsets.only(bottom: DSpace.s10),
-  child: Text(
-    text,
+  child: Text.rich(
+    cjkTrimmed(text),
     textAlign: TextAlign.center,
     style: DText.s13w400h19.tint(color),
   ),
@@ -334,11 +334,19 @@ class _OnbPickRingViewState extends State<OnbPickRingView> {
           horizontal: DSpace.s18,
           vertical: DSpace.s16,
         ),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: DColors.cFFFFFFFF,
-          borderRadius: const BorderRadius.all(Radius.circular(DRadius.r20)),
-          border: on ? Border.all(color: look.primary, width: 2) : null,
+          borderRadius: BorderRadius.all(Radius.circular(DRadius.r20)),
         ),
+        // CSS inset box-shadow: drawn inside, the card keeps its height.
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(DRadius.r20),
+                ),
+                border: Border.all(color: look.primary, width: 2),
+              )
+            : null,
         child: Row(
           children: [
             Container(
@@ -503,8 +511,12 @@ class _OnbNameViewState extends State<OnbNameView> {
           Container(
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(horizontal: DSpace.s18),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: DColors.cFFFFFFFF,
+              borderRadius: BorderRadius.all(Radius.circular(DRadius.r16)),
+            ),
+            // CSS inset box-shadow: the outline takes no room.
+            foregroundDecoration: BoxDecoration(
               borderRadius: const BorderRadius.all(
                 Radius.circular(DRadius.r16),
               ),
@@ -529,7 +541,7 @@ class _OnbNameViewState extends State<OnbNameView> {
                       cursorColor: look.accent,
                       cursorWidth: 2,
                       cursorHeight: 22,
-                      style: DText.s20w600.tint(look.ink),
+                      style: DText.s20w600.tint(look.ink).field,
                       decoration: const InputDecoration.collapsed(
                         hintText: null,
                       ),
@@ -612,11 +624,19 @@ class _NameChip extends StatelessWidget {
       child: Container(
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: DSpace.s14),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: DColors.cFFFFFFFF,
-          borderRadius: const BorderRadius.all(Radius.circular(DRadius.r17)),
-          border: on ? Border.all(color: look.primary, width: 1.5) : null,
+          borderRadius: BorderRadius.all(Radius.circular(DRadius.r17)),
         ),
+        // CSS inset box-shadow: the outline does not widen the chip.
+        foregroundDecoration: on
+            ? BoxDecoration(
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(DRadius.r17),
+                ),
+                border: Border.all(color: look.primary, width: 1.5),
+              )
+            : null,
         child: Align(
           widthFactor: 1,
           child: Text(

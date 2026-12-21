@@ -114,38 +114,49 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  // The range sits at the right edge (CSS margin-left:
+                  // auto); both sides shrink only when the text is large.
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Flexible(
-                        child: Text(
-                          stageNames[s.stage]!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DText.s15w600.tint(k.ink),
+                        flex: 3,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                stageNames[s.stage]!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DText.s15w600.tint(k.ink),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            NumberWithUnits(
+                              ['${s.minutes}', '分'],
+                              style: DText.s34w600h40.tint(k.ink),
+                              unitStyle: DText.s14w500h40.tint(k.unit),
+                              unitPadding: const EdgeInsets.only(left: 3),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      NumberWithUnits(
-                        ['${s.minutes}', '分'],
-                        style: DText.s34w600h40.tint(k.ink),
-                        unitStyle: DText.s14w500h40.tint(k.unit),
-                        unitPadding: const EdgeInsets.only(left: 3),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              '${_clock(widget.bedMinute, s.start)} – '
-                              '${_clock(widget.bedMinute, s.start + s.minutes)}',
-                              style: DText.s13w400.numeric.copyWith(
-                                letterSpacing: 0.26,
-                                color: k.sub,
-                              ),
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${_clock(widget.bedMinute, s.start)} – '
+                            '${_clock(widget.bedMinute, s.start + s.minutes)}',
+                            style: DText.s13w400.numeric.copyWith(
+                              letterSpacing: 0.26,
+                              color: k.sub,
                             ),
                           ),
                         ),
