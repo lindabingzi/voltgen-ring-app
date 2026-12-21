@@ -343,7 +343,9 @@ class SportRecDoneView extends StatelessWidget {
       Text(label, style: DText.s12w400h16.tint(k.dim)),
       SizedBox(height: 4),
       NumberWithUnits(
-        unit.isEmpty ? [value] : [value, unit],
+        // The prototype keeps the empty unit span; it still sets the line
+        // box, as with a unit.
+        [value, unit],
         style: DText.s22w600h26.tint(k.ink),
         unitStyle: DText.s12w500h22.tint(k.dim),
         unitPadding: EdgeInsets.only(left: 3),

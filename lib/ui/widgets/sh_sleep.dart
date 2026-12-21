@@ -899,7 +899,10 @@ class _ShTipCardState extends State<ShTipCard> {
           const SizedBox(height: 10),
           Text(widget.title, style: DText.s19w700h27.css.tint(k.ink)),
           const SizedBox(height: 10),
-          Text(widget.line, style: DText.s14w400h21.css.tint(k.sub)),
+          Text.rich(
+            cjkTrimmed(widget.line),
+            style: DText.s14w400h21.css.tint(k.sub),
+          ),
           const SizedBox(height: 14),
           Semantics(
             button: true,
@@ -939,8 +942,8 @@ class _ShTipCardState extends State<ShTipCard> {
                     color: f ? DFColors.cFFE8DAD8 : DColors.cFFD1D1D6,
                   ),
                 ),
-                child: Text(
-                  '寝る前に「リラックスの時間」（3 分）',
+                child: Text.rich(
+                  cjkTrimmed('寝る前に「リラックスの時間」（3 分）'),
                   maxLines: 1,
                   style: DText.s15w600.tint(k.ink),
                 ),

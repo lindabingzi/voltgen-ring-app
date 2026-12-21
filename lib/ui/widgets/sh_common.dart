@@ -5,6 +5,7 @@ import '../icons.dart';
 import '../text.dart';
 import 'sh_home.dart';
 import 'sh_look.dart';
+import 'v_page.dart';
 
 /// Icons of the data lists and cards (SVG copied from design/baseline).
 abstract final class ShIcons {
@@ -133,12 +134,9 @@ class ShPage extends StatelessWidget {
         child: ShPage(child: child),
       );
     }
-    return ColoredBox(
+    return VPage(
       color: context.fm(DColors.cFFF5F5F7, DFColors.cFFFAF3EF),
-      child: DefaultTextStyle.merge(
-        style: const TextStyle(letterSpacing: 0),
-        child: child,
-      ),
+      child: child,
     );
   }
 }

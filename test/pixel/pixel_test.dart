@@ -54,6 +54,10 @@ void main() {
       t.view.padding = const FakeViewPadding(top: 47, bottom: 34);
       t.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
       addTearDown(t.view.reset);
+      // The test binding draws shadows unblurred (debugDisableShadows); the
+      // prototype's are soft, so compare with real shadows. Restored below,
+      // before the binding checks it at the end of the test.
+      debugDisableShadows = false;
       if (status == 'gated') {
         expect(
           rebuilt,
@@ -75,6 +79,7 @@ void main() {
         await settle(t, 1);
       }
       final r = await compareWithReference(t, name);
+      debugDisableShadows = true;
       report[name] = {
         'status': status,
         'diff': r.diffRatio,

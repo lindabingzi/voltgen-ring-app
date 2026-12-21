@@ -4,6 +4,7 @@ import '../../theme/design_tokens.g.dart';
 import '../../theme/tokens.dart';
 import '../text.dart';
 import 'me_icons.dart';
+import 'v_page.dart';
 
 /// The colours of the マイページ screens: [male] (greys) or [female] (plum).
 class MeLook {
@@ -118,14 +119,15 @@ class MePage extends StatelessWidget {
     child: MeTextReset(child: Builder(builder: _page)),
   );
 
-  Widget _page(BuildContext context) => ColoredBox(
+  Widget _page(BuildContext context) => VPage(
     color: MeLook.of(context).background,
     child: CustomScrollView(
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
-          sliver: SliverFillRemaining(
-            hasScrollBody: false,
+        // Padding inside the fill, so the bottom 24 stays on screen.
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -150,10 +152,7 @@ class MeTextReset extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DefaultTextStyle.merge(
-    style: const TextStyle(letterSpacing: 0),
-    child: child,
-  );
+  Widget build(BuildContext context) => VPage(child: child);
 }
 
 /// Back button and centred title (44 high).
@@ -435,7 +434,9 @@ class MeSwitch extends StatelessWidget {
             color: value ? look.switchOn : look.switchOff,
             borderRadius: BorderRadius.circular(DRadius.r16),
           ),
+          // The knob's shadow falls below the track, as in CSS.
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
               AnimatedPositioned(
                 duration: d,

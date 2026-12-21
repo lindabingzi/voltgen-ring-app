@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'v_page.dart';
 
 /// Icons of the 運動＆休憩 screens, copied from design/baseline.
 abstract final class MvIcons {
@@ -523,10 +524,7 @@ class MvText extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DefaultTextStyle.merge(
-    style: const TextStyle(letterSpacing: 0),
-    child: child,
-  );
+  Widget build(BuildContext context) => VPage(child: child);
 }
 
 /// m:ss

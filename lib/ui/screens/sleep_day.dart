@@ -6,6 +6,7 @@ import '../widgets/sh_home.dart';
 import '../widgets/sh_look.dart';
 import '../widgets/sleep_cards.dart';
 import '../widgets/tab_bar.dart';
+import '../widgets/v_page.dart';
 
 /// One night on the sleep tab (design: Kiroku).
 class NightData {
@@ -75,7 +76,7 @@ class SleepDayView extends StatelessWidget {
     final cycle = female ? data.cycle : null;
     return ShLook(
       female: female,
-      child: ColoredBox(
+      child: VPage(
         color: female ? DFColors.cFFFAF3EF : DColors.cFFF5F5F7,
         child: Column(
           children: [

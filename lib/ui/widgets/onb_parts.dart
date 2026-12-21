@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'v_page.dart';
 
 /// Icons of the sign-in and setup screens, copied from design/baseline.
 /// Monochrome ones are drawn in #000 and tinted with [OnbSvg.view].
@@ -170,7 +171,7 @@ class OnbPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = OnbLook.of(context);
-    return ColoredBox(
+    return VPage(
       color: color ?? look.bg,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: look.ink),
@@ -580,10 +581,10 @@ class OnbField extends StatelessWidget {
                 autofillHints: [autofill],
                 autocorrect: false,
                 cursorColor: DColors.cFF0A0A0C,
-                style: DText.s17w400.tint(DColors.cFF0A0A0C),
+                style: DText.s17w400.tint(DColors.cFF0A0A0C).field,
                 decoration: InputDecoration.collapsed(
                   hintText: hint,
-                  hintStyle: DText.s17w400.tint(DColors.cFF6E6E73),
+                  hintStyle: DText.s17w400.tint(DColors.cFF6E6E73).field,
                 ),
               ),
             ),
