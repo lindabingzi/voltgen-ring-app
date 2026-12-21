@@ -1,6 +1,6 @@
 # 画面の一覧
 
-最終確認：2026-12-19 夜の原型。それ以降に原型が変わっていたら、この文書にはまだ入っていません。
+最終確認：2026-12-21 の原型。それ以降に原型が変わっていたら、この文書にはまだ入っていません。
 
 - ファイルは原型の `project/<名前>.dc.html`。「（共通）」は、性別がわかる前の画面や、男女で同じ画面。
 
@@ -9,11 +9,9 @@
 | 画面 | 男性・共通のファイル | 女性のファイル |
 | --- | --- | --- |
 | ようこそ | Main | （共通） |
-| はじめてのログイン（1a） | OnbLogin | （共通） |
-| メールで登録（1b） | SignupMail | （共通） |
-| メールの確認コード（1b） | SignupMailCode | （共通） |
-| 電話番号で登録（1c） | SignupPhone | （共通） |
-| 電話番号の確認コード（1c） | SignupPhoneCode | （共通） |
+| ログイン（1a） | OnbLogin | （共通） |
+| メールアドレスで続ける（1b） | SignupMail | （共通） |
+| メールの確認コード（1c） | SignupMailCode | （共通） |
 | おかえりなさい（1d） | WelcomeBack | FWelcomeBack |
 | 性別をえらぶ | OnbGender | （共通） |
 | Bluetooth をオンに | Onb2 | FOnb2 |
@@ -111,4 +109,4 @@
 | デザインシステム | DesignSystem（1 Quiet 共通・男性）、DesignRules（2 女性テーマと決まり） |
 | フロー図・ジャーニー | Journey、UfHome、UfMap、UfMe、UfRelax、UfSetup、UfSleep、UfSport、UfWalk |
 | 保留 | Points |
-| 古い画面（使わない） | Breath、Community、CommunityJoin、IwFastOn、IwSlowOn、TodayMale |
+| 古い画面（使わない） | Breath、Community、CommunityJoin、IwFastOn、IwSlowOn、TodayMale、SignupPhone、SignupPhoneCode（電話番号でのログイン。12/21 に外した） |
