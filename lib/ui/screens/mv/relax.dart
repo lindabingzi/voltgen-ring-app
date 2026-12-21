@@ -266,14 +266,14 @@ class _RelaxStartViewState extends State<RelaxStartView>
             ),
           ),
           SizedBox(height: 20),
-          Text('運動＆休憩', style: DText.s13w600h18.tint(k.dim)),
+          CssText('運動＆休憩', style: DText.s13w600h18.tint(k.dim)),
           SizedBox(height: 10),
           Semantics(
             header: true,
-            child: Text('リラックスの時間', style: DText.s28w700h36.tint(k.ink)),
+            child: CssText('リラックスの時間', style: DText.s28w700h36.tint(k.ink)),
           ),
           SizedBox(height: 10),
-          Text(
+          CssText(
             k.say(
               '光の粒をながめながら、ゆっくり息をします。はじめは速め、だんだんゆっくりになります。',
               '光の粒をながめながら、ゆっくり息をしよう。はじめは速め、だんだんゆっくりになるよ。',
@@ -307,7 +307,7 @@ class _RelaxStartViewState extends State<RelaxStartView>
           SizedBox(height: 18),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text('時間', style: DText.s13w600.tint(k.dim)),
+            child: CssText('時間', style: DText.s13w600.tint(k.dim)),
           ),
           SizedBox(height: 8),
           Row(
@@ -328,7 +328,7 @@ class _RelaxStartViewState extends State<RelaxStartView>
                           color: m == _minutes ? k.primary : DColors.cFFFFFFFF,
                           borderRadius: BorderRadius.circular(DRadius.r16),
                         ),
-                        child: Text(
+                        child: CssText(
                           '$m 分',
                           style: DText.s16w600.tint(
                             m == _minutes ? DColors.cFFFFFFFF : k.primary,
@@ -361,7 +361,7 @@ class _RelaxStartViewState extends State<RelaxStartView>
                 ),
                 SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     k.say(
                       '${widget.watcher}が心拍と HRV を見守ります。終わったあとに、はじめとの変化をお知らせします。',
                       '${widget.watcher}が心拍と HRV を見守るね。終わったら、はじめとの変化を教えるよ。',
@@ -375,7 +375,7 @@ class _RelaxStartViewState extends State<RelaxStartView>
           SizedBox(height: 14),
           Expanded(child: SizedBox()),
           SizedBox(height: 14),
-          Text(
+          CssText(
             '気分が悪くなったら、すぐにやめてください。',
             textAlign: TextAlign.center,
             style: DText.s12w400h18.tint(k.dim),
@@ -490,12 +490,12 @@ class RelaxSessionView extends StatelessWidget {
                           liveRegion: true,
                           child: Column(
                             children: [
-                              Text(
+                              CssText(
                                 'まもなくはじまります',
                                 style: DText.s15w600h22.tint(k.cool),
                               ),
                               SizedBox(height: 6),
-                              Text(
+                              CssText(
                                 '${3 - t.floor()}',
                                 style: mvNum(DText.s80w600h88)
                                     .tint(DColors.cFFFFFFFF),
@@ -510,12 +510,12 @@ class RelaxSessionView extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(24, 70, 24, 40),
                       child: Column(
                         children: [
-                          Text(
+                          CssText(
                             'リラックスの時間',
                             style: DText.s13w600h18.tint(k.cool),
                           ),
                           SizedBox(height: 4),
-                          Text(
+                          CssText(
                             mvClock(Duration(seconds: rem)),
                             style: mvNum(DText.s17w600h22)
                                 .tint(DColors.cFFFFFFFF),
@@ -525,7 +525,7 @@ class RelaxSessionView extends StatelessWidget {
                             liveRegion: true,
                             child: Opacity(
                               opacity: RelaxField.cueOpacity(t),
-                              child: Text(
+                              child: CssText(
                                 RelaxField.cue(t),
                                 style: DText.s24w600h32.tint(DColors.cFFFFFFFF),
                               ),
@@ -680,22 +680,27 @@ class RelaxResultView extends StatelessWidget {
 
   Widget _bar(MvLook k, String label, double f, Color c) => Row(
     children: [
-      SizedBox(width: 44, child: Text(label, style: DText.s12w400.tint(k.dim))),
+      SizedBox(
+        width: 44,
+        child: CssText(label, style: DText.s12w400.tint(k.dim)),
+      ),
       SizedBox(width: 10),
       Expanded(
-        child: Container(
-          height: 8,
-          alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(
-            color: DColors.cFFF0F0F3,
-            borderRadius: BorderRadius.circular(DRadius.r4),
-          ),
-          child: FractionallySizedBox(
-            widthFactor: f.clamp(0, 1),
-            child: Container(
-              decoration: BoxDecoration(
-                color: c,
-                borderRadius: BorderRadius.circular(DRadius.r4),
+        child: CssSnap(
+          child: Container(
+            height: 8,
+            alignment: Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: DColors.cFFF0F0F3,
+              borderRadius: BorderRadius.circular(DRadius.r4),
+            ),
+            child: FractionallySizedBox(
+              widthFactor: f.clamp(0, 1),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: c,
+                  borderRadius: BorderRadius.circular(DRadius.r4),
+                ),
               ),
             ),
           ),
@@ -706,13 +711,7 @@ class RelaxResultView extends StatelessWidget {
 
   Widget _card(MvLook k, RelaxChange c, Color dot) {
     final diff = c.to - c.from;
-    final num = DText.s30w600h34.numeric.css.tint(k.ink);
-    final line = num.fontSize! * num.height!;
-    TextStyle unit(TextStyle s) => s.copyWith(
-      height: line / s.fontSize!,
-      letterSpacing: 0,
-      leadingDistribution: TextLeadingDistribution.even,
-    );
+    final num = DText.s30w600h34.numeric.tint(k.ink);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
@@ -725,42 +724,28 @@ class RelaxResultView extends StatelessWidget {
           Row(
             children: [
               Expanded(child: MvDotLabel(c.label, color: dot)),
-              Text(
+              CssText(
                 '${diff.abs()} ${diff < 0 ? k.say('下がりました', '下がったよ') : k.say('上がりました', '上がったよ')}',
                 style: DText.s13w600.tint(k.accent),
               ),
             ],
           ),
           SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${c.from}'),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.baseline,
-                  baseline: TextBaseline.alphabetic,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      '→',
-                      style: unit(DText.s18w600h34).tint(DColors.cFFA1A1A6),
-                    ),
-                  ),
-                ),
-                TextSpan(text: '${c.to}'),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.baseline,
-                  baseline: TextBaseline.alphabetic,
-                  child: Padding(
-                    padding: EdgeInsets.only(left: 4),
-                    child: Text(c.unit, style: unit(DText.s13w600).tint(k.dim)),
-                  ),
-                ),
-              ],
+          // One CSS line: the arrow and unit are smaller spans in it.
+          CssLine([
+            CssRun('${c.from}', num),
+            CssRun(
+              '→',
+              DText.s18w600h34.tint(DColors.cFFA1A1A6),
+              padding: EdgeInsets.symmetric(horizontal: 8),
             ),
-            maxLines: 1,
-            style: num,
-          ),
+            CssRun('${c.to}', num),
+            CssRun(
+              c.unit,
+              DText.s13w600.tint(k.dim),
+              padding: EdgeInsets.only(left: 4),
+            ),
+          ], lineHeight: 34),
           SizedBox(height: 12),
           _bar(k, 'はじめ', c.from / c.scale, DColors.cFFC7C7CC),
           SizedBox(height: 6),
@@ -780,20 +765,20 @@ class RelaxResultView extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(24, 62, 24, 30),
         children: [
           SizedBox(height: 24),
-          Text(
+          CssText(
             'リラックスの時間 ・ ${data.minutes} 分',
             style: DText.s13w600h18.tint(k.dim),
           ),
           SizedBox(height: 10),
           Semantics(
             header: true,
-            child: Text(
+            child: CssText(
               k.say('おつかれさまでした', 'おつかれさま'),
               style: DText.s28w700h36.tint(k.ink),
             ),
           ),
           SizedBox(height: 10),
-          Text(data.line, style: DText.s15w400h23.tint(k.dim)),
+          CssText(data.line, style: DText.s15w400h23.tint(k.dim)),
           SizedBox(height: 14),
           _card(k, data.heart, DColors.cFFE5484D),
           SizedBox(height: 14),
@@ -801,7 +786,7 @@ class RelaxResultView extends StatelessWidget {
           SizedBox(height: 14),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
+            child: CssText(
               '数値は目安です。HRV が高いほど、からだがゆったりしている傾向があります。',
               style: DText.s12w400h18.tint(k.dim),
             ),

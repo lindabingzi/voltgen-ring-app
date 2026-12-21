@@ -101,7 +101,7 @@ class _SignupContactViewState extends State<SignupContactView> {
           const SizedBox(height: DSpace.s10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-            child: Text(
+            child: CssText(
               mail ? '登録済みのアドレスなら、そのままログインします。' : '登録済みの番号なら、そのままログインします。',
               textAlign: TextAlign.center,
               style: DText.s12w400h18.tint(DColors.cFF6E6E73),
@@ -182,7 +182,7 @@ class _SignupCodeViewState extends State<SignupCodeView> {
             Container(
               constraints: const BoxConstraints(minHeight: 44),
               alignment: Alignment.center,
-              child: Text.rich(
+              child: CssText.rich(
                 TextSpan(
                   children: [
                     const TextSpan(text: 'コードを再送する（'),
@@ -222,7 +222,7 @@ class _SignupCodeViewState extends State<SignupCodeView> {
           const SizedBox(height: DSpace.s10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DSpace.s4),
-            child: Text(
+            child: CssText(
               mail
                   ? '届かないときは、迷惑メールフォルダもご確認ください。\nコードの有効期限は 10 分です。'
                   : 'コードの有効期限は 10 分です。',

@@ -93,7 +93,7 @@ class WelcomeView extends StatelessWidget {
                       const Spacer(),
                       const _NightLine(),
                       const SizedBox(height: DSpace.s100),
-                      Text(
+                      CssText(
                         '眠りを、\nわかりやすく。',
                         textAlign: TextAlign.center,
                         style: DText.s32w700h42
@@ -101,7 +101,7 @@ class WelcomeView extends StatelessWidget {
                             .copyWith(letterSpacing: 0.02 * 32),
                       ),
                       const SizedBox(height: DSpace.s12),
-                      Text(
+                      CssText(
                         'リングをつけて眠るだけ。\n毎朝、昨夜の眠りをひとことで伝えます。',
                         textAlign: TextAlign.center,
                         style: DText.s15w400h24.tint(DColors.cFFA1A1A6),
@@ -167,8 +167,8 @@ class _NightLine extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('23:40', style: times),
-              Text('6:52', style: times),
+              CssText('23:40', style: times),
+              CssText('6:52', style: times),
             ],
           ),
         ],
