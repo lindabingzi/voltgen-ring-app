@@ -17,4 +17,4 @@ Flutter app (iOS + Android) for the VOLTGEN R1 smart ring, Japan market.
 - Work on a `claude/<topic>` branch and open a PR against `main`. Do not push to `main` directly.
 
 ## Layout
-- `lib/theme/` tokens, `lib/ring/` models and device interface, `lib/screens/` pages, `lib/widgets/` shared widgets.
+- `lib/theme/` tokens, `lib/ring/` models and device interface, `lib/ui/` pixel-matched views and widgets (data in, callbacks out), `lib/app/` router, shell, adapters (real data → view data) and non-design pages, `lib/setup/` sign-in and pairing flow, `lib/store/` local storage, `lib/data/` derived values.
