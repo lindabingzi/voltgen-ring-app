@@ -5,7 +5,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "login-ios"
  },
  "SignupMail": {
@@ -14,7 +14,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "contact-email"
  },
  "SignupMailCode": {
@@ -23,7 +23,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "code-email"
  },
  "SignupPhone": {
@@ -32,7 +32,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "contact-phone"
  },
  "SignupPhoneCode": {
@@ -41,7 +41,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "code-phone"
  },
  "WelcomeBack": {
@@ -50,7 +50,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "welcomeBack"
  },
  "RingNameHas": {
@@ -59,7 +59,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "nameConfirm"
  },
  "RingNameNone": {
@@ -68,7 +68,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRingNameHas": {
   "title": "5b 名前の確認（再ログイン・名前あり）",
@@ -76,7 +76,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRingNameNone": {
   "title": "5b 名前の確認（再ログイン・名前なし）",
@@ -84,7 +84,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "RelaxStart": {
   "title": "リラックスの時間 1 はじめる",
@@ -92,7 +92,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxStart"
  },
  "RelaxSession": {
@@ -101,7 +101,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxRun"
  },
  "RelaxResult": {
@@ -110,7 +110,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "relaxDone"
  },
  "KirokuWeek": {
@@ -119,7 +119,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-week-mock"
  },
  "KirokuLow": {
@@ -128,7 +128,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuWeek": {
   "title": "睡眠 ・ 週",
@@ -136,7 +136,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuLow": {
   "title": "睡眠 ・ スコア 75 未満（今夜のひと工夫）",
@@ -144,7 +144,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxStart": {
   "title": "リラックスの時間 1 はじめる",
@@ -152,7 +152,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxSession": {
   "title": "リラックスの時間 2 セッション（光の粒）",
@@ -160,7 +160,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxResult": {
   "title": "リラックスの時間 3 結果",
@@ -168,7 +168,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FWelcomeBack": {
   "title": "1d おかえりなさい（再ログイン）",
@@ -176,7 +176,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FLogin": {
   "title": "ログイン（マイページから）",
@@ -184,7 +184,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "AllData": {
   "title": "すべてのデータ",
@@ -192,7 +192,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "allData"
  },
  "Cycle": {
@@ -201,7 +201,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "cycle"
  },
  "DataAI": {
@@ -210,7 +210,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "dataAi"
  },
  "Detail": {
@@ -219,7 +219,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "detail-rhr-day"
  },
  "DetailSteps": {
@@ -228,7 +228,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "detail-steps-day"
  },
  "FAllData": {
@@ -237,7 +237,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDataAI": {
   "title": "データと AI 連携",
@@ -245,7 +245,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDetail": {
   "title": "指標の詳細 (心拍)",
@@ -253,7 +253,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDetailSteps": {
   "title": "歩数",
@@ -261,7 +261,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FGender": {
   "title": "性別",
@@ -269,7 +269,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FHeartRate": {
   "title": "心拍の間隔",
@@ -277,7 +277,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FHelp": {
   "title": "つながらないとき",
@@ -285,7 +285,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheck": {
   "title": "はじめて 1 体力チェック",
@@ -293,7 +293,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheckDone": {
   "title": "はじめて 3 目安が決まる",
@@ -301,7 +301,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheckRun": {
   "title": "はじめて 2 計測中",
@@ -309,7 +309,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCountdown": {
   "title": "1 カウントダウン (5 秒)",
@@ -317,7 +317,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwFast": {
   "title": "2 速歩き (黒)",
@@ -325,7 +325,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwIntro": {
   "title": "説明",
@@ -333,7 +333,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwPause": {
   "title": "一時停止",
@@ -341,7 +341,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwSlow": {
   "title": "3 ゆっくり (白)",
@@ -349,7 +349,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwSummary": {
   "title": "4 記録",
@@ -357,7 +357,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKiroku": {
   "title": "睡眠",
@@ -365,7 +365,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuMonth": {
   "title": "睡眠 ・ カレンダー",
@@ -373,7 +373,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuNone": {
   "title": "睡眠 ・ 記録なし",
@@ -381,7 +381,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FLockNotify": {
   "title": "通知 (ロック画面)",
@@ -389,7 +389,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FMe": {
   "title": "マイページ",
@@ -397,7 +397,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FMonitoring": {
   "title": "健康モニタリング",
@@ -405,7 +405,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FNotifySettings": {
   "title": "通知",
@@ -413,7 +413,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb2": {
   "title": "3 Bluetooth",
@@ -421,7 +421,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb3": {
   "title": "4 探す",
@@ -429,7 +429,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb4": {
   "title": "5 選ぶ",
@@ -437,7 +437,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb5": {
   "title": "7 記録を保存",
@@ -445,7 +445,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb6": {
   "title": "8 完了",
@@ -453,7 +453,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnbName": {
   "title": "6 名前をつける",
@@ -461,7 +461,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRing": {
   "title": "指輪",
@@ -469,7 +469,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSport": {
   "title": "運動＆休憩",
@@ -477,7 +477,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "activity-soft"
  },
  "FSportList": {
@@ -486,7 +486,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRec": {
   "title": "2 記録中 (例: 筋力トレーニング)",
@@ -494,7 +494,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRecDone": {
   "title": "3 記録 (運動)",
@@ -502,7 +502,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRecPause": {
   "title": "一時停止 (運動)",
@@ -510,7 +510,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FToday": {
   "title": "ホーム",
@@ -518,7 +518,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-cycle"
  },
  "FTodayFirst": {
@@ -527,7 +527,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayLow": {
   "title": "ホーム ・ 電池少なめ",
@@ -535,7 +535,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayNone": {
   "title": "ホーム ・ きのうの記録なし",
@@ -543,7 +543,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodayOff": {
   "title": "ホーム ・ 未接続",
@@ -551,7 +551,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FTodaySync": {
   "title": "ホーム ・ 同期中",
@@ -559,7 +559,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FWeekly": {
   "title": "今週のまとめ",
@@ -567,7 +567,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "Gender": {
   "title": "性別",
@@ -575,7 +575,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "genderSetting"
  },
  "HeartRate": {
@@ -584,7 +584,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "interval-heartRate"
  },
  "Help": {
@@ -593,7 +593,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "help"
  },
  "IwCheck": {
@@ -602,7 +602,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCheckDone": {
   "title": "はじめて 3 目安が決まる",
@@ -610,7 +610,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCheckRun": {
   "title": "はじめて 2 計測中",
@@ -618,7 +618,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "IwCountdown": {
   "title": "1 カウントダウン (5 秒)",
@@ -626,7 +626,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwCountdown"
  },
  "IwFast": {
@@ -635,7 +635,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwBrisk"
  },
  "IwIntro": {
@@ -644,7 +644,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwIntro"
  },
  "IwPause": {
@@ -653,7 +653,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwPaused"
  },
  "IwSlow": {
@@ -662,7 +662,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwEasy"
  },
  "IwSummary": {
@@ -671,7 +671,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "iwSummary"
  },
  "Kiroku": {
@@ -689,7 +689,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-month-mock"
  },
  "KirokuNone": {
@@ -698,7 +698,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-day-noNight"
  },
  "LockNotify": {
@@ -707,7 +707,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "Login": {
   "title": "ログイン（マイページから）",
@@ -715,7 +715,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "account-guest"
  },
  "Main": {
@@ -724,7 +724,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "welcome"
  },
  "Me": {
@@ -733,7 +733,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "me"
  },
  "Monitoring": {
@@ -742,7 +742,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "monitoring"
  },
  "NotifySettings": {
@@ -751,7 +751,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "notify"
  },
  "Onb2": {
@@ -760,7 +760,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "bluetooth"
  },
  "Onb3": {
@@ -769,7 +769,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "search"
  },
  "Onb4": {
@@ -778,7 +778,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "select"
  },
  "Onb5": {
@@ -787,7 +787,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "consent"
  },
  "Onb6": {
@@ -796,7 +796,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "done-paired-ios"
  },
  "OnbGender": {
@@ -805,7 +805,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "gender"
  },
  "OnbName": {
@@ -814,7 +814,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "name"
  },
  "Ring": {
@@ -823,7 +823,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "ring-known"
  },
  "Sport": {
@@ -832,7 +832,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "activity-fixtures"
  },
  "SportList": {
@@ -841,7 +841,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "picker"
  },
  "SportRec": {
@@ -850,7 +850,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "recording"
  },
  "SportRecDone": {
@@ -859,7 +859,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "workoutDone"
  },
  "SportRecPause": {
@@ -868,7 +868,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "recording-paused"
  },
  "Today": {
@@ -886,7 +886,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-real"
  },
  "TodayLow": {
@@ -895,7 +895,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "TodayNone": {
   "title": "ホーム ・ きのうの記録なし",
@@ -903,7 +903,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-noNight"
  },
  "TodayOff": {
@@ -912,7 +912,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-off"
  },
  "TodaySync": {
@@ -921,7 +921,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-sync"
  },
  "Weekly": {
@@ -930,7 +930,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "weekly"
  }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../icons.dart';
 import '../text.dart';
+import 'sh_look.dart';
 
 /// Sleep stage, top lane first (prototype order: 覚醒, レム, 浅い, 深い).
 enum Stage { awake, rem, light, deep }
@@ -27,6 +28,18 @@ const stageColors = {
   Stage.light: DColors.cFF9C98FF,
   Stage.deep: DColors.cFF5B57E8,
 };
+
+/// Stage colours of the female look.
+const stageColorsFemale = {
+  Stage.awake: DFColors.cFFF4B58A,
+  Stage.rem: DFColors.cFFB9A0E6,
+  Stage.light: DFColors.cFFF2A3B3,
+  Stage.deep: DFColors.cFFD9567A,
+};
+
+/// [stageColors] or [stageColorsFemale], as the page's look.
+Map<Stage, Color> stageColorsOf(BuildContext context) =>
+    context.female ? stageColorsFemale : stageColors;
 
 /// A number followed by small units, e.g. 7時間12分, on one CSS line box.
 ///
@@ -85,56 +98,60 @@ class NightHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onPrev, onNext;
 
-  Widget _arrow(VIcon icon, String label, VoidCallback? onTap) => Semantics(
-    button: true,
-    enabled: onTap != null,
-    label: label,
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: DColors.cFFFFFFFF,
-          borderRadius: BorderRadius.circular(DRadius.r16),
-        ),
-        child: VIconView(
-          icon,
-          size: 16,
-          color: onTap == null ? DColors.cFFC7C7CC : DColors.cFF0A0A0C,
-        ),
-      ),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DText.s15w700h26.css.copyWith(
-                letterSpacing: 0.15,
-                color: DColors.cFF0A0A0C,
-              ),
+  Widget _arrow(ShInk k, VIcon icon, String label, VoidCallback? onTap) =>
+      Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: DColors.cFFFFFFFF,
+              borderRadius: BorderRadius.circular(DRadius.r16),
+            ),
+            child: VIconView(
+              icon,
+              size: 16,
+              color: onTap == null ? k.chevron : k.ink,
             ),
           ),
         ),
-        const SizedBox(width: 12),
-        _arrow(VIcon.chevronLeft, '前の夜', onPrev),
-        const SizedBox(width: 8),
-        _arrow(VIcon.chevron, '次の夜', onNext),
-      ],
-    ),
-  );
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final k = ShInk.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DText.s15w700h26.css.copyWith(
+                  letterSpacing: 0.15,
+                  color: k.ink,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          _arrow(k, VIcon.chevronLeft, '前の夜', onPrev),
+          const SizedBox(width: 8),
+          _arrow(k, VIcon.chevron, '次の夜', onNext),
+        ],
+      ),
+    );
+  }
 }
 
 /// 日 / 週 / 月 switch.
@@ -144,69 +161,77 @@ class PeriodSwitch extends StatelessWidget {
   final ValueChanged<int>? onChanged;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(
-      color: DColors.cFFE8E8ED,
-      borderRadius: BorderRadius.circular(DRadius.r10),
-    ),
-    child: Row(
-      children: [
-        for (final (i, t) in const ['日', '週', '月'].indexed)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: i == current,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged?.call(i),
-                child: Container(
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: i == current
-                      ? BoxDecoration(
-                          color: DColors.cFFFFFFFF,
-                          borderRadius: BorderRadius.circular(DRadius.r8),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: DColors.c14000000,
-                              offset: Offset(0, 1),
-                              blurRadius: 2,
-                            ),
-                          ],
-                        )
-                      : null,
-                  child: Text(
-                    t,
-                    style: i == current
-                        ? DText.s13w600.tint(DColors.cFF0A0A0C)
-                        : DText.s13w400.tint(DColors.cFF6E6E73),
+  Widget build(BuildContext context) {
+    final k = ShInk.of(context);
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: k.line,
+        borderRadius: BorderRadius.circular(DRadius.r10),
+      ),
+      child: Row(
+        children: [
+          for (final (i, t) in const ['日', '週', '月'].indexed)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == current,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged?.call(i),
+                  child: Container(
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: i == current
+                        ? BoxDecoration(
+                            color: DColors.cFFFFFFFF,
+                            borderRadius: BorderRadius.circular(DRadius.r8),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: DColors.c14000000,
+                                offset: Offset(0, 1),
+                                blurRadius: 2,
+                              ),
+                            ],
+                          )
+                        : null,
+                    child: Text(
+                      t,
+                      style: i == current
+                          ? DText.s13w600.tint(k.ink)
+                          : DText.s13w400.tint(k.sub),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// Dark summary card of one night (design: Kiroku hero).
 class NightHeroCard extends StatelessWidget {
   const NightHeroCard({
     super.key,
-    required this.range,
+    this.label = '睡眠時間',
+    this.range,
     required this.hours,
     required this.minutes,
+    this.scoreLabel = '睡眠スコア',
     required this.score,
-    required this.shares,
+    this.shares,
     required this.line,
   });
-  final String range, line;
+  final String label, scoreLabel, line;
+
+  /// Bed and wake time, shown right of the label.
+  final String? range;
   final int hours, minutes, score;
 
-  /// Percent of the night in deep, light, REM and awake.
-  final List<int> shares;
+  /// Percent of the night in deep, light, REM and awake; no bar when null.
+  final List<int>? shares;
 
   static const _barColors = [
     DColors.cFF6E6AF0,
@@ -214,131 +239,152 @@ class NightHeroCard extends StatelessWidget {
     DColors.cFF64D2FF,
     DColors.cFF48484A,
   ];
+  static const _barColorsFemale = [
+    DFColors.cFFD9567A,
+    DFColors.cFFF2A3B3,
+    DFColors.cFFB9A0E6,
+    DFColors.cFFF4B58A,
+  ];
 
   @override
-  Widget build(BuildContext context) => Container(
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(DRadius.r28),
-      gradient: const LinearGradient(
-        // CSS 160deg
-        begin: Alignment(-0.34, -0.94),
-        end: Alignment(0.34, 0.94),
-        colors: [DColors.cFF1C1C1E, DColors.cFF0A0A0C],
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final soft = f ? DFColors.cFFD2BCCB : DColors.cFFC7C7CC;
+    final glow = f ? DFColors.c6BE5788F : DColors.c1AFFFFFF;
+    final barColors = f ? _barColorsFemale : _barColors;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(DRadius.r28),
+        gradient: f
+            ? shHeroGradient(true)
+            : const LinearGradient(
+                // CSS 160deg
+                begin: Alignment(-0.34, -0.94),
+                end: Alignment(0.34, 0.94),
+                colors: [DColors.cFF1C1C1E, DColors.cFF0A0A0C],
+              ),
       ),
-    ),
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -60,
-          top: -70,
-          width: 240,
-          height: 240,
-          child: ExcludeSemantics(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  radius: 0.5,
-                  stops: [0, 0.7],
-                  colors: [DColors.c1AFFFFFF, Color(0x00FFFFFF)],
+      child: Stack(
+        children: [
+          Positioned(
+            right: -60,
+            top: -70,
+            width: f ? 250 : 240,
+            height: f ? 250 : 240,
+            child: ExcludeSemantics(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 0.5,
+                    stops: const [0, 0.7],
+                    colors: [glow, glow.withValues(alpha: 0)],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '睡眠時間',
-                      style: DText.s13w600.tint(DColors.cFFC7C7CC),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(label, style: DText.s13w600.tint(soft)),
+                    ),
+                    if (range != null)
+                      Text(
+                        range!,
+                        style: DText.s13w400.numeric.copyWith(
+                          letterSpacing: 0.26,
+                          color: soft,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                NumberWithUnits(
+                  ['$hours', '時間', '$minutes', '分'],
+                  style: DText.s52w600h56.tint(DColors.cFFFFFFFF),
+                  unitStyle: DText.s17w500h56.tint(soft),
+                  unitPadding: const EdgeInsets.fromLTRB(3, 0, 6, 0),
+                ),
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 28,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: f ? DFColors.c24FFFFFF : DColors.c1FFFFFFF,
+                      borderRadius: BorderRadius.circular(DRadius.r14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          scoreLabel,
+                          style: DText.s13w600.tint(DColors.cFFFFFFFF),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$score',
+                          style: DText.s15w600.numeric.tint(DColors.cFFFFFFFF),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    range,
-                    style: DText.s13w400.numeric.copyWith(
-                      letterSpacing: 0.26,
-                      color: DColors.cFFC7C7CC,
+                ),
+                if (shares case final shares?) ...[
+                  const SizedBox(height: 22),
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      height: 6,
+                      child: LayoutBuilder(
+                        builder: (context, c) {
+                          // CSS: percentage widths plus 3 px gaps overflow the
+                          // row, so flex-shrink takes the gaps from each part in
+                          // proportion to its width.
+                          final room = c.maxWidth - 3 * (shares.length - 1);
+                          return Row(
+                            children: [
+                              for (final (i, p) in shares.indexed) ...[
+                                if (i > 0) const SizedBox(width: 3),
+                                Container(
+                                  width: room * p / 100,
+                                  decoration: BoxDecoration(
+                                    color: barColors[i],
+                                    borderRadius: BorderRadius.circular(
+                                      DRadius.r2,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              NumberWithUnits(
-                ['$hours', '時間', '$minutes', '分'],
-                style: DText.s52w600h56.tint(DColors.cFFFFFFFF),
-                unitStyle: DText.s17w500h56.tint(DColors.cFFC7C7CC),
-                unitPadding: const EdgeInsets.fromLTRB(3, 0, 6, 0),
-              ),
-              const SizedBox(height: 14),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  height: 28,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: DColors.c1FFFFFFF,
-                    borderRadius: BorderRadius.circular(DRadius.r14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '睡眠スコア',
-                        style: DText.s13w600.tint(DColors.cFFFFFFFF),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$score',
-                        style: DText.s15w600.numeric.tint(DColors.cFFFFFFFF),
-                      ),
-                    ],
+                const SizedBox(height: 14),
+                Text(
+                  line,
+                  style: DText.s15w400h23.css.tint(
+                    f ? DFColors.cFFE3D4DD : DColors.cFFEDEDF0,
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              ExcludeSemantics(
-                child: SizedBox(
-                  height: 6,
-                  child: LayoutBuilder(
-                    builder: (context, c) {
-                      // CSS: percentage widths plus 3 px gaps overflow the
-                      // row, so flex-shrink takes the gaps from each part in
-                      // proportion to its width.
-                      final room = c.maxWidth - 3 * (shares.length - 1);
-                      return Row(
-                        children: [
-                          for (final (i, p) in shares.indexed) ...[
-                            if (i > 0) const SizedBox(width: 3),
-                            Container(
-                              width: room * p / 100,
-                              decoration: BoxDecoration(
-                                color: _barColors[i],
-                                borderRadius: BorderRadius.circular(DRadius.r2),
-                              ),
-                            ),
-                          ],
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(line, style: DText.s15w400h23.css.tint(DColors.cFFEDEDF0)),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 String _clock(int bedMinute, int m) {
@@ -393,10 +439,13 @@ class _NightFlowCardState extends State<NightFlowCard> {
         (h - widget.bedMinute) / widget.total,
       ));
     }
+    final f = context.female;
+    final k = ShInk.of(context);
+    final colors = stageColorsOf(context);
     final lane = DText.s11w600;
     final axis = DText.s11w400.numeric.copyWith(
       letterSpacing: 0.22,
-      color: DColors.cFFA1A1A6,
+      color: k.faint,
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
@@ -411,13 +460,8 @@ class _NightFlowCardState extends State<NightFlowCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(
-                child: Text(
-                  'ひと晩の流れ',
-                  style: DText.s13w600.tint(DColors.cFF6E6E73),
-                ),
-              ),
-              Text('タップ・なぞって見る', style: DText.s12w400.tint(DColors.cFFA1A1A6)),
+              Expanded(child: Text('ひと晩の流れ', style: DText.s13w600.tint(k.sub))),
+              Text('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
             ],
           ),
           const SizedBox(height: 10),
@@ -429,7 +473,7 @@ class _NightFlowCardState extends State<NightFlowCard> {
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: stageColors[s.stage],
+                    color: colors[s.stage],
                     borderRadius: BorderRadius.circular(DRadius.r5),
                   ),
                 ),
@@ -444,14 +488,14 @@ class _NightFlowCardState extends State<NightFlowCard> {
                           stageNames[s.stage]!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: DText.s15w600.tint(DColors.cFF0A0A0C),
+                          style: DText.s15w600.tint(k.ink),
                         ),
                       ),
                       const SizedBox(width: 8),
                       NumberWithUnits(
                         ['${s.minutes}', '分'],
-                        style: DText.s34w600h40.tint(DColors.cFF0A0A0C),
-                        unitStyle: DText.s14w500h40.tint(DColors.cFF8E8E93),
+                        style: DText.s34w600h40.tint(k.ink),
+                        unitStyle: DText.s14w500h40.tint(k.unit),
                         unitPadding: const EdgeInsets.only(left: 3),
                       ),
                       const SizedBox(width: 8),
@@ -465,7 +509,7 @@ class _NightFlowCardState extends State<NightFlowCard> {
                               '${_clock(widget.bedMinute, s.start + s.minutes)}',
                               style: DText.s13w400.numeric.copyWith(
                                 letterSpacing: 0.26,
-                                color: DColors.cFF6E6E73,
+                                color: k.sub,
                               ),
                             ),
                           ),
@@ -489,12 +533,20 @@ class _NightFlowCardState extends State<NightFlowCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final (t, c) in const [
-                          ('覚醒', DColors.cFF0A0A0C),
-                          ('レム', DColors.cFF3AA8D8),
-                          ('浅い', DColors.cFF0A0A0C),
-                          ('深い', DColors.cFF5B57E8),
-                        ])
+                        for (final (t, c)
+                            in f
+                                ? const [
+                                    ('覚醒', DFColors.cFF9A8A90),
+                                    ('レム', DFColors.cFF8F74CF),
+                                    ('浅い', DFColors.cFFD5718B),
+                                    ('深い', DFColors.cFFC0466A),
+                                  ]
+                                : const [
+                                    ('覚醒', DColors.cFF0A0A0C),
+                                    ('レム', DColors.cFF3AA8D8),
+                                    ('浅い', DColors.cFF0A0A0C),
+                                    ('深い', DColors.cFF5B57E8),
+                                  ])
                           SizedBox(
                             height: 30,
                             child: Align(
@@ -530,6 +582,8 @@ class _NightFlowCardState extends State<NightFlowCard> {
                             ticks: [for (final t in ticks) t.$2],
                             sel: sel,
                             held: held,
+                            colors: colors,
+                            female: f,
                           ),
                         ),
                       ),
@@ -585,11 +639,14 @@ class _NightPainter extends CustomPainter {
     required this.ticks,
     required this.sel,
     required this.held,
+    required this.colors,
+    required this.female,
   });
   final List<StageBlock> blocks;
   final int total, sel;
   final List<double> ticks;
-  final bool held;
+  final bool held, female;
+  final Map<Stage, Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -597,13 +654,13 @@ class _NightPainter extends CustomPainter {
     final sx = size.width / 280;
     double x(num m) => m / total * 280;
     final grid = Paint()
-      ..color = DColors.cFFE8E8ED
+      ..color = female ? DFColors.cFFEFE3DE : DColors.cFFE8E8ED
       ..strokeWidth = 1;
     for (final y in const [15.0, 45.0, 75.0, 105.0]) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
     final dash = Paint()
-      ..color = DColors.cFFE3E3E8
+      ..color = female ? DFColors.cFFEFE3DE : DColors.cFFE3E3E8
       ..strokeWidth = 1;
     for (final f in ticks) {
       // Round to 0.1 as the prototype's toFixed(1).
@@ -620,7 +677,8 @@ class _NightPainter extends CustomPainter {
         Offset(px, (a < b ? a : b) * 30 + 15),
         Offset(px, (a > b ? a : b) * 30 + 15),
         Paint()
-          ..color = DColors.cFFC7C7CC.withValues(alpha: held ? 0.3 : 1)
+          ..color = (female ? DFColors.cFFD8C8CE : DColors.cFFC7C7CC)
+              .withValues(alpha: held ? 0.3 : 1)
           ..strokeWidth = 1,
       );
     }
@@ -638,7 +696,7 @@ class _NightPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(r, rad),
         Paint()
-          ..color = stageColors[bl.stage]!.withValues(
+          ..color = colors[bl.stage]!.withValues(
             alpha: held && i != sel ? 0.28 : 1,
           ),
       );
@@ -647,7 +705,10 @@ class _NightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NightPainter old) =>
-      old.sel != sel || old.held != held || old.blocks != blocks;
+      old.sel != sel ||
+      old.held != held ||
+      old.blocks != blocks ||
+      old.female != female;
 }
 
 /// A short daytime nap (design: Kiroku 昼寝 card).
@@ -662,61 +723,69 @@ class NapCard extends StatelessWidget {
   final int minutes;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r22),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: DColors.cFFF0F0F3,
-            borderRadius: BorderRadius.circular(DRadius.r20),
+  Widget build(BuildContext context) {
+    final f = context.female;
+    final k = ShInk.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r22),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: k.soft,
+              borderRadius: BorderRadius.circular(DRadius.r20),
+            ),
+            child: VIconView(
+              VIcon.sun,
+              size: 22,
+              color: f ? DFColors.cFF9A8A90 : k.ink,
+            ),
           ),
-          child: const VIconView(VIcon.sun, size: 22, color: DColors.cFF0A0A0C),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text('昼寝', style: DText.s13w600.tint(DColors.cFF6E6E73)),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      when,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DText.s12w400.numeric.copyWith(
-                        letterSpacing: 0.24,
-                        color: DColors.cFFA1A1A6,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text('昼寝', style: DText.s13w600.tint(k.sub)),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        when,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DText.s12w400.numeric.copyWith(
+                          letterSpacing: 0.24,
+                          color: k.faint,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              Text(line, style: DText.s13w400.tint(DColors.cFF6E6E73)),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(line, style: DText.s13w400.tint(k.sub)),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 14),
-        NumberWithUnits(
-          ['$minutes', '分'],
-          style: DText.s24w600h28.tint(DColors.cFF0A0A0C),
-          unitStyle: DText.s13w500h28.tint(DColors.cFF8E8E93),
-          unitPadding: const EdgeInsets.only(left: 2),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(width: 14),
+          NumberWithUnits(
+            ['$minutes', '分'],
+            style: DText.s24w600h28.tint(k.ink),
+            unitStyle: DText.s13w500h28.tint(k.unit),
+            unitPadding: const EdgeInsets.only(left: 2),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Section title such as 睡眠ステージ.
@@ -729,7 +798,10 @@ class SectionTitle extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
     child: Semantics(
       header: true,
-      child: Text(text, style: DText.s17w700h22.css.tint(DColors.cFF0A0A0C)),
+      child: Text(
+        text,
+        style: DText.s17w700h22.css.tint(ShInk.of(context).ink),
+      ),
     ),
   );
 }
@@ -755,7 +827,8 @@ class StageGrid extends StatelessWidget {
   const StageGrid({super.key, required this.stats});
   final List<StageStat> stats;
 
-  Widget _card(StageStat s) {
+  Widget _card(BuildContext context, StageStat s) {
+    final k = ShInk.of(context);
     final h = s.minutes ~/ 60, m = s.minutes % 60;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -772,7 +845,7 @@ class StageGrid extends StatelessWidget {
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  color: stageColors[s.stage],
+                  color: stageColorsOf(context)[s.stage],
                   borderRadius: BorderRadius.circular(DRadius.r4),
                 ),
               ),
@@ -782,14 +855,14 @@ class StageGrid extends StatelessWidget {
                   stageNames[s.stage]!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: DText.s13w600.tint(DColors.cFF6E6E73),
+                  style: DText.s13w600.tint(k.sub),
                 ),
               ),
               Text(
                 '${s.percent}%',
                 style: DText.s12w400.numeric.copyWith(
                   letterSpacing: 0,
-                  color: DColors.cFFA1A1A6,
+                  color: k.faint,
                 ),
               ),
             ],
@@ -797,8 +870,8 @@ class StageGrid extends StatelessWidget {
           const SizedBox(height: 8),
           NumberWithUnits(
             h > 0 ? ['$h', '時間', '$m', '分'] : ['$m', '分'],
-            style: DText.s24w600h28.tint(DColors.cFF0A0A0C),
-            unitStyle: DText.s13w500h28.tint(DColors.cFF8E8E93),
+            style: DText.s24w600h28.tint(k.ink),
+            unitStyle: DText.s13w500h28.tint(k.unit),
             unitPadding: const EdgeInsets.symmetric(horizontal: 2),
             lastUnitPadding: const EdgeInsets.only(left: 2),
           ),
@@ -806,8 +879,8 @@ class StageGrid extends StatelessWidget {
           Text(
             s.note,
             style: s.strong
-                ? DText.s12w600.tint(DColors.cFF0A0A0C)
-                : DText.s12w400.tint(DColors.cFFA1A1A6),
+                ? DText.s12w600.tint(k.ink)
+                : DText.s12w400.tint(k.faint),
           ),
         ],
       ),
@@ -823,11 +896,11 @@ class StageGrid extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _card(stats[r])),
+              Expanded(child: _card(context, stats[r])),
               const SizedBox(width: 10),
               Expanded(
                 child: r + 1 < stats.length
-                    ? _card(stats[r + 1])
+                    ? _card(context, stats[r + 1])
                     : const SizedBox(),
               ),
             ],
@@ -849,53 +922,47 @@ class CompareList extends StatelessWidget {
   final List<CompareRow> rows;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.only(left: 20),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r22),
-    ),
-    child: Column(
-      children: [
-        for (final (i, r) in rows.indexed)
-          Container(
-            padding: const EdgeInsets.fromLTRB(0, 14, 20, 14),
-            decoration: i == 0
-                ? null
-                : const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: DColors.cFFE8E8ED, width: 0.5),
+  Widget build(BuildContext context) {
+    final k = ShInk.of(context);
+    return Container(
+      padding: const EdgeInsets.only(left: 20),
+      decoration: BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.circular(DRadius.r22),
+      ),
+      child: Column(
+        children: [
+          for (final (i, r) in rows.indexed)
+            Container(
+              padding: const EdgeInsets.fromLTRB(0, 14, 20, 14),
+              decoration: i == 0
+                  ? null
+                  : BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: k.line, width: 0.5),
+                      ),
+                    ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(r.label, style: DText.s15w400.tint(k.ink)),
+                        const SizedBox(height: 3),
+                        Text(r.usual, style: DText.s13w400.tint(k.faint)),
+                      ],
                     ),
                   ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        r.label,
-                        style: DText.s15w400.tint(DColors.cFF0A0A0C),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        r.usual,
-                        style: DText.s13w400.tint(DColors.cFFA1A1A6),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  r.value,
-                  style: DText.s17w600.numeric.tint(DColors.cFF0A0A0C),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Text(r.value, style: DText.s17w600.numeric.tint(k.ink)),
+                ],
+              ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// White row with a leading icon and a chevron (design: すべてのデータ).
@@ -911,52 +978,50 @@ class LinkRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.only(left: 18),
-        decoration: BoxDecoration(
-          color: DColors.cFFFFFFFF,
-          borderRadius: BorderRadius.circular(DRadius.r20),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 24,
-              child: Center(
-                child: VIconView(icon, size: 22, color: DColors.cFF0A0A0C),
+  Widget build(BuildContext context) {
+    final k = ShInk.of(context);
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.only(left: 18),
+          decoration: BoxDecoration(
+            color: DColors.cFFFFFFFF,
+            borderRadius: BorderRadius.circular(DRadius.r20),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                child: Center(child: VIconView(icon, size: 22, color: k.ink)),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 54),
-                padding: const EdgeInsets.fromLTRB(0, 12, 18, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: DText.s16w400h22.css.tint(DColors.cFF0A0A0C),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 54),
+                  padding: const EdgeInsets.fromLTRB(0, 12, 18, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: DText.s16w400h22.css.tint(k.ink),
+                        ),
                       ),
-                    ),
-                    // The prototype keeps an empty value slot (gap 8 + 6).
-                    const SizedBox(width: 14),
-                    const VIconView(
-                      VIcon.chevron,
-                      size: 16,
-                      color: DColors.cFFC7C7CC,
-                    ),
-                  ],
+                      // The default prototype keeps an empty value slot
+                      // (gap 8 + 6); the female one does not.
+                      SizedBox(width: context.female ? 8 : 14),
+                      VIconView(VIcon.chevron, size: 16, color: k.chevron),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
