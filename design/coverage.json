@@ -119,7 +119,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-week-mock"
  },
  "KirokuLow": {
@@ -128,7 +128,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKirokuWeek": {
   "title": "睡眠 ・ 週",
@@ -192,7 +192,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "allData"
  },
  "Cycle": {
@@ -219,7 +219,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "detail-rhr-day"
  },
  "DetailSteps": {
@@ -228,7 +228,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "detail-steps-day"
  },
  "FAllData": {
@@ -689,7 +689,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-month-mock"
  },
  "KirokuNone": {
@@ -698,7 +698,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "sleep-day-noNight"
  },
  "LockNotify": {
@@ -886,7 +886,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-real"
  },
  "TodayLow": {
@@ -895,7 +895,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "TodayNone": {
   "title": "ホーム ・ きのうの記録なし",
@@ -903,7 +903,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-noNight"
  },
  "TodayOff": {
@@ -912,7 +912,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-off"
  },
  "TodaySync": {
@@ -921,7 +921,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "home-sync"
  },
  "Weekly": {
@@ -930,7 +930,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "weekly"
  }
 }

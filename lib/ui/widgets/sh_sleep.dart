@@ -1,0 +1,913 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/design_tokens.g.dart';
+import '../text.dart';
+import 'sh_common.dart';
+import 'sh_home.dart';
+import 'sleep_cards.dart';
+
+/// Dashed outline of a rounded rectangle (Chromium draws a [width] px dashed
+/// border as dashes and gaps of about 3 px, spread evenly around).
+class ShDashedBorder extends CustomPainter {
+  const ShDashedBorder({
+    required this.color,
+    required this.width,
+    required this.radius,
+    this.dash = 3,
+  });
+  final Color color;
+  final double width, radius, dash;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(width / 2);
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(r, Radius.circular(radius)));
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width;
+    for (final m in path.computeMetrics()) {
+      final n = (m.length / (dash * 2)).round().clamp(1, 1000);
+      final step = m.length / n;
+      for (var i = 0; i < n; i++) {
+        canvas.drawPath(m.extractPath(i * step, i * step + step / 2), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(ShDashedBorder old) =>
+      old.color != color || old.width != width || old.radius != radius;
+}
+
+/// Horizontal 1 px dashed line (CSS border-top: 1px dashed).
+class ShDashedLine extends StatelessWidget {
+  const ShDashedLine({super.key, required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(double.infinity, 1),
+    painter: _LinePainter(color),
+  );
+}
+
+class _LinePainter extends CustomPainter {
+  const _LinePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = color;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 3, 1), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter old) => old.color != color;
+}
+
+/// Dark summary card of a week or a month (design: KirokuWeek, KirokuMonth).
+class ShPeriodHero extends StatelessWidget {
+  const ShPeriodHero({
+    super.key,
+    required this.label,
+    required this.number,
+    required this.line,
+    this.pill,
+  });
+  final String label, line;
+
+  /// Value, unit, value, unit… as NumberWithUnits takes them.
+  final List<String> number;
+
+  /// Label and value of the score pill, if any.
+  final (String, String)? pill;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(DRadius.r28),
+      gradient: const LinearGradient(
+        begin: Alignment(-0.34, -0.94),
+        end: Alignment(0.34, 0.94),
+        colors: [DColors.cFF1C1C1E, DColors.cFF0A0A0C],
+      ),
+    ),
+    child: Stack(
+      children: [
+        const Positioned(
+          right: -60,
+          top: -70,
+          width: 240,
+          height: 240,
+          child: ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  radius: 0.5,
+                  stops: [0, 0.7],
+                  colors: [DColors.c1AFFFFFF, Color(0x00FFFFFF)],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(label, style: DText.s13w600.tint(DColors.cFFC7C7CC)),
+              const SizedBox(height: 10),
+              NumberWithUnits(
+                number,
+                style: DText.s52w600h56.tint(DColors.cFFFFFFFF),
+                unitStyle: DText.s17w500h56.tint(DColors.cFFC7C7CC),
+                unitPadding: number.length > 2
+                    ? const EdgeInsets.fromLTRB(3, 0, 6, 0)
+                    : const EdgeInsets.only(left: 4),
+              ),
+              if (pill case (final l, final v)) ...[
+                const SizedBox(height: 14),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 28,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: DColors.c1FFFFFFF,
+                      borderRadius: BorderRadius.circular(DRadius.r14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l, style: DText.s13w600.tint(DColors.cFFFFFFFF)),
+                        const SizedBox(width: 6),
+                        Text(
+                          v,
+                          style: DText.s15w600.numeric.tint(DColors.cFFFFFFFF),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              SizedBox(height: pill == null ? 10 : 14),
+              Text(line, style: DText.s15w400h23.css.tint(DColors.cFFEDEDF0)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// One night in the week chart.
+class WeekNight {
+  const WeekNight({
+    required this.weekday,
+    required this.day,
+    required this.label,
+    this.minutes,
+    this.score,
+    this.shares,
+    this.low = false,
+    this.open,
+  });
+  final String weekday, day;
+
+  /// Read aloud, e.g. 12月6日(日) 7時間30分、スコア 93.
+  final String label;
+
+  /// Null for tonight (not slept yet).
+  final int? minutes, score;
+
+  /// Awake, REM, light and deep, in percent (top to bottom).
+  final List<int>? shares;
+
+  /// Score under 75: bold with a dot.
+  final bool low;
+
+  /// Design screen the column opens, if any.
+  final String? open;
+}
+
+/// 夜ごとの睡眠時間とスコア: stacked stage bars, one per night.
+class ShWeekBarsCard extends StatelessWidget {
+  const ShWeekBarsCard({super.key, required this.nights, this.onOpen});
+  final List<WeekNight> nights;
+  final ValueChanged<String>? onOpen;
+
+  static const _colors = [
+    DColors.cFFD1D1D6,
+    DColors.cFF64D2FF,
+    DColors.cFF9C98FF,
+    DColors.cFF5B57E8,
+  ];
+
+  Widget _bar(WeekNight n) {
+    final m = n.minutes;
+    if (m == null) {
+      return CustomPaint(
+        painter: const ShDashedBorder(
+          color: DColors.cFFC7C7CC,
+          width: 1.5,
+          radius: DRadius.r7,
+        ),
+        child: SizedBox(
+          width: 26,
+          height: 140,
+          child: Center(
+            child: Text(
+              '今\n夜',
+              textAlign: TextAlign.center,
+              style: DText.s10w400.copyWith(
+                height: 1,
+                color: DColors.cFFA1A1A6,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final shares = n.shares ?? const [0, 0, 0, 100];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(DRadius.r7),
+      child: SizedBox(
+        width: 26,
+        height: (140 * m / 480).roundToDouble(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, s) in shares.indexed) ...[
+              if (i > 0) const SizedBox(height: 1.5),
+              Expanded(
+                flex: s,
+                child: ColoredBox(color: _colors[i]),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _column(WeekNight n) {
+    final today = n.minutes == null;
+    final score = DText.s13w600.numeric.copyWith(
+      letterSpacing: 0,
+      color: DColors.cFF0A0A0C,
+    );
+    final col = Column(
+      children: [
+        SizedBox(
+          height: 20,
+          child: n.score == null
+              ? null
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (n.low) ...[
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: DColors.cFF0A0A0C,
+                          borderRadius: BorderRadius.circular(DRadius.r3),
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(
+                      '${n.score}',
+                      style: n.low
+                          ? score.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontVariations: const [FontVariation.weight(700)],
+                            )
+                          : score,
+                    ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 140,
+          child: Align(alignment: Alignment.bottomCenter, child: _bar(n)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          n.weekday,
+          style: today
+              ? DText.s12w700.tint(DColors.cFF0A0A0C)
+              : DText.s12w400.tint(DColors.cFF6E6E73),
+        ),
+        Text(
+          n.day,
+          style: DText.s11w400.numeric.copyWith(
+            letterSpacing: 0,
+            color: DColors.cFFA1A1A6,
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      label: n.label,
+      button: n.open != null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: n.open == null ? null : () => onOpen?.call(n.open!),
+        child: col,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ShCard(
+    radius: DRadius.r24,
+    padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  '夜ごとの睡眠時間とスコア',
+                  style: DText.s13w600.tint(DColors.cFF6E6E73),
+                ),
+              ),
+              Text('グラフをタップ', style: DText.s12w400.tint(DColors.cFFA1A1A6)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Stack(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final n in nights) Expanded(child: _column(n))],
+            ),
+            // 7 時間 line (140 * 420 / 480 = 122.5 from the bar foot).
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 44,
+              child: ExcludeSemantics(
+                child: ShDashedLine(color: DColors.cFFE8E8ED),
+              ),
+            ),
+            Positioned(
+              right: 2,
+              top: 29,
+              child: ExcludeSemantics(
+                child: Text(
+                  '7 時間',
+                  style: DText.s10w400.tint(DColors.cFFA1A1A6),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 14,
+          children: [
+            for (final (c, t) in const [
+              (DColors.cFF5B57E8, '深い'),
+              (DColors.cFF9C98FF, '浅い'),
+              (DColors.cFF64D2FF, 'レム'),
+              (DColors.cFFD1D1D6, '覚醒'),
+            ])
+              ShLegend(color: c, label: t, dot: 8),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+/// Coloured dot and a label.
+class ShLegend extends StatelessWidget {
+  const ShLegend({
+    super.key,
+    required this.color,
+    required this.label,
+    required this.dot,
+    this.outline = false,
+  });
+  final Color color;
+  final String label;
+  final double dot;
+  final bool outline;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: dot,
+        height: dot,
+        decoration: BoxDecoration(
+          color: outline ? null : color,
+          border: outline ? Border.all(color: color) : null,
+          borderRadius: BorderRadius.circular(dot / 2),
+        ),
+      ),
+      const SizedBox(width: 5),
+      Text(label, style: DText.s12w400.tint(DColors.cFF6E6E73)),
+    ],
+  );
+}
+
+/// One night in the bed and wake chart: minutes after 22:00.
+class BedWake {
+  const BedWake(this.bed, this.wake, {this.odd = false});
+  final int bed, wake;
+
+  /// Far from the other nights: drawn dark.
+  final bool odd;
+}
+
+/// 就寝・起床時刻: one bar per night from bedtime to waking.
+class ShBedWakeCard extends StatelessWidget {
+  const ShBedWakeCard({
+    super.key,
+    required this.spread,
+    required this.nights,
+    required this.line,
+  });
+  final String spread, line;
+
+  /// Seven slots; null for a night with nothing to show.
+  final List<BedWake?> nights;
+
+  @override
+  Widget build(BuildContext context) {
+    final axis = DText.s10w400.numeric.copyWith(
+      letterSpacing: 0,
+      color: DColors.cFFA1A1A6,
+    );
+    return ShCard(
+      radius: DRadius.r24,
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    '就寝・起床時刻',
+                    style: DText.s13w600.tint(DColors.cFF6E6E73),
+                  ),
+                ),
+                Text(
+                  spread,
+                  style: DText.s12w400.numeric.copyWith(
+                    letterSpacing: 0,
+                    color: DColors.cFFA1A1A6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: SizedBox(
+              height: 120,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 34,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (final (i, t) in const [
+                          '22:00',
+                          '0:00',
+                          '2:00',
+                          '4:00',
+                          '6:00',
+                          '8:00',
+                        ].indexed)
+                          Positioned(
+                            right: 0,
+                            top: -7.0 + 24 * i,
+                            child: Text(t, style: axis),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        for (final y in const [24.0, 48.0, 72.0, 96.0])
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: y,
+                            child: const ShDashedLine(color: DColors.cFFE8E8ED),
+                          ),
+                        Row(
+                          children: [
+                            for (final n in nights)
+                              Expanded(
+                                child: n == null
+                                    ? const SizedBox(height: 120)
+                                    : Stack(
+                                        alignment: Alignment.topCenter,
+                                        children: [
+                                          const SizedBox(height: 120),
+                                          Positioned(
+                                            top: (n.bed * 0.2).roundToDouble(),
+                                            child: Container(
+                                              width: 8,
+                                              height: ((n.wake - n.bed) * 0.2)
+                                                  .roundToDouble(),
+                                              decoration: BoxDecoration(
+                                                color: n.odd
+                                                    ? DColors.cFF0A0A0C
+                                                    : DColors.cFF9C98FF,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      DRadius.r4,
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              line,
+              style: DText.s13w400h19.css.tint(DColors.cFF6E6E73),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A night in the month calendar.
+enum MonthDayKind { blank, score, none, tonight, future }
+
+class MonthDay {
+  const MonthDay(this.kind, {this.day = 0, this.score, this.open});
+  const MonthDay.blank() : this(MonthDayKind.blank);
+  final MonthDayKind kind;
+  final int day;
+  final int? score;
+
+  /// Design screen the day opens, if any.
+  final String? open;
+}
+
+/// Month of scores as coloured circles (design: KirokuMonth).
+class ShMonthCard extends StatelessWidget {
+  const ShMonthCard({
+    super.key,
+    required this.month,
+    required this.days,
+    this.onOpen,
+  });
+
+  /// Month number, read aloud with the day (12月2日 記録なし).
+  final int month;
+
+  /// Week rows from Sunday, blanks included.
+  final List<MonthDay> days;
+  final ValueChanged<String>? onOpen;
+
+  static const _weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+  Widget _cell(MonthDay d) {
+    if (d.kind == MonthDayKind.blank) return const SizedBox(height: 58);
+    final num = DText.s11w400h14.numeric.css.copyWith(letterSpacing: 0);
+    final circleText = DText.s13w600.numeric.copyWith(letterSpacing: 0);
+    final s = d.score ?? 0;
+    Widget? circle = switch (d.kind) {
+      MonthDayKind.score => Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: s >= 95
+              ? DColors.cFF5B57E8
+              : s >= 90
+              ? DColors.cFF9C98FF
+              : DColors.cFFEDEDF0,
+          borderRadius: BorderRadius.circular(DRadius.r17),
+        ),
+        child: Text(
+          '$s',
+          style: circleText.tint(
+            s >= 90 ? DColors.cFFFFFFFF : DColors.cFF0A0A0C,
+          ),
+        ),
+      ),
+      MonthDayKind.none => Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border.all(color: DColors.cFFDCDCE0),
+          borderRadius: BorderRadius.circular(DRadius.r17),
+        ),
+        child: Text('–', style: DText.s13w600.tint(DColors.cFFC7C7CC)),
+      ),
+      MonthDayKind.tonight => CustomPaint(
+        painter: const ShDashedBorder(
+          color: DColors.cFF0A0A0C,
+          width: 1.5,
+          radius: DRadius.r17,
+        ),
+        child: Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          child: Text('今夜', style: DText.s10w600.tint(DColors.cFF0A0A0C)),
+        ),
+      ),
+      _ => null,
+    };
+    final cell = SizedBox(
+      height: 58,
+      child: Column(
+        children: [
+          Text(
+            '${d.day}',
+            style: d.kind == MonthDayKind.tonight
+                ? num.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontVariations: const [FontVariation.weight(700)],
+                    color: DColors.cFF0A0A0C,
+                  )
+                : num.tint(
+                    d.kind == MonthDayKind.future
+                        ? DColors.cFFC7C7CC
+                        : DColors.cFFA1A1A6,
+                  ),
+          ),
+          if (circle != null) ...[const SizedBox(height: 3), circle],
+        ],
+      ),
+    );
+    final label = switch (d.kind) {
+      MonthDayKind.score => '$month月${d.day}日 スコア $s',
+      MonthDayKind.none => '$month月${d.day}日 記録なし',
+      MonthDayKind.tonight => '$month月${d.day}日 今夜',
+      _ => '$month月${d.day}日',
+    };
+    return Semantics(
+      label: label,
+      button: d.open != null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: d.open == null ? null : () => onOpen?.call(d.open!),
+        child: cell,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ShCard(
+    radius: DRadius.r24,
+    padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            for (final w in _weekdays)
+              Expanded(
+                child: SizedBox(
+                  height: 20,
+                  child: Center(
+                    child: Text(
+                      w,
+                      style: DText.s11w500.tint(DColors.cFFA1A1A6),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        for (var r = 0; r < days.length; r += 7)
+          Row(
+            children: [
+              for (var c = r; c < r + 7; c++)
+                Expanded(
+                  child: c < days.length
+                      ? _cell(days[c])
+                      : const SizedBox(height: 58),
+                ),
+            ],
+          ),
+        const SizedBox(height: 6),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          child: Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              ShLegend(color: DColors.cFF5B57E8, label: '95 以上', dot: 10),
+              ShLegend(color: DColors.cFF9C98FF, label: '90 以上', dot: 10),
+              ShLegend(color: DColors.cFFEDEDF0, label: '90 未満', dot: 10),
+              ShLegend(
+                color: DColors.cFFC7C7CC,
+                label: '記録なし',
+                dot: 10,
+                outline: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// No record for this night (design: KirokuNone).
+class ShNoRecordCard extends StatelessWidget {
+  const ShNoRecordCard({super.key, required this.watcher});
+  final String watcher;
+
+  @override
+  Widget build(BuildContext context) => ShCard(
+    radius: DRadius.r28,
+    padding: const EdgeInsets.fromLTRB(24, 40, 24, 36),
+    child: Column(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(color: DColors.cFFDCDCE0, width: 1.5),
+            borderRadius: BorderRadius.circular(DRadius.r32),
+          ),
+          child: const ShSvg(ShIcons.moon, size: 28, color: DColors.cFFA1A1A6),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'この夜の記録はありません',
+          textAlign: TextAlign.center,
+          style: DText.s20w700h28.css.tint(DColors.cFF0A0A0C),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '$watcherをつけて眠ると、\n次の朝に記録が届きます。',
+          textAlign: TextAlign.center,
+          style: DText.s15w400h23.css.tint(DColors.cFF6E6E73),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 今夜のひと工夫: one suggestion after a low score (design: KirokuLow).
+class ShTipCard extends StatefulWidget {
+  const ShTipCard({
+    super.key,
+    required this.title,
+    required this.line,
+    required this.remindAt,
+    this.onRemind,
+    this.onRelax,
+  });
+  final String title, line, remindAt;
+
+  /// Called with whether the reminder is now on.
+  final ValueChanged<bool>? onRemind;
+  final VoidCallback? onRelax;
+
+  @override
+  State<ShTipCard> createState() => _ShTipCardState();
+}
+
+class _ShTipCardState extends State<ShTipCard> {
+  bool remind = false;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+    decoration: BoxDecoration(
+      color: DColors.cFFFFFFFF,
+      borderRadius: BorderRadius.circular(DRadius.r24),
+    ),
+    // CSS inset box-shadow: drawn over the card, takes no room.
+    foregroundDecoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(DRadius.r24),
+      border: Border.all(color: DColors.cFFDCDCE0, width: 1.5),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: DColors.cFFF0F0F3,
+                borderRadius: BorderRadius.circular(DRadius.r16),
+              ),
+              child: const ShSvg(
+                ShIcons.bulb,
+                size: 20,
+                color: DColors.cFF0A0A0C,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text('今夜のひと工夫', style: DText.s13w600.tint(DColors.cFF0A0A0C)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(widget.title, style: DText.s19w700h27.css.tint(DColors.cFF0A0A0C)),
+        const SizedBox(height: 10),
+        Text(widget.line, style: DText.s14w400h21.css.tint(DColors.cFF6E6E73)),
+        const SizedBox(height: 14),
+        Semantics(
+          button: true,
+          toggled: remind,
+          child: GestureDetector(
+            onTap: () {
+              setState(() => remind = !remind);
+              widget.onRemind?.call(remind);
+            },
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: DColors.cFF0A0A0C,
+                borderRadius: BorderRadius.circular(DRadius.r24),
+              ),
+              child: Text(
+                remind
+                    ? '${widget.remindAt} にお知らせします ✓'
+                    : '${widget.remindAt} にお知らせする',
+                style: DText.s15w600.tint(DColors.cFFFFFFFF),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            onTap: widget.onRelax,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(DRadius.r24),
+                border: Border.all(color: DColors.cFFD1D1D6),
+              ),
+              child: Text(
+                '寝る前に「リラックスの時間」（3 分）',
+                maxLines: 1,
+                style: DText.s15w600.tint(DColors.cFF0A0A0C),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          '睡眠スコアが 75 点を下回った朝に、ひとつだけ出します。医師の診断に代わるものではありません。',
+          style: DText.s12w400h17.css.tint(DColors.cFFA1A1A6),
+        ),
+      ],
+    ),
+  );
+}
