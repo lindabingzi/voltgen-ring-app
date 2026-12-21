@@ -2,6 +2,7 @@
 // Add a screen here and set its status to "gated" in design/coverage.json.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:voltgen_ring/ui/screens/sleep_day.dart';
 import 'package:voltgen_ring/ui/screens/today.dart';
 
 import '../ui/fixtures.dart';
@@ -32,4 +33,7 @@ Widget _host(Widget child) =>
 
 final rebuiltScreens = <String, PixelScreen>{
   'Today': PixelScreen(() => _host(TodayView(data: todayFixture))),
+  'Kiroku': PixelScreen(
+    () => _host(SleepDayView(data: nightFixture, onPrev: () {})),
+  ),
 };

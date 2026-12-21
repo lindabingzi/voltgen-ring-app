@@ -254,7 +254,7 @@ abstract final class DText {
     fontSize: 16,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -281,7 +281,7 @@ abstract final class DText {
     fontSize: 13,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -290,7 +290,7 @@ abstract final class DText {
     fontSize: 17,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -308,7 +308,7 @@ abstract final class DText {
     fontSize: 15,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -317,7 +317,7 @@ abstract final class DText {
     fontSize: 13,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -335,7 +335,7 @@ abstract final class DText {
     fontSize: 15,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -344,7 +344,7 @@ abstract final class DText {
     fontSize: 15,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -353,7 +353,7 @@ abstract final class DText {
     fontSize: 10,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -362,7 +362,7 @@ abstract final class DText {
     fontSize: 10,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -416,7 +416,7 @@ abstract final class DText {
     fontSize: 11,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -434,7 +434,7 @@ abstract final class DText {
     fontSize: 13,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -488,7 +488,7 @@ abstract final class DText {
     fontSize: 16,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -560,7 +560,7 @@ abstract final class DText {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -596,7 +596,7 @@ abstract final class DText {
     fontSize: 11,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -641,7 +641,7 @@ abstract final class DText {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -677,7 +677,7 @@ abstract final class DText {
     fontSize: 17,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -731,7 +731,7 @@ abstract final class DText {
     fontSize: 20,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 27 / 20,
+    height: 29 / 20,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -758,7 +758,7 @@ abstract final class DText {
     fontSize: 26,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 35 / 26,
+    height: 37 / 26,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -812,7 +812,7 @@ abstract final class DText {
     fontSize: 10,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -830,7 +830,7 @@ abstract final class DText {
     fontSize: 11,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -920,7 +920,7 @@ abstract final class DText {
     fontSize: 13,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -938,7 +938,7 @@ abstract final class DText {
     fontSize: 14,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1010,7 +1010,7 @@ abstract final class DText {
     fontSize: 16,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1019,7 +1019,7 @@ abstract final class DText {
     fontSize: 16,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1037,7 +1037,7 @@ abstract final class DText {
     fontSize: 17,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1055,7 +1055,7 @@ abstract final class DText {
     fontSize: 17,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1100,7 +1100,7 @@ abstract final class DText {
     fontSize: 22,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 30 / 22,
+    height: 32 / 22,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1484,7 +1484,7 @@ abstract final class DFText {
     fontSize: 16,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1493,7 +1493,7 @@ abstract final class DFText {
     fontSize: 13,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1511,7 +1511,7 @@ abstract final class DFText {
     fontSize: 17,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1529,7 +1529,7 @@ abstract final class DFText {
     fontSize: 13,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1565,7 +1565,7 @@ abstract final class DFText {
     fontSize: 15,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1574,7 +1574,7 @@ abstract final class DFText {
     fontSize: 15,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1583,7 +1583,7 @@ abstract final class DFText {
     fontSize: 10,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1592,7 +1592,7 @@ abstract final class DFText {
     fontSize: 10,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1655,7 +1655,7 @@ abstract final class DFText {
     fontSize: 15,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 19 / 15,
+    height: 21 / 15,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1682,7 +1682,7 @@ abstract final class DFText {
     fontSize: 13,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1709,7 +1709,7 @@ abstract final class DFText {
     fontSize: 11,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1808,7 +1808,7 @@ abstract final class DFText {
     fontSize: 11,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1862,7 +1862,7 @@ abstract final class DFText {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1871,7 +1871,7 @@ abstract final class DFText {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -1943,7 +1943,7 @@ abstract final class DFText {
     fontSize: 20,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 27 / 20,
+    height: 29 / 20,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2006,7 +2006,7 @@ abstract final class DFText {
     fontSize: 10,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 14 / 10,
+    height: 15 / 10,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2033,7 +2033,7 @@ abstract final class DFText {
     fontSize: 11,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 15 / 11,
+    height: 16 / 11,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2105,7 +2105,7 @@ abstract final class DFText {
     fontSize: 13,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 18 / 13,
+    height: 19 / 13,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2150,7 +2150,7 @@ abstract final class DFText {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 18 / 14,
+    height: 20 / 14,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2186,7 +2186,7 @@ abstract final class DFText {
     fontSize: 16,
     fontWeight: FontWeight.w400,
     fontVariations: [FontVariation.weight(400)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2195,7 +2195,7 @@ abstract final class DFText {
     fontSize: 16,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 21 / 16,
+    height: 24 / 16,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2213,7 +2213,7 @@ abstract final class DFText {
     fontSize: 17,
     fontWeight: FontWeight.w700,
     fontVariations: [FontVariation.weight(700)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2231,7 +2231,7 @@ abstract final class DFText {
     fontSize: 17,
     fontWeight: FontWeight.w500,
     fontVariations: [FontVariation.weight(500)],
-    height: 23 / 17,
+    height: 25 / 17,
     leadingDistribution: TextLeadingDistribution.even,
   );
 
@@ -2276,7 +2276,7 @@ abstract final class DFText {
     fontSize: 22,
     fontWeight: FontWeight.w600,
     fontVariations: [FontVariation.weight(600)],
-    height: 30 / 22,
+    height: 32 / 22,
     leadingDistribution: TextLeadingDistribution.even,
   );
 

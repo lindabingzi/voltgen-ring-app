@@ -9,6 +9,10 @@
 //     file the Flutter pixel tests load, so text can be compared;
 //   - animations jump to their end state;
 //   - the word 指輪 is replaced by リング.
+//
+// design/baseline/screens/support.js is the prototype canvas runtime
+// (artifact-type/dc-runtime.js of the same canvas version). Without it the
+// screens built from templates render as raw {{ }} text.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
