@@ -201,7 +201,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "cycle"
  },
  "DataAI": {
@@ -210,7 +210,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "dataAi"
  },
  "Detail": {
@@ -575,7 +575,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "genderSetting"
  },
  "HeartRate": {
@@ -584,7 +584,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "interval-heartRate"
  },
  "Help": {
@@ -593,7 +593,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "help"
  },
  "IwCheck": {
@@ -707,7 +707,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "Login": {
   "title": "ログイン（マイページから）",
@@ -733,7 +733,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "me"
  },
  "Monitoring": {
@@ -742,7 +742,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "monitoring"
  },
  "NotifySettings": {
@@ -751,7 +751,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "notify"
  },
  "Onb2": {
@@ -823,7 +823,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "ring-known"
  },
  "Sport": {
