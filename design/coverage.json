@@ -152,7 +152,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxSession": {
   "title": "リラックスの時間 2 セッション（光の粒）",
@@ -160,7 +160,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRelaxResult": {
   "title": "リラックスの時間 3 結果",
@@ -168,7 +168,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FWelcomeBack": {
   "title": "1d おかえりなさい（再ログイン）",
@@ -293,7 +293,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheckDone": {
   "title": "はじめて 3 目安が決まる",
@@ -301,7 +301,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheckRun": {
   "title": "はじめて 2 計測中",
@@ -309,7 +309,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCountdown": {
   "title": "1 カウントダウン (5 秒)",
@@ -317,7 +317,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwFast": {
   "title": "2 速歩き (黒)",
@@ -325,7 +325,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwIntro": {
   "title": "説明",
@@ -333,7 +333,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwPause": {
   "title": "一時停止",
@@ -341,7 +341,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwSlow": {
   "title": "3 ゆっくり (白)",
@@ -349,7 +349,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwSummary": {
   "title": "4 記録",
@@ -357,7 +357,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FKiroku": {
   "title": "睡眠",
@@ -477,7 +477,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "baseline",
+  "status": "gated",
   "legacy": "activity-soft"
  },
  "FSportList": {
@@ -486,7 +486,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRec": {
   "title": "2 記録中 (例: 筋力トレーニング)",
@@ -494,7 +494,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRecDone": {
   "title": "3 記録 (運動)",
@@ -502,7 +502,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSportRecPause": {
   "title": "一時停止 (運動)",
@@ -510,7 +510,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FToday": {
   "title": "ホーム",

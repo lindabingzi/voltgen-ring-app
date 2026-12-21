@@ -168,8 +168,118 @@ final _screens = <String, (Widget, List<String>)>{
   ),
 };
 
+/// The female (F*) screens with their friendly copy.
+final _fScreens = <String, (Widget, List<String>)>{
+  'FSport': (
+    const SportView(female: true, data: sportFixtureF),
+    ['生理のあと ・ 11 日目', '気持ちよく歩けそうだね。', '約 115 kcal', '消費カロリーは推定値です。'],
+  ),
+  'FSportList': (
+    const SportListView(female: true, data: sportListFixture),
+    ['運動を選ぶ', '種目をタップすると、記録が始まるよ。'],
+  ),
+  'FSportRec': (
+    const SportRecView(
+      female: true,
+      data: sportLiveFixture,
+      elapsed: sportElapsedFixture,
+    ),
+    ['ルナが心拍を見守っているよ。', 'スマホは、しまっておいて大丈夫。'],
+  ),
+  'FSportRecPause': (
+    const SportRecPauseView(
+      female: true,
+      data: sportLiveFixture,
+      elapsed: sportElapsedFixture,
+    ),
+    ['ルナは心拍を見守ったまま、待っているよ。', 'ここまでの 12:48 が、記録に残るよ。'],
+  ),
+  'FSportRecDone': (
+    const SportRecDoneView(female: true, data: sportDoneFixture),
+    ['おつかれさま', '25 分の筋力トレーニングを記録したよ。', 'この記録は「最近の運動」に入れておいたよ。'],
+  ),
+  'FIwIntro': (
+    const IwIntroView(female: true, plan: iwPlanFixture),
+    [
+      'これを 5 回くり返すよ。',
+      '早歩き ・ 濃いピンクの画面',
+      'ゆっくり ・ うすいピンクの画面',
+      '切り替えは、スマホの振動でお知らせするね',
+      '体力チェックで決め直せるよ',
+    ],
+  ),
+  'FIwCountdown': (
+    const IwCountdownView(female: true, count: 3),
+    ['早歩きから始まるよ', '切り替えは、スマホの振動でお知らせするね'],
+  ),
+  'FIwFast': (
+    const IwWalkView(
+      female: true,
+      plan: iwPlanFixture,
+      elapsed: iwFastElapsed,
+      heartRate: 119,
+    ),
+    ['早歩き', '1:10', '一時停止'],
+  ),
+  'FIwSlow': (
+    const IwWalkView(
+      female: true,
+      plan: iwPlanFixture,
+      elapsed: iwSlowElapsed,
+      heartRate: 83,
+    ),
+    ['ゆっくり', '0:50'],
+  ),
+  'FIwPause': (
+    const IwPauseView(
+      female: true,
+      plan: iwPlanFixture,
+      elapsed: iwPauseElapsed,
+    ),
+    ['一時停止中', '終了すると、ここまでを記録するよ。'],
+  ),
+  'FIwSummary': (
+    IwSummaryView(female: true, data: iwSummaryFixtureF),
+    ['おつかれさま', '早歩きは 5 回とも、目安に届いたよ。'],
+  ),
+  'FIwCheck': (
+    const IwCheckView(female: true, plan: iwPlanFixture),
+    ['いちばん速く歩いてみよう', 'ルナが目安を決めるね。'],
+  ),
+  'FIwCheckRun': (
+    const IwCheckRunView(
+      female: true,
+      left: Duration(minutes: 1, seconds: 24),
+      heartRate: 131,
+    ),
+    ['できるだけ速く', 'やめる'],
+  ),
+  'FIwCheckDone': (
+    const IwCheckDoneView(female: true, plan: iwPlanFixture),
+    ['決まったよ', 'この目安に届いたかを確かめられるよ。'],
+  ),
+  'FRelaxStart': (
+    const RelaxStartView(female: true, watcher: 'ルナ'),
+    [
+      '光の粒をながめながら、ゆっくり息をしよう。はじめは速め、だんだんゆっくりになるよ。',
+      'ルナが心拍と HRV を見守るね。終わったら、はじめとの変化を教えるよ。',
+    ],
+  ),
+  'FRelaxSession': (
+    const RelaxSessionView(female: true, minutes: 3, time: relaxSessionTime),
+    ['まもなくはじまります', 'リラックスの時間', 'おわる'],
+  ),
+  'FRelaxResult': (
+    const RelaxResultView(female: true, data: relaxResultFixtureF),
+    ['おつかれさま', 'からだが落ち着いてきたみたい。', '8 下がったよ', '13 上がったよ'],
+  ),
+};
+
 void main() {
-  for (final MapEntry(key: name, value: (screen, copy)) in _screens.entries) {
+  for (final MapEntry(key: name, value: (screen, copy)) in {
+    ..._screens,
+    ..._fScreens,
+  }.entries) {
     testWidgets('$name shows the prototype copy', (t) async {
       await _pump(t, screen);
       _expectCopy(copy);
@@ -460,5 +570,90 @@ void main() {
     await t.tap(find.text('とじる'));
     await t.tap(find.text('もう一度'));
     expect(calls, ['close', 'again']);
+  });
+  testWidgets('FSport opens the cycle card and keeps the female tab bar', (
+    t,
+  ) async {
+    final opened = <String>[];
+    VTab? tab;
+    await _pump(
+      t,
+      SportView(
+        female: true,
+        data: sportFixtureF,
+        onOpen: opened.add,
+        onTab: (v) => tab = v,
+      ),
+    );
+    await t.tap(find.text('生理のあと ・ 11 日目'));
+    await t.tap(find.text('約 115 kcal'));
+    await t.tap(find.text('マイページ'));
+    expect(opened, ['Cycle', 'IwSummary']);
+    expect(tab, VTab.me);
+    expect(find.byType(VTabBar), findsOneWidget);
+    expect(t.widget<VTabBar>(find.byType(VTabBar)).female, isTrue);
+  });
+
+  testWidgets('male Sport has no cycle card', (t) async {
+    await _pump(t, const SportView(data: sportFixture));
+    expect(find.textContaining('生理'), findsNothing);
+  });
+
+  testWidgets('FRelaxStart and FRelaxResult callbacks', (t) async {
+    final started = <int>[];
+    await _pump(
+      t,
+      RelaxStartView(female: true, watcher: 'ルナ', onStart: started.add),
+    );
+    await t.tap(find.text('1 分'));
+    await t.pump();
+    await t.tap(find.text('はじめる'));
+    expect(started, [1]);
+    final calls = <String>[];
+    await _pump(
+      t,
+      RelaxResultView(
+        female: true,
+        data: relaxResultFixtureF,
+        onClose: () => calls.add('close'),
+        onAgain: () => calls.add('again'),
+      ),
+    );
+    await t.tap(find.text('とじる'));
+    await t.tap(find.text('もう一度'));
+    expect(calls, ['close', 'again']);
+  });
+
+  testWidgets('female interval walk flow: countdown copy, pause, end', (
+    t,
+  ) async {
+    Duration? walked;
+    await _pump(
+      t,
+      IntervalWalkFlow(
+        female: true,
+        plan: iwPlanFixture,
+        heartRateAt: (_) => 110,
+        onFinish: (d) => walked = d,
+      ),
+    );
+    expect(find.text('早歩きから始まるよ'), findsOneWidget);
+    await t.pump(const Duration(seconds: 4));
+    await t.tap(find.text('一時停止'));
+    await t.pump();
+    expect(find.text('終了すると、ここまでを記録するよ。'), findsOneWidget);
+    await t.tap(find.text('終了する'));
+    expect(walked, isNotNull);
+  });
+
+  testWidgets('female recording flow pauses with her copy', (t) async {
+    await _pump(
+      t,
+      SportRecordFlow(female: true, data: sportLiveFixture, onFinish: (_) {}),
+    );
+    expect(find.textContaining('見守っているよ'), findsOneWidget);
+    await t.tap(find.text('一時停止'));
+    await t.pump();
+    expect(find.textContaining('待っているよ'), findsOneWidget);
   });
 }

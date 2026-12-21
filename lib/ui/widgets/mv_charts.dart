@@ -69,6 +69,7 @@ class MvHeartChart extends StatelessWidget {
           minutes,
           ticks,
           DefaultTextStyle.of(context).style,
+          MvLook.of(context),
         ),
       ),
     ),
@@ -76,8 +77,9 @@ class MvHeartChart extends StatelessWidget {
 }
 
 class _HeartPainter extends CustomPainter {
-  _HeartPainter(this.samples, this.minutes, this.ticks, this.base);
+  _HeartPainter(this.samples, this.minutes, this.ticks, this.base, this.look);
   final TextStyle base;
+  final MvLook look;
   final List<double> samples;
   final int minutes;
   final List<int> ticks;
@@ -89,9 +91,9 @@ class _HeartPainter extends CustomPainter {
     // Prototype scale: 100 bpm at 95.1, 140 bpm at 25.4.
     double y(double bpm) => 95.1 - (bpm - 100) * (95.1 - 25.4) / 40;
     final grid = Paint()
-      ..color = DColors.cFFE8E8ED
+      ..color = look.line
       ..strokeWidth = 1;
-    final label = _axis(base, DColors.cFFA1A1A6);
+    final label = _axis(base, look.faint);
     for (final t in ticks) {
       final yy = (y(t.toDouble()) * 10).roundToDouble() / 10;
       canvas.drawLine(Offset(28, yy), Offset(318, yy), grid);
@@ -126,7 +128,7 @@ class _HeartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HeartPainter old) =>
-      old.samples != samples || old.minutes != minutes;
+      old.samples != samples || old.minutes != minutes || old.look != look;
 }
 
 /// Heart rate of an interval walk with the fast stretches shaded and the
@@ -156,6 +158,7 @@ class MvIntervalHeartChart extends StatelessWidget {
           fastTarget,
           slowTarget,
           DefaultTextStyle.of(context).style,
+          MvLook.of(context),
         ),
       ),
     ),
@@ -163,8 +166,16 @@ class MvIntervalHeartChart extends StatelessWidget {
 }
 
 class _IntervalPainter extends CustomPainter {
-  _IntervalPainter(this.samples, this.sets, this.fast, this.slow, this.base);
+  _IntervalPainter(
+    this.samples,
+    this.sets,
+    this.fast,
+    this.slow,
+    this.base,
+    this.look,
+  );
   final TextStyle base;
+  final MvLook look;
   final List<double> samples;
   final int sets, fast, slow;
 
@@ -175,7 +186,7 @@ class _IntervalPainter extends CustomPainter {
     // Prototype scale: 90 bpm at 79.1, 114 bpm at 35.2.
     double y(double bpm) => 79.1 - (bpm - 90) * (79.1 - 35.2) / 24;
     final half = 302 / (sets * 2);
-    final band = Paint()..color = DColors.cFFE3F3EA;
+    final band = Paint()..color = look.fastTint;
     for (var i = 0; i < sets; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -186,10 +197,10 @@ class _IntervalPainter extends CustomPainter {
       );
     }
     final dash = Paint()
-      ..color = DColors.cFF0A0A0C.withValues(alpha: 0.3)
+      ..color = look.ink.withValues(alpha: 0.3)
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
-    final label = _axis(base, DColors.cFF6E6E73);
+    final label = _axis(base, look.dim);
     for (final t in [fast, slow]) {
       final yy = (y(t.toDouble()) * 10).roundToDouble() / 10;
       for (double x = 0; x < 302; x += 6) {
@@ -220,7 +231,8 @@ class _IntervalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_IntervalPainter old) => old.samples != samples;
+  bool shouldRepaint(_IntervalPainter old) =>
+      old.samples != samples || old.look != look;
 }
 
 /// Calories of every 3 minutes, fast green and slow grey (viewBox 302x88).
@@ -236,22 +248,27 @@ class MvKcalBars extends StatelessWidget {
     child: AspectRatio(
       aspectRatio: 302 / 88,
       child: CustomPaint(
-        painter: _KcalPainter(kcal, DefaultTextStyle.of(context).style),
+        painter: _KcalPainter(
+          kcal,
+          DefaultTextStyle.of(context).style,
+          MvLook.of(context),
+        ),
       ),
     ),
   );
 }
 
 class _KcalPainter extends CustomPainter {
-  _KcalPainter(this.kcal, this.base);
+  _KcalPainter(this.kcal, this.base, this.look);
   final TextStyle base;
+  final MvLook look;
   final List<int> kcal;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 302);
     final step = 302 / kcal.length;
-    final label = _axis(base, DColors.cFF6E6E73);
+    final label = _axis(base, look.dim);
     for (final (i, k) in kcal.indexed) {
       final h = k * 3.4;
       final x = 1 + i * step;
@@ -260,7 +277,7 @@ class _KcalPainter extends CustomPainter {
           Rect.fromLTWH(x, 70 - h, step - 2, h),
           const Radius.circular(6),
         ),
-        Paint()..color = i.isEven ? DColors.cFF198046 : DColors.cFFDADAE0,
+        Paint()..color = i.isEven ? look.fast : look.slowBar,
       );
       mvSvgText(
         canvas,
@@ -274,5 +291,5 @@ class _KcalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_KcalPainter old) => old.kcal != kcal;
+  bool shouldRepaint(_KcalPainter old) => old.kcal != kcal || old.look != look;
 }
