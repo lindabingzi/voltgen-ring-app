@@ -26,3 +26,17 @@ const onbDoneFixture = OnbDoneData(
 );
 
 const onbSyncFixture = OnbSyncData(percent: 64, days: 7);
+
+// Female (plum) screens.
+const onbFWelcomeBackFixture = WelcomeBackData(
+  days: 289,
+  ringName: 'ルナ',
+  serial: 'A1F3',
+  gender: '女性',
+  consent: '済み',
+);
+
+const onbFDoneFixture = OnbDoneData(
+  ringName: 'ルナ',
+  settings: [('心拍・血中酸素の自動記録', 'オン'), ('Apple ヘルスケアに保存', 'オン')],
+);

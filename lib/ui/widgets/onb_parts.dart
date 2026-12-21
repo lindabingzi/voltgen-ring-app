@@ -49,31 +49,142 @@ abstract final class OnbSvg {
       );
 }
 
+/// Colours of the sign-in and setup screens: the default look, or the plum
+/// look of the female screens (design F*). Set with [OnbLook.scope].
+class OnbLook {
+  const OnbLook._({
+    required this.female,
+    required this.bg,
+    required this.ink,
+    required this.dim,
+    required this.faint,
+    required this.primary,
+    required this.track,
+    required this.hairline,
+    required this.outline,
+    required this.accent,
+    required this.arcTrack,
+    required this.check,
+    required this.disc,
+    required this.softDisc,
+  });
+
+  final bool female;
+
+  /// Page background and default text.
+  final Color bg, ink;
+
+  /// Secondary text and the step counter.
+  final Color dim, faint;
+
+  /// Dark buttons, done bars, check discs and selected outlines.
+  final Color primary;
+
+  /// Bars still to do.
+  final Color track;
+
+  /// Hairlines between rows.
+  final Color hairline;
+
+  /// Outline of white sign-in buttons.
+  final Color outline;
+
+  /// Pulse rings, progress arc, spinner and caret.
+  final Color accent;
+
+  /// Track of the progress arc.
+  final Color arcTrack;
+
+  /// Ticked consent checkbox.
+  final Color check;
+
+  /// Small icon discs on white cards (Onb4) and the ring-name card.
+  final Color disc, softDisc;
+
+  static const male = OnbLook._(
+    female: false,
+    bg: DColors.cFFF5F5F7,
+    ink: DColors.cFF0A0A0C,
+    dim: DColors.cFF6E6E73,
+    faint: DColors.cFFA1A1A6,
+    primary: DColors.cFF0A0A0C,
+    track: DColors.cFFDCDCE0,
+    hairline: DColors.cFFE8E8ED,
+    outline: DColors.cFFD1D1D6,
+    accent: DColors.cFF0A0A0C,
+    arcTrack: DColors.cFFE4E4EA,
+    check: DColors.cFF0A0A0C,
+    disc: DColors.cFFF5F5F7,
+    softDisc: DColors.cFFF5F5F7,
+  );
+
+  static const plum = OnbLook._(
+    female: true,
+    bg: DFColors.cFFFAF3EF,
+    ink: DFColors.cFF33262B,
+    dim: DFColors.cFF7B6A70,
+    faint: DFColors.cFFA89AA0,
+    primary: DFColors.cFF3D2438,
+    track: DFColors.cFFE8DAD8,
+    hairline: DFColors.cFFEFE3DE,
+    outline: DFColors.cFFE8DAD8,
+    accent: DFColors.cFFE5788F,
+    arcTrack: DFColors.cFFEFE3DE,
+    check: DFColors.cFFA63D55,
+    disc: DFColors.cFFFAF3EF,
+    softDisc: DFColors.cFFF2E8E4,
+  );
+
+  static OnbLook pick(bool female) => female ? plum : male;
+
+  static OnbLook of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_OnbLookScope>()?.look ?? male;
+
+  /// Gives [child] this look.
+  Widget scope(Widget child) => _OnbLookScope(look: this, child: child);
+}
+
+class _OnbLookScope extends InheritedWidget {
+  const _OnbLookScope({required this.look, required super.child});
+  final OnbLook look;
+
+  @override
+  bool updateShouldNotify(_OnbLookScope old) => old.look != look;
+}
+
 /// A full-height page that scrolls when its content does not fit
 /// (small phones, large text), keeping the prototype's flex layout otherwise.
 class OnbPage extends StatelessWidget {
   const OnbPage({
     super.key,
-    required this.color,
+    this.color,
     required this.padding,
     required this.child,
   });
-  final Color color;
+
+  /// Defaults to the look's background.
+  final Color? color;
   final EdgeInsets padding;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: color,
-    child: CustomScrollView(
-      slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(padding: padding, child: child),
+  Widget build(BuildContext context) {
+    final look = OnbLook.of(context);
+    return ColoredBox(
+      color: color ?? look.bg,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: look.ink),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(padding: padding, child: child),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Round white back button (36, prototype `aria-label="戻る"`).
@@ -95,10 +206,10 @@ class OnbBackButton extends StatelessWidget {
           color: DColors.cFFFFFFFF,
           borderRadius: BorderRadius.all(Radius.circular(DRadius.r18)),
         ),
-        child: const VIconView(
+        child: VIconView(
           VIcon.chevronLeft,
           size: 20,
-          color: DColors.cFF0A0A0C,
+          color: OnbLook.of(context).ink,
         ),
       ),
     ),
@@ -117,6 +228,8 @@ class OnbPill extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.disabledOpacity = 0.3,
+    this.ink,
+    this.outlineColor,
   });
   final String label;
   final OnbPillTone tone;
@@ -125,13 +238,20 @@ class OnbPill extends StatelessWidget {
   final bool enabled;
   final double disabledOpacity;
 
+  /// Text colour of white and outline pills; defaults to the look's ink.
+  final Color? ink;
+
+  /// Outline of [OnbPillTone.outline]; defaults to the look's outline.
+  final Color? outlineColor;
+
   @override
   Widget build(BuildContext context) {
+    final look = OnbLook.of(context);
     final (bg, fg) = switch (tone) {
-      OnbPillTone.dark => (DColors.cFF0A0A0C, DColors.cFFFFFFFF),
+      OnbPillTone.dark => (look.primary, DColors.cFFFFFFFF),
       OnbPillTone.black => (DColors.cFF000000, DColors.cFFFFFFFF),
-      OnbPillTone.white => (DColors.cFFFFFFFF, DColors.cFF0A0A0C),
-      OnbPillTone.outline => (DColors.cFFFFFFFF, DColors.cFF0A0A0C),
+      OnbPillTone.white => (DColors.cFFFFFFFF, ink ?? look.ink),
+      OnbPillTone.outline => (DColors.cFFFFFFFF, ink ?? look.ink),
       OnbPillTone.line => (DColors.cFF06C755, DColors.cFFFFFFFF),
     };
     Widget pill = Container(
@@ -142,7 +262,7 @@ class OnbPill extends StatelessWidget {
         color: bg,
         borderRadius: const BorderRadius.all(Radius.circular(DRadius.r26)),
         border: tone == OnbPillTone.outline
-            ? Border.all(color: DColors.cFFD1D1D6)
+            ? Border.all(color: outlineColor ?? look.outline)
             : null,
       ),
       child: Row(
@@ -178,36 +298,41 @@ class OnbTextLink extends StatelessWidget {
     this.label, {
     super.key,
     this.onTap,
-    this.color = DColors.cFF6E6E73,
+    this.color,
     this.underline = false,
   });
   final String label;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// Defaults to the look's dim text.
+  final Color? color;
   final bool underline;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: DText.s15w500
-              .tint(color)
-              .copyWith(
-                decoration: underline ? TextDecoration.underline : null,
-                decorationColor: color,
-              ),
+  Widget build(BuildContext context) {
+    final color = this.color ?? OnbLook.of(context).dim;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: DText.s15w500
+                .tint(color)
+                .copyWith(
+                  decoration: underline ? TextDecoration.underline : null,
+                  decorationColor: color,
+                ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The six step bars at the top of the setup flow.
@@ -216,22 +341,27 @@ class OnbProgress extends StatelessWidget {
   final int done, total;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (var i = 0; i < total; i++) ...[
-        if (i > 0) const SizedBox(width: DSpace.s6),
-        Expanded(
-          child: Container(
-            height: 3,
-            decoration: BoxDecoration(
-              color: i < done ? DColors.cFF0A0A0C : DColors.cFFDCDCE0,
-              borderRadius: const BorderRadius.all(Radius.circular(DRadius.r2)),
+  Widget build(BuildContext context) {
+    final look = OnbLook.of(context);
+    return Row(
+      children: [
+        for (var i = 0; i < total; i++) ...[
+          if (i > 0) const SizedBox(width: DSpace.s6),
+          Expanded(
+            child: Container(
+              height: 3,
+              decoration: BoxDecoration(
+                color: i < done ? look.primary : look.track,
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(DRadius.r2),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// Step counter, title and lead text of a setup step.
@@ -241,27 +371,32 @@ class OnbStepTitle extends StatelessWidget {
     required this.step,
     required this.title,
     required this.lead,
-    this.stepColor = DColors.cFFA1A1A6,
+    this.stepColor,
   });
   final String step, title, lead;
-  final Color stepColor;
+
+  /// Defaults to the look's faint text.
+  final Color? stepColor;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        step,
-        style: DText.s13w600
-            .tint(stepColor)
-            .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-      ),
-      const SizedBox(height: DSpace.s10),
-      Text(title, style: DText.s28w700h36),
-      const SizedBox(height: DSpace.s10),
-      Text(lead, style: DText.s15w400h23.tint(DColors.cFF6E6E73)),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final look = OnbLook.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          step,
+          style: DText.s13w600
+              .tint(stepColor ?? look.faint)
+              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+        const SizedBox(height: DSpace.s10),
+        Text(title, style: DText.s28w700h36),
+        const SizedBox(height: DSpace.s10),
+        Text(lead, style: DText.s15w400h23.tint(look.dim)),
+      ],
+    );
+  }
 }
 
 /// Back button row of the sign-in screens, with an optional trailing widget.
@@ -315,21 +450,24 @@ class OnbAuthTitle extends StatelessWidget {
   final double top;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(DSpace.s4, top, DSpace.s4, 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (eyebrow != null) ...[
-          Text(eyebrow!, style: DText.s13w600h18.tint(DColors.cFF6E6E73)),
+  Widget build(BuildContext context) {
+    final dim = OnbLook.of(context).dim;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(DSpace.s4, top, DSpace.s4, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (eyebrow != null) ...[
+            Text(eyebrow!, style: DText.s13w600h18.tint(dim)),
+            const SizedBox(height: DSpace.s10),
+          ],
+          Text(title, style: DText.s28w700h36),
           const SizedBox(height: DSpace.s10),
+          Text(lead, style: DText.s15w400h23.tint(dim)),
         ],
-        Text(title, style: DText.s28w700h36),
-        const SizedBox(height: DSpace.s10),
-        Text(lead, style: DText.s15w400h23.tint(DColors.cFF6E6E73)),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// 「続けると、利用規約とプライバシーポリシーに同意したことになります。」
@@ -358,9 +496,10 @@ class _OnbTermsState extends State<OnbTerms> {
 
   @override
   Widget build(BuildContext context) {
-    const link = TextStyle(
+    final faint = OnbLook.of(context).faint;
+    final link = TextStyle(
       decoration: TextDecoration.underline,
-      decorationColor: DColors.cFFA1A1A6,
+      decorationColor: faint,
     );
     return Text.rich(
       TextSpan(
@@ -373,7 +512,7 @@ class _OnbTermsState extends State<OnbTerms> {
         ],
       ),
       textAlign: TextAlign.center,
-      style: DText.s11w400h17.tint(DColors.cFFA1A1A6),
+      style: DText.s11w400h17.tint(faint),
     );
   }
 }
@@ -549,43 +688,46 @@ class OnbFactsCard extends StatelessWidget {
   final List<(String, Widget)> rows;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: DSpace.s20,
-      vertical: DSpace.s4,
-    ),
-    decoration: const BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.all(Radius.circular(DRadius.r20)),
-    ),
-    child: Column(
-      children: [
-        for (var i = 0; i < rows.length; i++)
-          Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            decoration: i == 0
-                ? null
-                : const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: DColors.cFFE8E8ED, width: 0.5),
+  Widget build(BuildContext context) {
+    final look = OnbLook.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DSpace.s20,
+        vertical: DSpace.s4,
+      ),
+      decoration: const BoxDecoration(
+        color: DColors.cFFFFFFFF,
+        borderRadius: BorderRadius.all(Radius.circular(DRadius.r20)),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              decoration: i == 0
+                  ? null
+                  : BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: look.hairline, width: 0.5),
+                      ),
+                    ),
+              child: Row(
+                children: [
+                  Text(rows[i].$1, style: DText.s15w400.tint(look.dim)),
+                  const SizedBox(width: DSpace.s12),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: rows[i].$2,
                     ),
                   ),
-            child: Row(
-              children: [
-                Text(rows[i].$1, style: DText.s15w400.tint(DColors.cFF6E6E73)),
-                const SizedBox(width: DSpace.s12),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: rows[i].$2,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// Black disc with a white check (done screens).
@@ -598,8 +740,8 @@ class OnbCheckDisc extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      color: DColors.cFF0A0A0C,
+    decoration: BoxDecoration(
+      color: OnbLook.of(context).primary,
       shape: BoxShape.circle,
     ),
     child: OnbSvg.view(

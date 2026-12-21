@@ -76,7 +76,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRingNameNone": {
   "title": "5b 名前の確認（再ログイン・名前なし）",
@@ -84,7 +84,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "RelaxStart": {
   "title": "リラックスの時間 1 はじめる",
@@ -176,7 +176,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FLogin": {
   "title": "ログイン（マイページから）",
@@ -184,7 +184,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "AllData": {
   "title": "すべてのデータ",
@@ -421,7 +421,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb3": {
   "title": "4 探す",
@@ -429,7 +429,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb4": {
   "title": "5 選ぶ",
@@ -437,7 +437,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb5": {
   "title": "7 記録を保存",
@@ -445,7 +445,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb6": {
   "title": "8 完了",
@@ -453,7 +453,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnbName": {
   "title": "6 名前をつける",
@@ -461,7 +461,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FRing": {
   "title": "指輪",
