@@ -164,7 +164,13 @@ class RelaxField {
 }
 
 class _DotsPainter extends CustomPainter {
-  _DotsPainter(this.dots, {required this.small, required this.width});
+  _DotsPainter(
+    this.dots, {
+    required this.small,
+    required this.width,
+    required this.look,
+  });
+  final MvLook look;
   final List<RelaxDot> dots;
   final bool small;
 
@@ -174,8 +180,8 @@ class _DotsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / width);
-    final warm = Paint()..color = DColors.cFFF2C38B.withValues(alpha: 0.95);
-    final cool = Paint()..color = DColors.cFFC9D6EA.withValues(alpha: 0.75);
+    final warm = Paint()..color = look.warm.withValues(alpha: 0.95);
+    final cool = Paint()..color = look.cool.withValues(alpha: 0.75);
     for (final d in dots) {
       // The prototype rounds positions to 0.1.
       final o = Offset(
@@ -201,6 +207,7 @@ class RelaxStartView extends StatefulWidget {
     this.onBack,
     this.onStart,
     this.initialMinutes = 3,
+    this.female = false,
   });
   final String watcher;
 
@@ -212,6 +219,9 @@ class RelaxStartView extends StatefulWidget {
   /// はじめる with the chosen minutes (design: RelaxSession).
   final ValueChanged<int>? onStart;
   final int initialMinutes;
+
+  /// Female look (F* design screens).
+  final bool female;
 
   @override
   State<RelaxStartView> createState() => _RelaxStartViewState();
@@ -240,134 +250,142 @@ class _RelaxStartViewState extends State<RelaxStartView>
   }
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 56, 24, 30),
-    children: [
-      SizedBox(
-        height: 44,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: MvRoundButton(onTap: widget.onBack),
-        ),
-      ),
-      const SizedBox(height: 20),
-      Text('運動＆休憩', style: DText.s13w600h18.tint(DColors.cFF6E6E73)),
-      const SizedBox(height: 10),
-      Semantics(
-        header: true,
-        child: Text(
-          'リラックスの時間',
-          style: DText.s28w700h36.tint(DColors.cFF0A0A0C),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Text(
-        '光の粒をながめながら、ゆっくり息をします。はじめは速め、だんだんゆっくりになります。',
-        style: DText.s15w400h23.tint(DColors.cFF6E6E73),
-      ),
-      const SizedBox(height: 14),
-      Semantics(
-        label: '光の粒が、ゆらゆらと漂う',
-        child: Container(
-          height: 184,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(DRadius.r28),
-            gradient: const LinearGradient(
-              begin: Alignment(-0.34, -0.94),
-              end: Alignment(0.34, 0.94),
-              colors: [DColors.cFF42679F, DColors.cFF2F4E80],
-            ),
-          ),
-          child: CustomPaint(
-            painter: _DotsPainter(
-              _LooseDots.instance.at(_t),
-              small: true,
-              width: 342,
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 18),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text('時間', style: DText.s13w600.tint(DColors.cFF6E6E73)),
-      ),
-      const SizedBox(height: 8),
-      Row(
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(widget.female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 56, 24, 30),
         children: [
-          for (final (i, m) in const [1, 3, 5].indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                inMutuallyExclusiveGroup: true,
-                checked: m == _minutes,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _minutes = m),
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: m == _minutes
-                          ? DColors.cFF0A0A0C
-                          : DColors.cFFFFFFFF,
-                      borderRadius: BorderRadius.circular(DRadius.r16),
-                    ),
-                    child: Text(
-                      '$m 分',
-                      style: DText.s16w600.tint(
-                        m == _minutes ? DColors.cFFFFFFFF : DColors.cFF0A0A0C,
+          SizedBox(
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MvRoundButton(onTap: widget.onBack),
+            ),
+          ),
+          SizedBox(height: 20),
+          Text('運動＆休憩', style: DText.s13w600h18.tint(k.dim)),
+          SizedBox(height: 10),
+          Semantics(
+            header: true,
+            child: Text('リラックスの時間', style: DText.s28w700h36.tint(k.ink)),
+          ),
+          SizedBox(height: 10),
+          Text(
+            k.say(
+              '光の粒をながめながら、ゆっくり息をします。はじめは速め、だんだんゆっくりになります。',
+              '光の粒をながめながら、ゆっくり息をしよう。はじめは速め、だんだんゆっくりになるよ。',
+            ),
+            style: DText.s15w400h23.tint(k.dim),
+          ),
+          SizedBox(height: 14),
+          Semantics(
+            label: '光の粒が、ゆらゆらと漂う',
+            child: Container(
+              height: 184,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(DRadius.r28),
+                gradient: LinearGradient(
+                  begin: Alignment(-0.34, -0.94),
+                  end: Alignment(0.34, 0.94),
+                  colors: [k.relaxTop, k.relaxBottom],
+                ),
+              ),
+              child: CustomPaint(
+                painter: _DotsPainter(
+                  _LooseDots.instance.at(_t),
+                  small: true,
+                  look: k,
+                  width: 342,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 18),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Text('時間', style: DText.s13w600.tint(k.dim)),
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (i, m) in [1, 3, 5].indexed) ...[
+                if (i > 0) SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    inMutuallyExclusiveGroup: true,
+                    checked: m == _minutes,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _minutes = m),
+                      child: Container(
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: m == _minutes ? k.primary : DColors.cFFFFFFFF,
+                          borderRadius: BorderRadius.circular(DRadius.r16),
+                        ),
+                        child: Text(
+                          '$m 分',
+                          style: DText.s16w600.tint(
+                            m == _minutes ? DColors.cFFFFFFFF : k.primary,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
+            ],
+          ),
+          SizedBox(height: 14),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: DColors.cFFFFFFFF,
+              borderRadius: BorderRadius.circular(DRadius.r18),
             ),
-          ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: MvIcon(
+                    MvIcons.heartThin,
+                    size: 20,
+                    color: k.relaxHeart,
+                  ),
+                ),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    k.say(
+                      '${widget.watcher}が心拍と HRV を見守ります。終わったあとに、はじめとの変化をお知らせします。',
+                      '${widget.watcher}が心拍と HRV を見守るね。終わったら、はじめとの変化を教えるよ。',
+                    ),
+                    style: DText.s14w400h21.tint(DColors.cFF3A3A3C),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 14),
+          Expanded(child: SizedBox()),
+          SizedBox(height: 14),
+          Text(
+            '気分が悪くなったら、すぐにやめてください。',
+            textAlign: TextAlign.center,
+            style: DText.s12w400h18.tint(k.dim),
+          ),
+          SizedBox(height: 14),
+          MvPrimaryButton('はじめる', onTap: () => widget.onStart?.call(_minutes)),
         ],
       ),
-      const SizedBox(height: 14),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: DColors.cFFFFFFFF,
-          borderRadius: BorderRadius.circular(DRadius.r18),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1),
-              child: MvIcon(
-                MvIcons.heartThin,
-                size: 20,
-                color: DColors.cFFE5484D,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                '${widget.watcher}が心拍と HRV を見守ります。終わったあとに、はじめとの変化をお知らせします。',
-                style: DText.s14w400h21.tint(DColors.cFF3A3A3C),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 14),
-      const Expanded(child: SizedBox()),
-      const SizedBox(height: 14),
-      Text(
-        '気分が悪くなったら、すぐにやめてください。',
-        textAlign: TextAlign.center,
-        style: DText.s12w400h18.tint(DColors.cFF6E6E73),
-      ),
-      const SizedBox(height: 14),
-      MvPrimaryButton('はじめる', onTap: () => widget.onStart?.call(_minutes)),
-    ],
-  );
+    );
+  }
 }
 
 /// The breathing session (design: RelaxSession). [time] is seconds since the
@@ -383,7 +401,11 @@ class RelaxSessionView extends StatelessWidget {
     this.onHoldStart,
     this.onHoldMove,
     this.onHoldEnd,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final int minutes;
   final double time;
 
@@ -398,139 +420,152 @@ class RelaxSessionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
     final t = time;
     final counting = t < RelaxField.countdown;
     final rem = math.max(
       0,
       minutes * 60 - math.max(0, t - RelaxField.countdown).floor(),
     );
-    return LayoutBuilder(
-      builder: (context, box) {
-        // Touch area in prototype coordinates: 130 from the top, 170 from
-        // the bottom of 844.
-        Offset toField(Offset local) => Offset(
-          local.dx * 390 / box.maxWidth,
-          130 + local.dy * 544 / math.max(1, box.maxHeight - 300),
-        );
-        return MvText(
-          child: ColoredBox(
-            color: DColors.cFF2F4E80,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: box.maxHeight * 0.42,
-                  child: const ColoredBox(color: DColors.cFF34588C),
-                ),
-                Positioned.fill(
-                  child: Semantics(
-                    label: '光の粒が、呼吸にあわせて集まり、ほどける',
-                    child: CustomPaint(
-                      painter: _DotsPainter(
-                        RelaxField.instance.at(t, hold: hold, focus: focus),
-                        small: false,
-                        width: 390,
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 130,
-                  bottom: 170,
-                  child: Semantics(
-                    label: '指をあてると、光が集まります',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onPanDown: (d) =>
-                          onHoldStart?.call(toField(d.localPosition)),
-                      onPanUpdate: (d) =>
-                          onHoldMove?.call(toField(d.localPosition)),
-                      onPanEnd: (_) => onHoldEnd?.call(),
-                      onPanCancel: () => onHoldEnd?.call(),
-                    ),
-                  ),
-                ),
-                if (counting)
+    return MvLookScope(
+      look: k,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Touch area in prototype coordinates: 130 from the top, 170 from
+          // the bottom of 844.
+          Offset toField(Offset local) => Offset(
+            local.dx * 390 / box.maxWidth,
+            130 + local.dy * 544 / math.max(1, box.maxHeight - 300),
+          );
+          return MvText(
+            child: ColoredBox(
+              color: k.relaxBottom,
+              child: Stack(
+                children: [
                   Positioned(
                     left: 0,
                     right: 0,
-                    top: 300,
-                    child: IgnorePointer(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Column(
-                          children: [
-                            Text(
-                              'まもなくはじまります',
-                              style: DText.s15w600h22.tint(DColors.cFFC9D6EA),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '${3 - t.floor()}',
-                              style: mvNum(DText.s80w600h88)
-                                  .tint(DColors.cFFFFFFFF),
-                            ),
-                          ],
+                    bottom: 0,
+                    height: box.maxHeight * 0.42,
+                    child: ColoredBox(color: k.relaxLow),
+                  ),
+                  Positioned.fill(
+                    child: Semantics(
+                      label: '光の粒が、呼吸にあわせて集まり、ほどける',
+                      child: CustomPaint(
+                        painter: _DotsPainter(
+                          RelaxField.instance.at(t, hold: hold, focus: focus),
+                          small: false,
+                          look: k,
+                          width: 390,
                         ),
                       ),
                     ),
                   ),
-                Positioned.fill(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 70, 24, 40),
-                    child: Column(
-                      children: [
-                        Text(
-                          'リラックスの時間',
-                          style: DText.s13w600h18.tint(DColors.cFFC9D6EA),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          mvClock(Duration(seconds: rem)),
-                          style: mvNum(DText.s17w600h22)
-                              .tint(DColors.cFFFFFFFF),
-                        ),
-                        const Spacer(),
-                        Semantics(
-                          liveRegion: true,
-                          child: Opacity(
-                            opacity: RelaxField.cueOpacity(t),
-                            child: Text(
-                              RelaxField.cue(t),
-                              style: DText.s24w600h32.tint(DColors.cFFFFFFFF),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 36),
-                        MvButton(
-                          'おわる',
-                          height: 44,
-                          padding: const EdgeInsets.symmetric(horizontal: 28),
-                          foreground: DColors.cFFC9D6EA,
-                          border: DColors.cFF8FA9CF,
-                          style: DText.s15w500,
-                          onTap: onEnd,
-                        ),
-                      ],
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 130,
+                    bottom: 170,
+                    child: Semantics(
+                      label: '指をあてると、光が集まります',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanDown: (d) =>
+                            onHoldStart?.call(toField(d.localPosition)),
+                        onPanUpdate: (d) =>
+                            onHoldMove?.call(toField(d.localPosition)),
+                        onPanEnd: (_) => onHoldEnd?.call(),
+                        onPanCancel: () => onHoldEnd?.call(),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  if (counting)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 300,
+                      child: IgnorePointer(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Column(
+                            children: [
+                              Text(
+                                'まもなくはじまります',
+                                style: DText.s15w600h22.tint(k.cool),
+                              ),
+                              SizedBox(height: 6),
+                              Text(
+                                '${3 - t.floor()}',
+                                style: mvNum(DText.s80w600h88)
+                                    .tint(DColors.cFFFFFFFF),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(24, 70, 24, 40),
+                      child: Column(
+                        children: [
+                          Text(
+                            'リラックスの時間',
+                            style: DText.s13w600h18.tint(k.cool),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            mvClock(Duration(seconds: rem)),
+                            style: mvNum(DText.s17w600h22)
+                                .tint(DColors.cFFFFFFFF),
+                          ),
+                          Spacer(),
+                          Semantics(
+                            liveRegion: true,
+                            child: Opacity(
+                              opacity: RelaxField.cueOpacity(t),
+                              child: Text(
+                                RelaxField.cue(t),
+                                style: DText.s24w600h32.tint(DColors.cFFFFFFFF),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 36),
+                          MvButton(
+                            'おわる',
+                            height: 44,
+                            padding: EdgeInsets.symmetric(horizontal: 28),
+                            foreground: k.cool,
+                            border: k.relaxBorder,
+                            style: DText.s15w500,
+                            onTap: onEnd,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
 
 /// Runs a session: time, breath, finger hold; ends by itself.
 class RelaxSessionFlow extends StatefulWidget {
-  const RelaxSessionFlow({super.key, required this.minutes, this.onEnd});
+  const RelaxSessionFlow({
+    super.key,
+    required this.minutes,
+    this.onEnd,
+    this.female = false,
+  });
+
+  /// Female look (F* design screens).
+  final bool female;
   final int minutes;
 
   /// Called when the time is up or おわる is tapped.
@@ -577,19 +612,22 @@ class _RelaxSessionFlowState extends State<RelaxSessionFlow>
   }
 
   @override
-  Widget build(BuildContext context) => RelaxSessionView(
-    minutes: widget.minutes,
-    time: _t,
-    hold: _k,
-    focus: _focus,
-    onEnd: _done ? null : _end,
-    onHoldStart: (o) => setState(() {
-      _held = true;
-      _focus = o;
-    }),
-    onHoldMove: (o) => setState(() => _focus = o),
-    onHoldEnd: () => setState(() => _held = false),
-  );
+  Widget build(BuildContext context) {
+    return RelaxSessionView(
+      female: widget.female,
+      minutes: widget.minutes,
+      time: _t,
+      hold: _k,
+      focus: _focus,
+      onEnd: _done ? null : _end,
+      onHoldStart: (o) => setState(() {
+        _held = true;
+        _focus = o;
+      }),
+      onHoldMove: (o) => setState(() => _focus = o),
+      onHoldEnd: () => setState(() => _held = false),
+    );
+  }
 }
 
 /// One before / after value of RelaxResult.
@@ -627,7 +665,11 @@ class RelaxResultView extends StatelessWidget {
     required this.data,
     this.onClose,
     this.onAgain,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final RelaxResultData data;
 
   /// とじる (design: Sport).
@@ -636,13 +678,10 @@ class RelaxResultView extends StatelessWidget {
   /// もう一度 (design: RelaxStart).
   final VoidCallback? onAgain;
 
-  Widget _bar(String label, double f, Color c) => Row(
+  Widget _bar(MvLook k, String label, double f, Color c) => Row(
     children: [
-      SizedBox(
-        width: 44,
-        child: Text(label, style: DText.s12w400.tint(DColors.cFF6E6E73)),
-      ),
-      const SizedBox(width: 10),
+      SizedBox(width: 44, child: Text(label, style: DText.s12w400.tint(k.dim))),
+      SizedBox(width: 10),
       Expanded(
         child: Container(
           height: 8,
@@ -665,9 +704,9 @@ class RelaxResultView extends StatelessWidget {
     ],
   );
 
-  Widget _card(RelaxChange c, Color dot) {
+  Widget _card(MvLook k, RelaxChange c, Color dot) {
     final diff = c.to - c.from;
-    final num = DText.s30w600h34.numeric.css.tint(DColors.cFF0A0A0C);
+    final num = DText.s30w600h34.numeric.css.tint(k.ink);
     final line = num.fontSize! * num.height!;
     TextStyle unit(TextStyle s) => s.copyWith(
       height: line / s.fontSize!,
@@ -675,7 +714,7 @@ class RelaxResultView extends StatelessWidget {
       leadingDistribution: TextLeadingDistribution.even,
     );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
         color: DColors.cFFFFFFFF,
         borderRadius: BorderRadius.circular(DRadius.r20),
@@ -687,12 +726,12 @@ class RelaxResultView extends StatelessWidget {
             children: [
               Expanded(child: MvDotLabel(c.label, color: dot)),
               Text(
-                '${diff.abs()} ${diff < 0 ? '下がりました' : '上がりました'}',
-                style: DText.s13w600.tint(DColors.cFF2F4E80),
+                '${diff.abs()} ${diff < 0 ? k.say('下がりました', '下がったよ') : k.say('上がりました', '上がったよ')}',
+                style: DText.s13w600.tint(k.accent),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text.rich(
             TextSpan(
               children: [
@@ -701,7 +740,7 @@ class RelaxResultView extends StatelessWidget {
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       '→',
                       style: unit(DText.s18w600h34).tint(DColors.cFFA1A1A6),
@@ -713,11 +752,8 @@ class RelaxResultView extends StatelessWidget {
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Text(
-                      c.unit,
-                      style: unit(DText.s13w600).tint(DColors.cFF6E6E73),
-                    ),
+                    padding: EdgeInsets.only(left: 4),
+                    child: Text(c.unit, style: unit(DText.s13w600).tint(k.dim)),
                   ),
                 ),
               ],
@@ -725,53 +761,59 @@ class RelaxResultView extends StatelessWidget {
             maxLines: 1,
             style: num,
           ),
-          const SizedBox(height: 12),
-          _bar('はじめ', c.from / c.scale, DColors.cFFC7C7CC),
-          const SizedBox(height: 6),
-          _bar('おわり', c.to / c.scale, DColors.cFF42679F),
+          SizedBox(height: 12),
+          _bar(k, 'はじめ', c.from / c.scale, DColors.cFFC7C7CC),
+          SizedBox(height: 6),
+          _bar(k, 'おわり', c.to / c.scale, k.relaxBar),
         ],
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 62, 24, 30),
-    children: [
-      const SizedBox(height: 24),
-      Text(
-        'リラックスの時間 ・ ${data.minutes} 分',
-        style: DText.s13w600h18.tint(DColors.cFF6E6E73),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 62, 24, 30),
+        children: [
+          SizedBox(height: 24),
+          Text(
+            'リラックスの時間 ・ ${data.minutes} 分',
+            style: DText.s13w600h18.tint(k.dim),
+          ),
+          SizedBox(height: 10),
+          Semantics(
+            header: true,
+            child: Text(
+              k.say('おつかれさまでした', 'おつかれさま'),
+              style: DText.s28w700h36.tint(k.ink),
+            ),
+          ),
+          SizedBox(height: 10),
+          Text(data.line, style: DText.s15w400h23.tint(k.dim)),
+          SizedBox(height: 14),
+          _card(k, data.heart, DColors.cFFE5484D),
+          SizedBox(height: 14),
+          _card(k, data.hrv, DColors.cFF7A5AE0),
+          SizedBox(height: 14),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              '数値は目安です。HRV が高いほど、からだがゆったりしている傾向があります。',
+              style: DText.s12w400h18.tint(k.dim),
+            ),
+          ),
+          SizedBox(height: 14),
+          Expanded(child: SizedBox()),
+          SizedBox(height: 14),
+          MvPrimaryButton('とじる', onTap: onClose),
+          SizedBox(height: 6),
+          MvTextButton('もう一度', onTap: onAgain),
+        ],
       ),
-      const SizedBox(height: 10),
-      Semantics(
-        header: true,
-        child: Text(
-          'おつかれさまでした',
-          style: DText.s28w700h36.tint(DColors.cFF0A0A0C),
-        ),
-      ),
-      const SizedBox(height: 10),
-      Text(data.line, style: DText.s15w400h23.tint(DColors.cFF6E6E73)),
-      const SizedBox(height: 14),
-      _card(data.heart, DColors.cFFE5484D),
-      const SizedBox(height: 14),
-      _card(data.hrv, DColors.cFF7A5AE0),
-      const SizedBox(height: 14),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Text(
-          '数値は目安です。HRV が高いほど、からだがゆったりしている傾向があります。',
-          style: DText.s12w400h18.tint(DColors.cFF6E6E73),
-        ),
-      ),
-      const SizedBox(height: 14),
-      const Expanded(child: SizedBox()),
-      const SizedBox(height: 14),
-      MvPrimaryButton('とじる', onTap: onClose),
-      const SizedBox(height: 6),
-      MvTextButton('もう一度', onTap: onAgain),
-    ],
-  );
+    );
+  }
 }

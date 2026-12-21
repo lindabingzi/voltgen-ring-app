@@ -43,8 +43,6 @@ class IwPhase {
   late final Duration left;
 }
 
-const _green = DColors.cFF198046;
-
 TextStyle get _setStyle => DText.s15w600.numeric.copyWith(letterSpacing: 0.9);
 
 Widget _setCounter(String text, Color color) => SizedBox(
@@ -58,40 +56,43 @@ class _PlanBars extends StatelessWidget {
   final int sets;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: 64,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          for (var i = 0; i < sets * 2; i++) ...[
-            if (i > 0) SizedBox(width: i.isEven ? 10 : 4),
-            Expanded(
-              child: Container(
-                height: i.isEven ? 64 : 28,
-                decoration: BoxDecoration(
-                  color: i.isEven ? _green : DColors.cFFFFFFFF,
-                  borderRadius: BorderRadius.circular(DRadius.r8),
-                  border: i.isEven
-                      ? null
-                      : Border.all(color: DColors.cFFE3E3E8, width: 1),
+  Widget build(BuildContext context) {
+    final k = MvLook.of(context);
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 64,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (var i = 0; i < sets * 2; i++) ...[
+              if (i > 0) SizedBox(width: i.isEven ? 10 : 4),
+              Expanded(
+                child: Container(
+                  height: i.isEven ? 64 : 28,
+                  decoration: BoxDecoration(
+                    color: i.isEven ? k.fast : k.slowFill,
+                    borderRadius: BorderRadius.circular(DRadius.r8),
+                    border: i.isEven
+                        ? null
+                        : k.slowBorder == null
+                        ? null
+                        : Border.all(color: k.slowBorder!, width: 1),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-Widget _legend(Widget mark, String text) => Row(
+Widget _legend(MvLook k, Widget mark, String text) => Row(
   children: [
     SizedBox(width: 24, child: Center(child: mark)),
-    const SizedBox(width: 12),
-    Expanded(
-      child: Text(text, style: DText.s15w400h22.tint(DColors.cFF0A0A0C)),
-    ),
+    SizedBox(width: 12),
+    Expanded(child: Text(text, style: DText.s15w400h22.tint(k.ink))),
   ],
 );
 
@@ -109,19 +110,19 @@ const _caution =
     '心臓や肺、関節に不安のある方、通院中の方は、はじめる前に医師にご相談ください。'
     '胸の痛みや強い息切れ、めまいを感じたら、すぐに中止してください。';
 
-Widget _heading(String caption, String title, String body) => Padding(
-  padding: const EdgeInsets.only(top: 20),
+Widget _heading(MvLook k, String caption, String title, String body) => Padding(
+  padding: EdgeInsets.only(top: 20),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(caption, style: DText.s13w600h18.tint(DColors.cFF6E6E73)),
-      const SizedBox(height: 10),
+      Text(caption, style: DText.s13w600h18.tint(k.dim)),
+      SizedBox(height: 10),
       Semantics(
         header: true,
-        child: Text(title, style: DText.s28w700h36.tint(DColors.cFF0A0A0C)),
+        child: Text(title, style: DText.s28w700h36.tint(k.ink)),
       ),
-      const SizedBox(height: 10),
-      Text(body, style: DText.s15w400h23.tint(DColors.cFF6E6E73)),
+      SizedBox(height: 10),
+      Text(body, style: DText.s15w400h23.tint(k.dim)),
     ],
   ),
 );
@@ -129,7 +130,7 @@ Widget _heading(String caption, String title, String body) => Padding(
 /// The back / close circle, nudged 8 left as in the prototype.
 Widget _corner(VoidCallback? onTap, {bool close = false}) =>
     Transform.translate(
-      offset: const Offset(-8, 0),
+      offset: Offset(-8, 0),
       child: SizedBox(
         height: 44,
         child: Align(
@@ -151,7 +152,11 @@ class IwIntroView extends StatelessWidget {
     this.onBack,
     this.onCheck,
     this.onStart,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
   final VoidCallback? onBack;
 
@@ -162,78 +167,80 @@ class IwIntroView extends StatelessWidget {
   final VoidCallback? onStart;
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 56, 24, 34),
-    children: [
-      _corner(onBack),
-      _heading(
-        'メリハリウォーク ・ ${plan.totalMinutes} 分',
-        '早歩きと、ゆっくり歩きを\n${plan.phaseMinutes} 分ずつ。',
-        'これを ${plan.sets} 回繰り返します。',
-      ),
-      const SizedBox(height: 36),
-      _PlanBars(sets: plan.sets),
-      const SizedBox(height: 32),
-      _legend(_square(_green), '早歩き ・ 緑の画面'),
-      const SizedBox(height: 14),
-      _legend(
-        _square(DColors.cFFFFFFFF, border: DColors.cFFD1D1D6),
-        'ゆっくり ・ 白い画面',
-      ),
-      const SizedBox(height: 14),
-      _legend(
-        const MvIcon(MvIcons.vibrate, size: 22, color: DColors.cFF0A0A0C),
-        '切り替えは、スマホの振動でお知らせ',
-      ),
-      const Expanded(child: SizedBox(height: 24)),
-      MvTap(
-        onTap: onCheck,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 16, 18, 16),
-          decoration: BoxDecoration(
-            color: DColors.cFFFFFFFF,
-            borderRadius: BorderRadius.circular(DRadius.r20),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 56, 24, 34),
+        children: [
+          _corner(onBack),
+          _heading(
+            k,
+            'メリハリウォーク ・ ${plan.totalMinutes} 分',
+            '早歩きと、ゆっくり歩きを\n${plan.phaseMinutes} 分ずつ。',
+            k.say('これを ${plan.sets} 回繰り返します。', 'これを ${plan.sets} 回くり返すよ。'),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'あなたの心拍数の目安',
-                      style: DText.s13w600h18.tint(DColors.cFF6E6E73),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '早歩き ${plan.fastTarget} 以上 ・ ゆっくり ${plan.slowTarget} 以下',
-                      style: DText.s15w600h21.tint(DColors.cFF0A0A0C),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '体力チェックで測り直せます',
-                      style: DText.s13w400h18.tint(DColors.cFF6E6E73),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              const VIconView(
-                VIcon.chevron,
-                size: 16,
-                color: DColors.cFFC7C7CC,
-              ),
-            ],
+          SizedBox(height: 36),
+          _PlanBars(sets: plan.sets),
+          SizedBox(height: 32),
+          _legend(k, _square(k.fast), k.say('早歩き ・ 緑の画面', '早歩き ・ 濃いピンクの画面')),
+          SizedBox(height: 14),
+          _legend(
+            k,
+            _square(k.slowFill, border: k.slowSwatchBorder),
+            k.say('ゆっくり ・ 白い画面', 'ゆっくり ・ うすいピンクの画面'),
           ),
-        ),
+          SizedBox(height: 14),
+          _legend(
+            k,
+            MvIcon(MvIcons.vibrate, size: 22, color: k.ink),
+            k.say('切り替えは、スマホの振動でお知らせ', '切り替えは、スマホの振動でお知らせするね'),
+          ),
+          Expanded(child: SizedBox(height: 24)),
+          MvTap(
+            onTap: onCheck,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(20, 16, 18, 16),
+              decoration: BoxDecoration(
+                color: DColors.cFFFFFFFF,
+                borderRadius: BorderRadius.circular(DRadius.r20),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('あなたの心拍数の目安', style: DText.s13w600h18.tint(k.dim)),
+                        SizedBox(height: 3),
+                        Text(
+                          '早歩き ${plan.fastTarget} 以上 ・ ゆっくり ${plan.slowTarget} 以下',
+                          style: DText.s15w600h21.tint(k.ink),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          k.say('体力チェックで測り直せます', '体力チェックで決め直せるよ'),
+                          style: DText.s13w400h18.tint(k.dim),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 14),
+                  VIconView(VIcon.chevron, size: 16, color: k.chevron),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 14),
+          Text(_caution, style: DText.s12w400h18.tint(k.dim)),
+          SizedBox(height: 18),
+          MvPrimaryButton('はじめる', onTap: onStart),
+        ],
       ),
-      const SizedBox(height: 14),
-      Text(_caution, style: DText.s12w400h18.tint(DColors.cFF6E6E73)),
-      const SizedBox(height: 18),
-      MvPrimaryButton('はじめる', onTap: onStart),
-    ],
-  );
+    );
+  }
 }
 
 /// 3, 2, 1 before the walk (design: IwCountdown).
@@ -243,7 +250,11 @@ class IwCountdownView extends StatelessWidget {
     required this.count,
     this.onStop,
     this.onSkip,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final int count;
 
   /// やめる (design: Sport).
@@ -253,40 +264,43 @@ class IwCountdownView extends StatelessWidget {
   final VoidCallback? onSkip;
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFFFFFFF,
-    padding: const EdgeInsets.fromLTRB(24, 62, 24, 34),
-    children: [
-      const SizedBox(height: 4),
-      Expanded(
-        child: MvTap(
-          onTap: onSkip,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '$count',
-                style: DText.s168w600h168.numeric.tint(DColors.cFF0A0A0C),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: DColors.cFFFFFFFF,
+        padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
+        children: [
+          SizedBox(height: 4),
+          Expanded(
+            child: MvTap(
+              onTap: onSkip,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('$count', style: DText.s168w600h168.numeric.tint(k.ink)),
+                  SizedBox(height: 28),
+                  Text(
+                    k.say('早歩きから始まります', '早歩きから始まるよ'),
+                    textAlign: TextAlign.center,
+                    style: DText.s20w600h28.tint(k.ink),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    k.say('切り替えは、スマホの振動でお知らせします', '切り替えは、スマホの振動でお知らせするね'),
+                    textAlign: TextAlign.center,
+                    style: DText.s14w400h21.tint(k.dim),
+                  ),
+                ],
               ),
-              const SizedBox(height: 28),
-              Text(
-                '早歩きから始まります',
-                textAlign: TextAlign.center,
-                style: DText.s20w600h28.tint(DColors.cFF0A0A0C),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '切り替えは、スマホの振動でお知らせします',
-                textAlign: TextAlign.center,
-                style: DText.s14w400h21.tint(DColors.cFF6E6E73),
-              ),
-            ],
+            ),
           ),
-        ),
+          MvTextButton('やめる', height: 56, style: DText.s16w500, onTap: onStop),
+        ],
       ),
-      MvTextButton('やめる', height: 56, style: DText.s16w500, onTap: onStop),
-    ],
-  );
+    );
+  }
 }
 
 /// Walking: green fast screen or white slow screen (design: IwFast, IwSlow).
@@ -297,7 +311,11 @@ class IwWalkView extends StatelessWidget {
     required this.elapsed,
     required this.heartRate,
     this.onPause,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
   final Duration elapsed;
   final int heartRate;
@@ -305,62 +323,66 @@ class IwWalkView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
     final p = IwPhase(plan, elapsed);
-    final fg = p.fast ? DColors.cFFFFFFFF : DColors.cFF0A0A0C;
-    return MvPage(
-      color: p.fast ? _green : DColors.cFFFFFFFF,
-      padding: const EdgeInsets.fromLTRB(24, 62, 24, 34),
-      children: [
-        _setCounter(
-          '${p.set} / ${plan.sets}',
-          p.fast ? DColors.cFFFFFFFF : DColors.cFF6E6E73,
-        ),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  p.fast ? '早歩き' : 'ゆっくり',
-                  style: mvEm(DText.s64w700h76, 0.02).tint(fg),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(mvClock(p.left), style: DText.s48w600h56.numeric.tint(fg)),
-              const SizedBox(height: 48),
-              Semantics(
-                label: '心拍 $heartRate',
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MvIcon(
-                      MvIcons.heartFilled,
-                      size: 34,
-                      color: p.fast ? DColors.cFFFFFFFF : DColors.cFFE5484D,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '$heartRate',
-                      style: DText.s44w600h52.numeric.tint(fg),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    final fg = p.fast ? DColors.cFFFFFFFF : k.ink;
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: p.fast ? k.fast : k.slowBg,
+        padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
+        children: [
+          _setCounter(
+            '${p.set} / ${plan.sets}',
+            p.fast ? DColors.cFFFFFFFF : k.dim,
           ),
-        ),
-        MvButton(
-          '一時停止',
-          height: 56,
-          icon: MvIcons.pause,
-          foreground: fg,
-          border: p.fast ? DColors.cBFFFFFFF : DColors.cFFD1D1D6,
-          borderWidth: p.fast ? 1.5 : 1,
-          onTap: onPause,
-        ),
-      ],
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    p.fast ? '早歩き' : 'ゆっくり',
+                    style: mvEm(DText.s64w700h76, 0.02).tint(fg),
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text(mvClock(p.left), style: DText.s48w600h56.numeric.tint(fg)),
+                SizedBox(height: 48),
+                Semantics(
+                  label: '心拍 $heartRate',
+                  excludeSemantics: true,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MvIcon(
+                        MvIcons.heartFilled,
+                        size: 34,
+                        color: p.fast ? DColors.cFFFFFFFF : k.slowHeart,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        '$heartRate',
+                        style: DText.s44w600h52.numeric.tint(fg),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          MvButton(
+            '一時停止',
+            height: 56,
+            icon: MvIcons.pause,
+            foreground: fg,
+            border: p.fast ? DColors.cBFFFFFFF : k.slowButtonBorder,
+            borderWidth: p.fast ? 1.5 : k.slowButtonWidth,
+            onTap: onPause,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -373,7 +395,11 @@ class IwPauseView extends StatelessWidget {
     required this.elapsed,
     this.onResume,
     this.onEnd,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
   final Duration elapsed;
   final VoidCallback? onResume;
@@ -382,56 +408,61 @@ class IwPauseView extends StatelessWidget {
   final VoidCallback? onEnd;
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 62, 24, 34),
-    children: [
-      _setCounter(
-        '${IwPhase(plan, elapsed).set} / ${plan.sets}',
-        DColors.cFF6E6E73,
-      ),
-      Expanded(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '一時停止中',
-              style: mvEm(DText.s32w700h44, 0.02).tint(DColors.cFF0A0A0C),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
+        children: [
+          _setCounter('${IwPhase(plan, elapsed).set} / ${plan.sets}', k.dim),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  mvClock(elapsed),
-                  style: DText.s17w600.numeric.tint(DColors.cFF0A0A0C),
+                Text('一時停止中', style: mvEm(DText.s32w700h44, 0.02).tint(k.ink)),
+                SizedBox(height: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      mvClock(elapsed),
+                      style: DText.s17w600.numeric.tint(k.ink),
+                    ),
+                    SizedBox(width: 6),
+                    Text('経過', style: DText.s17w400h26.tint(k.dim)),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                Text('経過', style: DText.s17w400h26.tint(DColors.cFF6E6E73)),
               ],
             ),
-          ],
-        ),
+          ),
+          MvButton(
+            '再開する',
+            height: 56,
+            background: k.primary,
+            foreground: DColors.cFFFFFFFF,
+            onTap: onResume,
+          ),
+          SizedBox(height: 10),
+          MvButton(
+            '終了する',
+            height: 56,
+            background: DColors.cFFFFFFFF,
+            onTap: onEnd,
+          ),
+          SizedBox(height: 12),
+          Text(
+            k.say('終了すると、ここまでを記録します。', '終了すると、ここまでを記録するよ。'),
+            textAlign: TextAlign.center,
+            style: DText.s12w400h18.tint(k.dim),
+          ),
+        ],
       ),
-      MvButton(
-        '再開する',
-        height: 56,
-        background: DColors.cFF0A0A0C,
-        foreground: DColors.cFFFFFFFF,
-        onTap: onResume,
-      ),
-      const SizedBox(height: 10),
-      MvButton('終了する', height: 56, background: DColors.cFFFFFFFF, onTap: onEnd),
-      const SizedBox(height: 12),
-      Text(
-        '終了すると、ここまでを記録します。',
-        textAlign: TextAlign.center,
-        style: DText.s12w400h18.tint(DColors.cFF6E6E73),
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// A finished メリハリウォーク (design: IwSummary).
@@ -461,55 +492,67 @@ class IwSummaryData {
 }
 
 class IwSummaryView extends StatelessWidget {
-  const IwSummaryView({super.key, required this.data, this.onClose});
+  const IwSummaryView({
+    super.key,
+    required this.data,
+    this.onClose,
+    this.female = false,
+  });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwSummaryData data;
 
   /// 戻る and 閉じる (design: Sport).
   final VoidCallback? onClose;
 
-  Widget _stat(String value, String unit, String label, {bool first = false}) =>
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          decoration: first
-              ? null
-              : const BoxDecoration(
-                  border: Border(
-                    left: BorderSide(color: DColors.cFFE8E8ED, width: 0.5),
-                  ),
-                ),
-          child: Column(
-            children: [
-              NumberWithUnits(
-                [value, unit],
-                style: DText.s22w600h26.tint(DColors.cFF0A0A0C),
-                unitStyle: DText.s12w500h22.tint(DColors.cFF8E8E93),
-                unitPadding: const EdgeInsets.only(left: 2),
-              ),
-              const SizedBox(height: 4),
-              Text(label, style: DText.s12w400h16.tint(DColors.cFF6E6E73)),
-            ],
+  Widget _stat(
+    MvLook k,
+    String value,
+    String unit,
+    String label, {
+    bool first = false,
+  }) => Expanded(
+    child: Container(
+      padding: EdgeInsets.symmetric(vertical: 2),
+      decoration: first
+          ? null
+          : BoxDecoration(
+              border: Border(left: BorderSide(color: k.line, width: 0.5)),
+            ),
+      child: Column(
+        children: [
+          NumberWithUnits(
+            [value, unit],
+            style: DText.s22w600h26.tint(k.ink),
+            unitStyle: DText.s12w500h22.tint(k.unit),
+            unitPadding: EdgeInsets.only(left: 2),
           ),
-        ),
-      );
-
-  Widget _card({required Widget head, required Widget chart}) => Container(
-    padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-    decoration: BoxDecoration(
-      color: DColors.cFFFFFFFF,
-      borderRadius: BorderRadius.circular(DRadius.r24),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(height: 18, child: head),
-        const SizedBox(height: 14),
-        chart,
-      ],
+          SizedBox(height: 4),
+          Text(label, style: DText.s12w400h16.tint(k.dim)),
+        ],
+      ),
     ),
   );
 
-  Widget _key(Color c, String label) => Row(
+  Widget _card(MvLook k, {required Widget head, required Widget chart}) =>
+      Container(
+        padding: EdgeInsets.fromLTRB(20, 18, 20, 16),
+        decoration: BoxDecoration(
+          color: DColors.cFFFFFFFF,
+          borderRadius: BorderRadius.circular(DRadius.r24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: 18, child: head),
+            SizedBox(height: 14),
+            chart,
+          ],
+        ),
+      );
+
+  Widget _key(MvLook k, Color c, String label) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Container(
@@ -520,111 +563,111 @@ class IwSummaryView extends StatelessWidget {
           borderRadius: BorderRadius.circular(DRadius.r3),
         ),
       ),
-      const SizedBox(width: 5),
-      Text(label, style: DText.s12w400.tint(DColors.cFF6E6E73)),
+      SizedBox(width: 5),
+      Text(label, style: DText.s12w400.tint(k.dim)),
     ],
   );
 
   @override
   Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
     final d = data;
-    return MvPage(
-      color: DColors.cFFF5F5F7,
-      padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
-      children: [
-        SizedBox(
-          height: 44,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: MvRoundButton(onTap: onClose),
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(16, 56, 16, 24),
+        children: [
+          SizedBox(
+            height: 44,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: MvRoundButton(onTap: onClose),
+            ),
           ),
-        ),
-        const SizedBox(height: 24),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(d.start, style: DText.s13w500h18.tint(DColors.cFF6E6E73)),
-              const SizedBox(height: 6),
-              Semantics(
-                header: true,
-                child: Text(
-                  'おつかれさまでした',
-                  style: mvEm(DText.s28w700h36, 0.01).tint(DColors.cFF0A0A0C),
+          SizedBox(height: 24),
+          Padding(
+            padding: EdgeInsets.fromLTRB(4, 0, 4, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(d.start, style: DText.s13w500h18.tint(k.dim)),
+                SizedBox(height: 6),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    k.say('おつかれさまでした', 'おつかれさま'),
+                    style: mvEm(DText.s28w700h36, 0.01).tint(k.ink),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(d.line, style: DText.s15w400h23.tint(DColors.cFF6E6E73)),
-            ],
+                SizedBox(height: 6),
+                Text(d.line, style: DText.s15w400h23.tint(k.dim)),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
-          decoration: BoxDecoration(
-            color: DColors.cFFFFFFFF,
-            borderRadius: BorderRadius.circular(DRadius.r24),
+          SizedBox(height: 12),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+            decoration: BoxDecoration(
+              color: DColors.cFFFFFFFF,
+              borderRadius: BorderRadius.circular(DRadius.r24),
+            ),
+            child: Row(
+              children: [
+                _stat(k, '${d.minutes}', '分', '時間', first: true),
+                _stat(k, d.km, 'km', '距離'),
+                _stat(k, '${d.kcal}', 'kcal', '消費カロリー'),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              _stat('${d.minutes}', '分', '時間', first: true),
-              _stat(d.km, 'km', '距離'),
-              _stat('${d.kcal}', 'kcal', '消費カロリー'),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _card(
-          head: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '心拍数',
-                  style: DText.s13w600h18.tint(DColors.cFF6E6E73),
+          SizedBox(height: 12),
+          _card(
+            k,
+            head: Row(
+              children: [
+                Expanded(
+                  child: Text('心拍数', style: DText.s13w600h18.tint(k.dim)),
                 ),
-              ),
-              Text('平均', style: DText.s13w400h18.tint(DColors.cFF6E6E73)),
-              const SizedBox(width: 3),
-              Text(
-                '${d.avgHr}',
-                style: mvNum(DText.s15w600).tint(DColors.cFF0A0A0C),
-              ),
-              const SizedBox(width: 3),
-              Text('bpm', style: DText.s13w400h18.tint(DColors.cFF6E6E73)),
-            ],
+                Text('平均', style: DText.s13w400h18.tint(k.dim)),
+                SizedBox(width: 3),
+                Text('${d.avgHr}', style: mvNum(DText.s15w600).tint(k.ink)),
+                SizedBox(width: 3),
+                Text('bpm', style: DText.s13w400h18.tint(k.dim)),
+              ],
+            ),
+            chart: MvIntervalHeartChart(
+              samples: d.heart,
+              sets: d.plan.sets,
+              fastTarget: d.plan.fastTarget,
+              slowTarget: d.plan.slowTarget,
+            ),
           ),
-          chart: MvIntervalHeartChart(
-            samples: d.heart,
-            sets: d.plan.sets,
-            fastTarget: d.plan.fastTarget,
-            slowTarget: d.plan.slowTarget,
-          ),
-        ),
-        const SizedBox(height: 12),
-        _card(
-          head: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '消費カロリー（推定）',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DText.s13w600h18.tint(DColors.cFF6E6E73),
+          SizedBox(height: 12),
+          _card(
+            k,
+            head: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '消費カロリー（推定）',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DText.s13w600h18.tint(k.dim),
+                  ),
                 ),
-              ),
-              _key(_green, '早歩き'),
-              const SizedBox(width: 12),
-              _key(DColors.cFFDADAE0, 'ゆっくり'),
-            ],
+                _key(k, k.fast, '早歩き'),
+                SizedBox(width: 12),
+                _key(k, k.slowBar, 'ゆっくり'),
+              ],
+            ),
+            chart: MvKcalBars(kcal: d.phaseKcal),
           ),
-          chart: MvKcalBars(kcal: d.phaseKcal),
-        ),
-        const SizedBox(height: 12),
-        const Expanded(child: SizedBox(height: 8)),
-        const SizedBox(height: 12),
-        MvPrimaryButton('閉じる', onTap: onClose),
-      ],
+          SizedBox(height: 12),
+          Expanded(child: SizedBox(height: 8)),
+          SizedBox(height: 12),
+          MvPrimaryButton('閉じる', onTap: onClose),
+        ],
+      ),
     );
   }
 }
@@ -637,47 +680,64 @@ class IwCheckView extends StatelessWidget {
     this.onBack,
     this.onStart,
     this.onLater,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
   final VoidCallback? onBack, onStart, onLater;
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 56, 24, 30),
-    children: [
-      _corner(onBack),
-      _heading(
-        'はじめての方へ',
-        'まず ${plan.phaseMinutes} 分、\nいちばん速く歩きます',
-        '走らずに、できるだけ速く。\nそのときの心拍から、${plan.watcher}が目安を決めます。',
-      ),
-      Expanded(
-        child: Center(
-          child: Container(
-            width: 176,
-            height: 176,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: DColors.cFFFFFFFF,
-              borderRadius: BorderRadius.circular(DRadius.r88),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 56, 24, 30),
+        children: [
+          _corner(onBack),
+          _heading(
+            k,
+            'はじめての方へ',
+            k.say(
+              'まず ${plan.phaseMinutes} 分、\nいちばん速く歩きます',
+              'まず ${plan.phaseMinutes} 分、\nいちばん速く歩いてみよう',
             ),
-            child: NumberWithUnits(
-              ['${plan.phaseMinutes}', '分'],
-              style: DText.s72w600h76.tint(DColors.cFF0A0A0C),
-              unitStyle: DText.s20w600h28.tint(DColors.cFF0A0A0C),
-              unitPadding: const EdgeInsets.only(left: 4),
+            k.say(
+              '走らずに、できるだけ速く。\nそのときの心拍から、${plan.watcher}が目安を決めます。',
+              '走らずに、できるだけ速く。\nそのときの心拍から、${plan.watcher}が目安を決めるね。',
             ),
           ),
-        ),
+          Expanded(
+            child: Center(
+              child: Container(
+                width: 176,
+                height: 176,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: DColors.cFFFFFFFF,
+                  borderRadius: BorderRadius.circular(DRadius.r88),
+                ),
+                child: NumberWithUnits(
+                  ['${plan.phaseMinutes}', '分'],
+                  style: DText.s72w600h76.tint(k.ink),
+                  unitStyle: DText.s20w600h28.tint(k.ink),
+                  unitPadding: EdgeInsets.only(left: 4),
+                ),
+              ),
+            ),
+          ),
+          Text(_caution, style: DText.s12w400h18.tint(k.dim)),
+          SizedBox(height: 18),
+          MvPrimaryButton('はじめる', onTap: onStart),
+          SizedBox(height: 6),
+          MvTextButton('あとで', onTap: onLater),
+        ],
       ),
-      Text(_caution, style: DText.s12w400h18.tint(DColors.cFF6E6E73)),
-      const SizedBox(height: 18),
-      MvPrimaryButton('はじめる', onTap: onStart),
-      const SizedBox(height: 6),
-      MvTextButton('あとで', onTap: onLater),
-    ],
-  );
+    );
+  }
 }
 
 /// Walking as fast as one can for the check (design: IwCheckRun).
@@ -687,7 +747,11 @@ class IwCheckRunView extends StatelessWidget {
     required this.left,
     required this.heartRate,
     this.onStop,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
 
   /// Time left of the check.
   final Duration left;
@@ -697,57 +761,63 @@ class IwCheckRunView extends StatelessWidget {
   final VoidCallback? onStop;
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: _green,
-    padding: const EdgeInsets.fromLTRB(24, 62, 24, 34),
-    children: [
-      SizedBox(
-        height: 24,
-        child: Semantics(
-          label: '心拍 $heartRate',
-          excludeSemantics: true,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const MvIcon(MvIcons.heart, size: 18, color: DColors.cFFFFFFFF),
-              const SizedBox(width: 5),
-              Text(
-                '$heartRate',
-                style: mvNum(DText.s15w600).tint(DColors.cFFFFFFFF),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.fast,
+        padding: EdgeInsets.fromLTRB(24, 62, 24, 34),
+        children: [
+          SizedBox(
+            height: 24,
+            child: Semantics(
+              label: '心拍 $heartRate',
+              excludeSemantics: true,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  MvIcon(MvIcons.heart, size: 18, color: DColors.cFFFFFFFF),
+                  SizedBox(width: 5),
+                  Text(
+                    '$heartRate',
+                    style: mvNum(DText.s15w600).tint(DColors.cFFFFFFFF),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-      Expanded(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'できるだけ速く',
-                style: mvEm(DText.s44w700h56, 0.02).tint(DColors.cFFFFFFFF),
-              ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'できるだけ速く',
+                    style: mvEm(DText.s44w700h56, 0.02).tint(DColors.cFFFFFFFF),
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  mvClock(left),
+                  style: DText.s48w600h56.numeric.tint(DColors.cFFFFFFFF),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              mvClock(left),
-              style: DText.s48w600h56.numeric.tint(DColors.cFFFFFFFF),
-            ),
-          ],
-        ),
+          ),
+          MvButton(
+            k.say('中止する', 'やめる'),
+            height: 56,
+            foreground: DColors.cFFFFFFFF,
+            border: DColors.cBFFFFFFF,
+            borderWidth: 1.5,
+            onTap: onStop,
+          ),
+        ],
       ),
-      MvButton(
-        '中止する',
-        height: 56,
-        foreground: DColors.cFFFFFFFF,
-        border: DColors.cBFFFFFFF,
-        borderWidth: 1.5,
-        onTap: onStop,
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// The targets the check found (design: IwCheckDone).
@@ -758,71 +828,89 @@ class IwCheckDoneView extends StatelessWidget {
     this.onClose,
     this.onStartWalk,
     this.onLater,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
   final VoidCallback? onClose, onLater;
 
   /// メリハリウォークをはじめる (design: IwCountdown).
   final VoidCallback? onStartWalk;
 
-  Widget _target(String label, int bpm, String unit, {bool first = false}) =>
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          decoration: first
-              ? null
-              : const BoxDecoration(
-                  border: Border(
-                    left: BorderSide(color: DColors.cFFE8E8ED, width: 0.5),
-                  ),
-                ),
-          child: Column(
-            children: [
-              Text(label, style: DText.s13w600h18.tint(DColors.cFF6E6E73)),
-              const SizedBox(height: 6),
-              Text(
-                '$bpm',
-                style: DText.s44w600h48.numeric.tint(DColors.cFF0A0A0C),
-              ),
-              const SizedBox(height: 6),
-              Text(unit, style: DText.s13w400h18.tint(DColors.cFF6E6E73)),
-            ],
-          ),
-        ),
-      );
+  Widget _target(
+    MvLook k,
+    String label,
+    int bpm,
+    String unit, {
+    bool first = false,
+  }) => Expanded(
+    child: Container(
+      padding: EdgeInsets.symmetric(vertical: 4),
+      decoration: first
+          ? null
+          : BoxDecoration(
+              border: Border(left: BorderSide(color: k.line, width: 0.5)),
+            ),
+      child: Column(
+        children: [
+          Text(label, style: DText.s13w600h18.tint(k.dim)),
+          SizedBox(height: 6),
+          Text('$bpm', style: DText.s44w600h48.numeric.tint(k.ink)),
+          SizedBox(height: 6),
+          Text(unit, style: DText.s13w400h18.tint(k.dim)),
+        ],
+      ),
+    ),
+  );
 
   @override
-  Widget build(BuildContext context) => MvPage(
-    color: DColors.cFFF5F5F7,
-    padding: const EdgeInsets.fromLTRB(24, 56, 24, 30),
-    children: [
-      _corner(onClose, close: true),
-      _heading('体力チェック', 'あなたの目安が\n決まりました', '歩いたあと、記録の画面で\nこの目安に届いたかを確かめられます。'),
-      Expanded(
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
-            decoration: BoxDecoration(
-              color: DColors.cFFFFFFFF,
-              borderRadius: BorderRadius.circular(DRadius.r24),
+  Widget build(BuildContext context) {
+    final k = MvLook.pick(female);
+    return MvLookScope(
+      look: k,
+      child: MvPage(
+        color: k.bg,
+        padding: EdgeInsets.fromLTRB(24, 56, 24, 30),
+        children: [
+          _corner(onClose, close: true),
+          _heading(
+            k,
+            '体力チェック',
+            k.say('あなたの目安が\n決まりました', 'あなたの目安が\n決まったよ'),
+            k.say(
+              '歩いたあと、記録の画面で\nこの目安に届いたかを確かめられます。',
+              '歩いたあと、記録の画面で\nこの目安に届いたかを確かめられるよ。',
             ),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _target('早歩き', plan.fastTarget, 'bpm 以上', first: true),
-                  _target('ゆっくり', plan.slowTarget, 'bpm 以下'),
-                ],
+          ),
+          Expanded(
+            child: Center(
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+                decoration: BoxDecoration(
+                  color: DColors.cFFFFFFFF,
+                  borderRadius: BorderRadius.circular(DRadius.r24),
+                ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _target(k, '早歩き', plan.fastTarget, 'bpm 以上', first: true),
+                      _target(k, 'ゆっくり', plan.slowTarget, 'bpm 以下'),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+          MvPrimaryButton('メリハリウォークをはじめる', onTap: onStartWalk),
+          SizedBox(height: 6),
+          MvTextButton('あとで', onTap: onLater),
+        ],
       ),
-      MvPrimaryButton('メリハリウォークをはじめる', onTap: onStartWalk),
-      const SizedBox(height: 6),
-      MvTextButton('あとで', onTap: onLater),
-    ],
-  );
+    );
+  }
 }
 
 /// Countdown → fast / slow turns → pause / resume → finish.
@@ -834,7 +922,11 @@ class IntervalWalkFlow extends StatelessWidget {
     required this.heartRateAt,
     required this.onFinish,
     this.onStop,
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final IwPlan plan;
 
   /// Heart rate at a moment of the walk.
@@ -849,45 +941,50 @@ class IntervalWalkFlow extends StatelessWidget {
   static const countdown = Duration(seconds: 3);
 
   @override
-  Widget build(BuildContext context) => MvStopwatch(
-    builder: (context, w) {
-      final t = w.elapsed;
-      if (t < countdown) {
-        return IwCountdownView(
-          count: 3 - t.inSeconds,
-          onStop: onStop,
-          onSkip: () => w.jumpTo(countdown),
-        );
-      }
-      final walked = t - countdown;
-      if (walked >= plan.total) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (w.mounted && w.running) {
-            w.pause();
-            onFinish(plan.total);
-          }
-        });
-      }
-      final phase = IwPhase(plan, walked);
-      if (w.marker != (phase.set, phase.fast)) {
-        if (w.marker != null) HapticFeedback.vibrate();
-        w.marker = (phase.set, phase.fast);
-      }
-      return w.running
-          ? IwWalkView(
-              plan: plan,
-              elapsed: walked,
-              heartRate: heartRateAt(walked),
-              onPause: w.pause,
-            )
-          : IwPauseView(
-              plan: plan,
-              elapsed: walked,
-              onResume: w.start,
-              onEnd: () => onFinish(walked),
-            );
-    },
-  );
+  Widget build(BuildContext context) {
+    return MvStopwatch(
+      builder: (context, w) {
+        final t = w.elapsed;
+        if (t < countdown) {
+          return IwCountdownView(
+            female: female,
+            count: 3 - t.inSeconds,
+            onStop: onStop,
+            onSkip: () => w.jumpTo(countdown),
+          );
+        }
+        final walked = t - countdown;
+        if (walked >= plan.total) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (w.mounted && w.running) {
+              w.pause();
+              onFinish(plan.total);
+            }
+          });
+        }
+        final phase = IwPhase(plan, walked);
+        if (w.marker != (phase.set, phase.fast)) {
+          if (w.marker != null) HapticFeedback.vibrate();
+          w.marker = (phase.set, phase.fast);
+        }
+        return w.running
+            ? IwWalkView(
+                female: female,
+                plan: plan,
+                elapsed: walked,
+                heartRate: heartRateAt(walked),
+                onPause: w.pause,
+              )
+            : IwPauseView(
+                female: female,
+                plan: plan,
+                elapsed: walked,
+                onResume: w.start,
+                onEnd: () => onFinish(walked),
+              );
+      },
+    );
+  }
 }
 
 /// The 3-minute fitness check.
@@ -898,28 +995,35 @@ class FitnessCheckFlow extends StatelessWidget {
     required this.onDone,
     this.onStop,
     this.length = const Duration(minutes: 3),
+    this.female = false,
   });
+
+  /// Female look (F* design screens).
+  final bool female;
   final int Function(Duration elapsed) heartRateAt;
   final VoidCallback onDone;
   final VoidCallback? onStop;
   final Duration length;
 
   @override
-  Widget build(BuildContext context) => MvStopwatch(
-    builder: (context, w) {
-      if (w.elapsed >= length) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (w.mounted && w.running) {
-            w.pause();
-            onDone();
-          }
-        });
-      }
-      return IwCheckRunView(
-        left: Duration(seconds: length.inSeconds - w.elapsed.inSeconds),
-        heartRate: heartRateAt(w.elapsed),
-        onStop: onStop,
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    return MvStopwatch(
+      builder: (context, w) {
+        if (w.elapsed >= length) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (w.mounted && w.running) {
+              w.pause();
+              onDone();
+            }
+          });
+        }
+        return IwCheckRunView(
+          female: female,
+          left: Duration(seconds: length.inSeconds - w.elapsed.inSeconds),
+          heartRate: heartRateAt(w.elapsed),
+          onStop: onStop,
+        );
+      },
+    );
+  }
 }

@@ -78,4 +78,96 @@ final mvScreens = <String, PixelScreen>{
   'RelaxResult': PixelScreen(
     () => _host(const RelaxResultView(data: relaxResultFixture)),
   ),
+
+  'FSport': PixelScreen(
+    () => _host(const SportView(female: true, data: sportFixtureF)),
+  ),
+  'FSportList': PixelScreen(
+    () => _host(const SportListView(female: true, data: sportListFixture)),
+  ),
+  'FSportRec': PixelScreen(
+    () => _host(
+      const SportRecView(
+        female: true,
+        data: sportLiveFixture,
+        elapsed: sportElapsedFixture,
+      ),
+    ),
+  ),
+  'FSportRecPause': PixelScreen(
+    () => _host(
+      const SportRecPauseView(
+        female: true,
+        data: sportLiveFixture,
+        elapsed: sportElapsedFixture,
+      ),
+    ),
+  ),
+  'FSportRecDone': PixelScreen(
+    () => _host(const SportRecDoneView(female: true, data: sportDoneFixture)),
+  ),
+  'FIwIntro': PixelScreen(
+    () => _host(const IwIntroView(female: true, plan: iwPlanFixture)),
+  ),
+  'FIwCountdown': PixelScreen(
+    () => _host(const IwCountdownView(female: true, count: 3)),
+  ),
+  'FIwFast': PixelScreen(
+    () => _host(
+      const IwWalkView(
+        female: true,
+        plan: iwPlanFixture,
+        elapsed: iwFastElapsed,
+        heartRate: 119,
+      ),
+    ),
+  ),
+  'FIwSlow': PixelScreen(
+    () => _host(
+      const IwWalkView(
+        female: true,
+        plan: iwPlanFixture,
+        elapsed: iwSlowElapsed,
+        heartRate: 83,
+      ),
+    ),
+  ),
+  'FIwPause': PixelScreen(
+    () => _host(
+      const IwPauseView(
+        female: true,
+        plan: iwPlanFixture,
+        elapsed: iwPauseElapsed,
+      ),
+    ),
+  ),
+  'FIwSummary': PixelScreen(
+    () => _host(IwSummaryView(female: true, data: iwSummaryFixtureF)),
+  ),
+  'FIwCheck': PixelScreen(
+    () => _host(const IwCheckView(female: true, plan: iwPlanFixture)),
+  ),
+  'FIwCheckRun': PixelScreen(
+    () => _host(
+      const IwCheckRunView(
+        female: true,
+        left: Duration(minutes: 1, seconds: 24),
+        heartRate: 131,
+      ),
+    ),
+  ),
+  'FIwCheckDone': PixelScreen(
+    () => _host(const IwCheckDoneView(female: true, plan: iwPlanFixture)),
+  ),
+  'FRelaxStart': PixelScreen(
+    () => _host(const RelaxStartView(female: true, watcher: 'ルナ')),
+  ),
+  'FRelaxSession': PixelScreen(
+    () => _host(
+      const RelaxSessionView(female: true, minutes: 3, time: relaxSessionTime),
+    ),
+  ),
+  'FRelaxResult': PixelScreen(
+    () => _host(const RelaxResultView(female: true, data: relaxResultFixtureF)),
+  ),
 };

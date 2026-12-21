@@ -784,3 +784,59 @@ const relaxResultFixture = RelaxResultData(
   heart: RelaxChange(label: '心拍', from: 72, to: 64, unit: 'bpm', scale: 90),
   hrv: RelaxChange(label: 'HRV', from: 31, to: 44, unit: 'ms', scale: 60),
 );
+
+// Female (F*) screens: the prototype's friendly copy and her own values.
+
+const sportFixtureF = SportData(
+  date: '12月12日(土)',
+  cycle: SportCycle(label: '生理のあと ・ 11 日目', text: '体が軽く感じやすいころ。\n気持ちよく歩けそうだね。'),
+  walkMinutes: 30,
+  sportCount: 176,
+  recent: [
+    RecentSport(
+      kind: SportKind.interval,
+      title: 'メリハリウォーク',
+      when: '12月12日(土) 17:20 ・ 30 分',
+      kcal: 115,
+    ),
+    RecentSport(
+      kind: SportKind.strength,
+      title: '筋力トレーニング',
+      when: '12月12日(土) 7:30 ・ 25 分',
+      kcal: 86,
+    ),
+    RecentSport(
+      kind: SportKind.walking,
+      title: 'ウォーキング',
+      when: '12月11日(金) 18:40 ・ 32 分',
+      kcal: 98,
+      auto: true,
+    ),
+    RecentSport(
+      kind: SportKind.running,
+      title: 'ランニング',
+      when: '12月9日(水) 7:10 ・ 24 分',
+      kcal: 196,
+      auto: true,
+    ),
+  ],
+);
+
+final iwSummaryFixtureF = IwSummaryData(
+  plan: iwSummaryFixture.plan,
+  start: iwSummaryFixture.start,
+  line: '早歩きは 5 回とも、目安に届いたよ。',
+  minutes: iwSummaryFixture.minutes,
+  km: iwSummaryFixture.km,
+  kcal: iwSummaryFixture.kcal,
+  avgHr: iwSummaryFixture.avgHr,
+  phaseKcal: iwSummaryFixture.phaseKcal,
+  heart: iwSummaryFixture.heart,
+);
+
+const relaxResultFixtureF = RelaxResultData(
+  minutes: 3,
+  line: 'はじめにくらべて、からだが落ち着いてきたみたい。',
+  heart: RelaxChange(label: '心拍', from: 72, to: 64, unit: 'bpm', scale: 90),
+  hrv: RelaxChange(label: 'HRV', from: 31, to: 44, unit: 'ms', scale: 60),
+);
