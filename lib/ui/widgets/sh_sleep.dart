@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../text.dart';
 import 'sh_common.dart';
 import 'sh_home.dart';
@@ -128,7 +129,7 @@ class ShPeriodHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(label, style: DText.s13w600.tint(soft)),
+                CssText(label, style: DText.s13w600.tint(soft)),
                 const SizedBox(height: 10),
                 NumberWithUnits(
                   number,
@@ -152,9 +153,12 @@ class ShPeriodHero extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(l, style: DText.s13w600.tint(DColors.cFFFFFFFF)),
+                          CssText(
+                            l,
+                            style: DText.s13w600.tint(DColors.cFFFFFFFF),
+                          ),
                           const SizedBox(width: 6),
-                          Text(
+                          CssText(
                             v,
                             style: DText.s15w600.numeric.tint(
                               DColors.cFFFFFFFF,
@@ -166,7 +170,7 @@ class ShPeriodHero extends StatelessWidget {
                   ),
                 ],
                 SizedBox(height: pill == null ? 10 : 14),
-                Text(
+                CssText(
                   line,
                   style: DText.s15w400h23.css.tint(
                     f ? DFColors.cFFE3D4DD : DColors.cFFEDEDF0,
@@ -229,14 +233,14 @@ class ShWeekBarsCard extends StatelessWidget {
       return CustomPaint(
         painter: ShDashedBorder(
           color: k.chevron,
-          width: 1.5,
+          width: cssBorder(1.5),
           radius: DRadius.r7,
         ),
         child: SizedBox(
           width: 26,
           height: 140,
           child: Center(
-            child: Text(
+            child: CssText(
               '今\n夜',
               textAlign: TextAlign.center,
               style: DText.s10w400.copyWith(height: 1, color: k.faint),
@@ -251,17 +255,14 @@ class ShWeekBarsCard extends StatelessWidget {
       child: SizedBox(
         width: 26,
         height: (140 * m / 480).roundToDouble(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, s) in shares.indexed) ...[
-              if (i > 0) const SizedBox(height: 1.5),
-              Expanded(
-                flex: s,
-                child: ColoredBox(color: colors[i]),
-              ),
-            ],
-          ],
+        child: Builder(
+          builder: (context) => CustomPaint(
+            painter: _StackPainter(
+              shares: shares,
+              colors: colors,
+              dpr: MediaQuery.devicePixelRatioOf(context),
+            ),
+          ),
         ),
       ),
     );
@@ -293,7 +294,7 @@ class ShWeekBarsCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 3),
                     ],
-                    Text(
+                    CssText(
                       '${n.score}',
                       style: n.low
                           ? score.copyWith(
@@ -314,11 +315,11 @@ class ShWeekBarsCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
+        CssText(
           n.weekday,
           style: today ? DText.s12w700.tint(k.ink) : DText.s12w400.tint(k.sub),
         ),
-        Text(
+        CssText(
           n.day,
           style: DText.s11w400.numeric.copyWith(
             letterSpacing: 0,
@@ -356,9 +357,12 @@ class ShWeekBarsCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: Text('夜ごとの睡眠時間とスコア', style: DText.s13w600.tint(k.sub)),
+                  child: CssText(
+                    '夜ごとの睡眠時間とスコア',
+                    style: DText.s13w600.tint(k.sub),
+                  ),
                 ),
-                Text('グラフをタップ', style: DText.s12w400.tint(k.faint)),
+                CssText('グラフをタップ', style: DText.s12w400.tint(k.faint)),
               ],
             ),
           ),
@@ -382,7 +386,7 @@ class ShWeekBarsCard extends StatelessWidget {
                 right: 2,
                 top: 29,
                 child: ExcludeSemantics(
-                  child: Text('7 時間', style: DText.s10w400.tint(k.faint)),
+                  child: CssText('7 時間', style: DText.s10w400.tint(k.faint)),
                 ),
               ),
             ],
@@ -435,7 +439,7 @@ class ShLegend extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 5),
-      Text(label, style: DText.s12w400.tint(ShInk.of(context).sub)),
+      CssText(label, style: DText.s12w400.tint(ShInk.of(context).sub)),
     ],
   );
 }
@@ -483,9 +487,9 @@ class ShBedWakeCard extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
-                  child: Text('就寝・起床時刻', style: DText.s13w600.tint(k.sub)),
+                  child: CssText('就寝・起床時刻', style: DText.s13w600.tint(k.sub)),
                 ),
-                Text(
+                CssText(
                   spread,
                   style: DText.s12w400.numeric.copyWith(
                     letterSpacing: 0,
@@ -517,7 +521,7 @@ class ShBedWakeCard extends StatelessWidget {
                           Positioned(
                             right: 0,
                             top: -7.0 + 24 * i,
-                            child: Text(t, style: axis),
+                            child: CssText(t, style: axis),
                           ),
                       ],
                     ),
@@ -579,7 +583,7 @@ class ShBedWakeCard extends StatelessWidget {
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(line, style: DText.s13w400h19.css.tint(k.sub)),
+            child: CssText(line, style: DText.s13w400h19.css.tint(k.sub)),
           ),
         ],
       ),
@@ -637,7 +641,7 @@ class ShMonthCard extends StatelessWidget {
               : (f ? DFColors.cFFFBE9EA : DColors.cFFEDEDF0),
           borderRadius: BorderRadius.circular(DRadius.r17),
         ),
-        child: Text(
+        child: CssText(
           '$s',
           style: circleText.tint(
             s >= 95 || (s >= 90 && !f) ? DColors.cFFFFFFFF : k.ink,
@@ -652,19 +656,19 @@ class ShMonthCard extends StatelessWidget {
           border: Border.all(color: f ? DFColors.cFFE8DAD8 : DColors.cFFDCDCE0),
           borderRadius: BorderRadius.circular(DRadius.r17),
         ),
-        child: Text('–', style: DText.s13w600.tint(k.chevron)),
+        child: CssText('–', style: DText.s13w600.tint(k.chevron)),
       ),
       MonthDayKind.tonight => CustomPaint(
         painter: ShDashedBorder(
           color: f ? DFColors.cFF3D2438 : DColors.cFF0A0A0C,
-          width: 1.5,
+          width: cssBorder(1.5),
           radius: DRadius.r17,
         ),
         child: Container(
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          child: Text(
+          child: CssText(
             '今夜',
             style: DText.s10w600.tint(
               f ? DFColors.cFF3D2438 : DColors.cFF0A0A0C,
@@ -678,7 +682,7 @@ class ShMonthCard extends StatelessWidget {
       height: 58,
       child: Column(
         children: [
-          Text(
+          CssText(
             '${d.day}',
             style: d.kind == MonthDayKind.tonight
                 ? num.copyWith(
@@ -727,7 +731,7 @@ class ShMonthCard extends StatelessWidget {
                   child: SizedBox(
                     height: 20,
                     child: Center(
-                      child: Text(w, style: DText.s11w500.tint(k.faint)),
+                      child: CssText(w, style: DText.s11w500.tint(k.faint)),
                     ),
                   ),
                 ),
@@ -803,7 +807,7 @@ class ShNoRecordCard extends StatelessWidget {
               color: f ? DFColors.cFFFBE9EA : null,
               border: f
                   ? null
-                  : Border.all(color: DColors.cFFDCDCE0, width: 1.5),
+                  : Border.all(color: DColors.cFFDCDCE0, width: cssBorder(1.5)),
               borderRadius: BorderRadius.circular(DRadius.r32),
             ),
             child: ShSvg(
@@ -813,13 +817,13 @@ class ShNoRecordCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
+          CssText(
             f ? 'この夜の記録はないよ' : 'この夜の記録はありません',
             textAlign: TextAlign.center,
             style: DText.s20w700h28.css.tint(k.ink),
           ),
           const SizedBox(height: 8),
-          Text(
+          CssText(
             f
                 ? '$watcherをつけて眠ると、\n次の朝に記録が届くよ。\nつけない夜があっても、大丈夫。'
                 : '$watcherをつけて眠ると、\n次の朝に記録が届きます。',
@@ -870,7 +874,7 @@ class _ShTipCardState extends State<ShTipCard> {
         borderRadius: BorderRadius.circular(DRadius.r24),
         border: Border.all(
           color: f ? DFColors.cFFF2E8E4 : DColors.cFFDCDCE0,
-          width: 1.5,
+          width: cssBorder(1.5),
         ),
       ),
       child: Column(
@@ -893,13 +897,13 @@ class _ShTipCardState extends State<ShTipCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text('今夜のひと工夫', style: DText.s13w600.tint(k.ink)),
+              CssText('今夜のひと工夫', style: DText.s13w600.tint(k.ink)),
             ],
           ),
           const SizedBox(height: 10),
-          Text(widget.title, style: DText.s19w700h27.css.tint(k.ink)),
+          CssText(widget.title, style: DText.s19w700h27.css.tint(k.ink)),
           const SizedBox(height: 10),
-          Text.rich(
+          CssText.rich(
             cjkTrimmed(widget.line),
             style: DText.s14w400h21.css.tint(k.sub),
           ),
@@ -919,7 +923,7 @@ class _ShTipCardState extends State<ShTipCard> {
                   color: f ? DFColors.cFF3D2438 : k.ink,
                   borderRadius: BorderRadius.circular(DRadius.r24),
                 ),
-                child: Text(
+                child: CssText(
                   remind
                       ? '${widget.remindAt} にお知らせします ✓'
                       : '${widget.remindAt} にお知らせする',
@@ -942,7 +946,7 @@ class _ShTipCardState extends State<ShTipCard> {
                     color: f ? DFColors.cFFE8DAD8 : DColors.cFFD1D1D6,
                   ),
                 ),
-                child: Text.rich(
+                child: CssText.rich(
                   cjkTrimmed('寝る前に「リラックスの時間」（3 分）'),
                   maxLines: 1,
                   style: DText.s15w600.tint(k.ink),
@@ -951,7 +955,7 @@ class _ShTipCardState extends State<ShTipCard> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          CssText(
             '睡眠スコアが 75 点を下回った朝に、ひとつだけ出します。医師の診断に代わるものではありません。',
             style: DText.s12w400h17.css.tint(k.faint),
           ),
@@ -959,4 +963,42 @@ class _ShTipCardState extends State<ShTipCard> {
       ),
     );
   }
+}
+
+/// Stage segments stacked with 1.5 gaps, flex-sized as the prototype's
+/// column. Each edge is snapped to a device pixel, as the browser snaps box
+/// backgrounds, so the gaps are as crisp and as wide as in the prototype.
+class _StackPainter extends CustomPainter {
+  const _StackPainter({
+    required this.shares,
+    required this.colors,
+    required this.dpr,
+  });
+  final List<int> shares;
+  final List<Color> colors;
+  final double dpr;
+
+  static const _gap = 1.5;
+
+  double _snap(double v) => (v * dpr).roundToDouble() / dpr;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = shares.fold<int>(0, (a, b) => a + b);
+    if (total == 0) return;
+    final free = size.height - _gap * (shares.length - 1);
+    var y = 0.0;
+    for (final (i, s) in shares.indexed) {
+      final h = free * s / total;
+      canvas.drawRect(
+        Rect.fromLTRB(0, _snap(y), size.width, _snap(y + h)),
+        Paint()..color = colors[i],
+      );
+      y += h + _gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StackPainter old) =>
+      old.dpr != dpr || old.colors != colors || old.shares != shares;
 }

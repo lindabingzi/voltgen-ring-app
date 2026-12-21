@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/me_icons.dart';
 import '../../widgets/me_settings.dart';
@@ -69,9 +70,9 @@ class _RingViewState extends State<RingView> {
   Widget _stat(MeLook look, String label, String value) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: DText.s12w600.tint(look.dim)),
+      CssText(label, style: DText.s12w600.tint(look.dim)),
       const SizedBox(height: 4),
-      Text(
+      CssText(
         value,
         maxLines: 1,
         style: DText.s22w600.numeric

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../text.dart';
 import 'sh_look.dart';
 import 'sleep_cards.dart';
@@ -95,8 +96,10 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(child: Text('ひと晩の流れ', style: DText.s13w600.tint(k.sub))),
-              Text('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
+              Expanded(
+                child: CssText('ひと晩の流れ', style: DText.s13w600.tint(k.sub)),
+              ),
+              CssText('タップ・なぞって見る', style: DText.s12w400.tint(k.faint)),
             ],
           ),
           const SizedBox(height: 10),
@@ -129,7 +132,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Flexible(
-                              child: Text(
+                              child: CssText(
                                 stageNames[s.stage]!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -151,7 +154,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                         flex: 2,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
+                          child: CssText(
                             '${_clock(widget.bedMinute, s.start)} – '
                             '${_clock(widget.bedMinute, s.start + s.minutes)}',
                             style: DText.s13w400.numeric.copyWith(
@@ -197,7 +200,7 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                             height: 30,
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(t, style: lane.tint(c)),
+                              child: CssText(t, style: lane.tint(c)),
                             ),
                           ),
                       ],
@@ -250,19 +253,19 @@ class _ShNightFlowCardState extends State<ShNightFlowCard> {
                   children: [
                     Positioned(
                       left: 0,
-                      child: Text(_clock(widget.bedMinute, 0), style: axis),
+                      child: CssText(_clock(widget.bedMinute, 0), style: axis),
                     ),
                     for (final (t, f) in ticks)
                       Positioned(
                         left: c.maxWidth * f,
                         child: FractionalTranslation(
                           translation: const Offset(-0.5, 0),
-                          child: Text(t, style: axis),
+                          child: CssText(t, style: axis),
                         ),
                       ),
                     Positioned(
                       right: 0,
-                      child: Text(
+                      child: CssText(
                         _clock(widget.bedMinute, widget.total),
                         style: axis,
                       ),

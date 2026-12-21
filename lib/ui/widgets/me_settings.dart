@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
 import '../../theme/tokens.dart';
+import '../css.dart';
 import '../text.dart';
 import 'me_icons.dart';
 import 'v_page.dart';
@@ -188,7 +189,7 @@ class MeNavBar extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(
+              child: CssText(
                 title,
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -212,7 +213,7 @@ class MeLede extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-    child: Text(text, style: DText.s15w400h22.tint(MeLook.of(context).dim)),
+    child: CssText(text, style: DText.s15w400h22.tint(MeLook.of(context).dim)),
   );
 }
 
@@ -229,7 +230,7 @@ class MeNote extends StatelessWidget {
     final look = MeLook.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Text(
+      child: CssText(
         text,
         style: DText.s12w400h18.tint(
           strong && look.isFemale ? look.dim : look.faint,
@@ -304,7 +305,7 @@ class MeGroup extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (value != null && value.isNotEmpty)
-            Text(value, style: DText.s15w400.tint(look.dim)),
+            CssText(value, style: DText.s15w400.tint(look.dim)),
           const SizedBox(width: 6),
           MeIconView(MeIcon.chevron, size: 16, color: look.chevron),
         ],
@@ -315,9 +316,9 @@ class MeGroup extends StatelessWidget {
           color: look.soft,
           borderRadius: BorderRadius.circular(DRadius.r10),
         ),
-        child: Text(chip, style: DText.s12w600.tint(look.dim)),
+        child: CssText(chip, style: DText.s12w600.tint(look.dim)),
       ),
-      MeTrailing.none when value != null && value.isNotEmpty => Text(
+      MeTrailing.none when value != null && value.isNotEmpty => CssText(
         value,
         style: DText.s15w400.tint(look.dim),
       ),
@@ -330,7 +331,9 @@ class MeGroup extends StatelessWidget {
       decoration: first
           ? null
           : BoxDecoration(
-              border: Border(top: BorderSide(color: look.hairline, width: 0.5)),
+              border: Border(
+                top: BorderSide(color: look.hairline, width: cssHairline),
+              ),
             ),
       child: Row(
         children: [
@@ -338,10 +341,10 @@ class MeGroup extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(it.title, style: DText.s16w400h22.css.tint(ink)),
+                CssText(it.title, style: DText.s16w400h22.css.tint(ink)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
-                  Text(subtitle, style: DText.s13w400h18.css.tint(look.dim)),
+                  CssText(subtitle, style: DText.s13w400h18.css.tint(look.dim)),
                 ],
               ],
             ),
@@ -507,7 +510,7 @@ class MePillButton extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Flexible(
-                child: Text(
+                child: CssText(
                   label,
                   textAlign: TextAlign.center,
                   style: style.tint(color),

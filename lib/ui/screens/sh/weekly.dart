@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/sh_common.dart';
 import '../../widgets/sh_home.dart';
@@ -75,7 +76,7 @@ class WeeklyView extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(
+              child: CssText(
                 f.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -85,34 +86,24 @@ class WeeklyView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        Text.rich(
-          TextSpan(
-            text: f.value,
-            children: [
-              // Even an empty unit span (margin-left 2) raises the CSS line box.
-              WidgetSpan(
-                alignment: PlaceholderAlignment.baseline,
-                baseline: TextBaseline.alphabetic,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 2),
-                  child: Text(
-                    // An empty Text has no line metrics; a zero-width space does.
-                    f.unit.isEmpty ? '\u200b' : f.unit,
-                    style: DText.s13w600.copyWith(
-                      height: 32 / 13,
-                      letterSpacing: 0,
-                      color: k.sub,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        CssInline([
+          CssRun(f.value, style: DText.s28w600h32.numeric.css.tint(k.ink)),
+          // Even an empty unit span (margin-left 2) raises the CSS line box.
+          CssRun(
+            f.unit,
+            style: DText.s13w600.copyWith(
+              height: 32 / 13,
+              letterSpacing: 0,
+              color: k.sub,
+            ),
+            padding: const EdgeInsets.only(left: 2),
           ),
-          maxLines: 1,
-          style: DText.s28w600h32.numeric.css.tint(k.ink),
-        ),
+        ]),
         const SizedBox(height: 6),
-        Text(f.note, style: DText.s12w400.tint(f.noteDark ? k.sub : k.faint)),
+        CssText(
+          f.note,
+          style: DText.s12w400.tint(f.noteDark ? k.sub : k.faint),
+        ),
       ],
     ),
   );
@@ -126,19 +117,19 @@ class WeeklyView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          CssText(
             data.range,
             style: DText.s13w600.tint(
               female ? DFColors.cFFD2BCCB : DColors.cFFC7C7CC,
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          CssText(
             data.headline,
             style: DText.s22w700h31.css.tint(DColors.cFFFFFFFF),
           ),
           const SizedBox(height: 10),
-          Text(
+          CssText(
             data.line,
             style: DText.s14w400h21.css.tint(
               female ? DFColors.cFFE3D4DD : DColors.cFFEDEDF0,

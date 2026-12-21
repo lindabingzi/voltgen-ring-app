@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/sh_common.dart';
 import '../../widgets/sh_look.dart';
@@ -63,11 +64,12 @@ class AllDataView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
         child: Semantics(
           header: true,
-          child: Text(t, style: DText.s13w500h18.css.tint(k.sub)),
+          child: CssText(t, style: DText.s13w500h18.css.tint(k.sub)),
         ),
       ),
       const SizedBox(height: 6),
-      ShList(rows: rows),
+      // The prototype keeps the male ink and hairlines here on FAllData too.
+      ShList(rows: rows, line: DColors.cFFE8E8ED),
     ],
   );
 
@@ -85,6 +87,7 @@ class AllDataView extends StatelessWidget {
       String? badge,
     }) => ShRow(
       icon: icon,
+      iconColor: DColors.cFF0A0A0C,
       title: title,
       value: value,
       unit: unit,

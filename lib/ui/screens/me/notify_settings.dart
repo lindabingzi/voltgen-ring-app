@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/me_settings.dart';
 import 'toggles.dart';
@@ -58,7 +59,7 @@ class _NotifySettingsViewState extends State<NotifySettingsView>
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-              child: Text(
+              child: CssText(
                 '${d.ringName}からのお知らせ',
                 style: DText.s13w500h18.css.tint(
                   widget.female ? MeLook.female.dim : MeLook.male.dim,

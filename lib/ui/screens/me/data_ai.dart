@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/me_icons.dart';
 import '../../widgets/me_settings.dart';
@@ -68,9 +69,9 @@ class _DataAIViewState extends State<DataAIView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('生理周期も含める', style: DText.s15w600h21.css.tint(look.ink)),
+              CssText('生理周期も含める', style: DText.s15w600h21.css.tint(look.ink)),
               const SizedBox(height: 2),
-              Text(
+              CssText(
                 'オフのあいだは、周期の記録は入らないよ',
                 style: DText.s13w400h18.css.tint(look.dim),
               ),
@@ -110,9 +111,9 @@ class _DataAIViewState extends State<DataAIView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('自分の AI に相談する', style: DText.s17w700.tint(look.ink)),
+              CssText('自分の AI に相談する', style: DText.s17w700.tint(look.ink)),
               const SizedBox(height: 12),
-              Text(
+              CssText(
                 f
                     ? '直近 30 日の眠り・心拍・歩数を文章にまとめてコピーするよ。ChatGPT や Claude に貼り付けて質問できるよ。'
                     : '直近 30 日の睡眠・心拍・歩数を文章にまとめてコピーします。ChatGPT や Claude に貼り付けて質問できます。',
@@ -128,7 +129,7 @@ class _DataAIViewState extends State<DataAIView> {
                   color: look.soft,
                   borderRadius: BorderRadius.circular(DRadius.r14),
                 ),
-                child: Text(
+                child: CssText(
                   widget.data.summary,
                   style: DText.s12w400h19.tint(look.dim),
                 ),

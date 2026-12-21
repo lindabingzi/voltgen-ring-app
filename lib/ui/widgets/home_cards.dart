@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/design_tokens.g.dart';
+import '../css.dart';
 import '../icons.dart';
 import '../text.dart';
 import 'sh_look.dart';
@@ -35,6 +36,9 @@ class SleepHeroCard extends StatelessWidget {
       color: soft,
       letterSpacing: 0,
     );
+    final number = (f ? DFText.s48w600h52 : DText.s60w600h64).numeric.css.tint(
+      DColors.cFFFFFFFF,
+    );
     final unitPad = f
         ? const EdgeInsets.fromLTRB(3, 0, 6, 0)
         : const EdgeInsets.fromLTRB(4, 0, 8, 0);
@@ -65,38 +69,16 @@ class SleepHeroCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: DText.s13w600.tint(soft)),
+                  CssText(label, style: DText.s13w600.tint(soft)),
                   SizedBox(height: f ? 8 : 12),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '$hours'),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: Padding(
-                            padding: unitPad,
-                            child: Text('時間', style: unit),
-                          ),
-                        ),
-                        TextSpan(text: '$minutes'),
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.baseline,
-                          baseline: TextBaseline.alphabetic,
-                          child: Padding(
-                            padding: unitPad,
-                            child: Text('分', style: unit),
-                          ),
-                        ),
-                      ],
-                    ),
-                    style: (f ? DFText.s48w600h52 : DText.s60w600h64)
-                        .numeric
-                        .css
-                        .tint(DColors.cFFFFFFFF),
-                  ),
+                  CssInline([
+                    CssRun('$hours', style: number),
+                    CssRun('時間', style: unit, padding: unitPad),
+                    CssRun('$minutes', style: number),
+                    CssRun('分', style: unit, padding: unitPad),
+                  ]),
                   SizedBox(height: f ? 6 : 10),
-                  Text(
+                  CssText(
                     line,
                     style: (f ? DFText.s17w600h25 : DText.s19w600h27).css.tint(
                       DColors.cFFFFFFFF,
@@ -121,7 +103,7 @@ class SleepHeroCard extends StatelessWidget {
                                   Positioned(
                                     top: 4 + 31.0 * i,
                                     left: 0,
-                                    child: Text(t, style: laneLabel),
+                                    child: CssText(t, style: laneLabel),
                                   ),
                               ],
                             ),
@@ -142,7 +124,7 @@ class SleepHeroCard extends StatelessWidget {
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [Text(bedtime), Text(wake)],
+                        children: [CssText(bedtime), CssText(wake)],
                       ),
                     ),
                   ),
@@ -271,7 +253,7 @@ class SummaryRow extends StatelessWidget {
               ),
         child: Row(
           children: [
-            Text(
+            CssText(
               title,
               style: DText.s15w600.tint(
                 f ? DFColors.cFF33262B : DColors.cFF0A0A0C,
@@ -279,7 +261,7 @@ class SummaryRow extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: CssText(
                 line,
                 maxLines: 1,
                 style: DText.s13w400.tint(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
 import '../../../theme/tokens.dart';
+import '../../css.dart';
 import '../../text.dart';
 import '../../widgets/me_icons.dart';
 import '../../widgets/me_settings.dart';
@@ -202,42 +203,36 @@ class _Hero extends StatelessWidget {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    CssText(
                       data.phase,
                       style: DText.s12w700h16.css.tint(DColors.cFFA63D55),
                     ),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${data.day}'),
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.baseline,
-                            baseline: TextBaseline.alphabetic,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 6),
-                              child: Text('日目', style: unit),
-                            ),
-                          ),
-                        ],
+                    CssInline([
+                      CssRun(
+                        '${data.day}',
+                        style: DText.s52w600h60.numeric.css.tint(
+                          DColors.cFF33262B,
+                        ),
                       ),
-                      maxLines: 1,
-                      style: DText.s52w600h60.numeric.css.tint(
-                        DColors.cFF33262B,
+                      CssRun(
+                        '日目',
+                        style: unit,
+                        padding: const EdgeInsets.only(left: 6),
                       ),
-                    ),
+                    ]),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 22),
-          Text(
+          CssText(
             data.line,
             textAlign: TextAlign.center,
             style: DText.s16w600h24.css.tint(DColors.cFF33262B),
           ),
           const SizedBox(height: 6),
-          Text(
+          CssText(
             data.next,
             textAlign: TextAlign.center,
             style: DText.s13w400h18.css.tint(DColors.cFF7B6A70),
@@ -351,7 +346,7 @@ class _Calendar extends StatelessWidget {
       fill = DColors.c29E5788F;
       style = style.tint(DColors.cFFA63D55);
     } else if (isToday) {
-      border = Border.all(color: DColors.cFF3D2438, width: 1.5);
+      border = Border.all(color: DColors.cFF3D2438, width: cssBorder(1.5));
       style = style.copyWith(
         fontWeight: FontWeight.w700,
         fontVariations: const [FontVariation.weight(700)],
@@ -371,7 +366,7 @@ class _Calendar extends StatelessWidget {
             border: border,
             borderRadius: BorderRadius.circular(DRadius.r17),
           ),
-          child: Text('$n', maxLines: 1, softWrap: false, style: style),
+          child: CssText('$n', maxLines: 1, softWrap: false, style: style),
         ),
       ),
     );
@@ -389,7 +384,7 @@ class _Calendar extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 6),
-      Text(label, style: DText.s12w400h16.css.tint(DColors.cFF7B6A70)),
+      CssText(label, style: DText.s12w400h16.css.tint(DColors.cFF7B6A70)),
     ],
   );
 
@@ -417,7 +412,7 @@ class _Calendar extends StatelessWidget {
             children: [
               _arrow(MeIcon.monthPrev, '前の月', -1),
               Expanded(
-                child: Text(
+                child: CssText(
                   '${month.year}年${month.month}月',
                   textAlign: TextAlign.center,
                   style: DText.s15w600.tint(DColors.cFF33262B),
@@ -431,7 +426,7 @@ class _Calendar extends StatelessWidget {
             children: [
               for (final w in _weekdays)
                 Expanded(
-                  child: Text(
+                  child: CssText(
                     w,
                     textAlign: TextAlign.center,
                     style: DText.s11w400h14.css.tint(DColors.cFFA89AA0),
@@ -488,13 +483,19 @@ class _Card extends StatelessWidget {
       children: [
         for (final (i, r) in rows.indexed)
           Container(
-            constraints: const BoxConstraints(minHeight: 54),
+            // CSS height 54 + the border (content-box).
+            constraints: BoxConstraints(
+              minHeight: i == 0 ? 54 : 54 + cssHairline,
+            ),
             padding: const EdgeInsets.fromLTRB(18, 0, 12, 0),
             decoration: i == 0
                 ? null
                 : const BoxDecoration(
                     border: Border(
-                      top: BorderSide(color: DColors.cFFEFE3DE, width: 0.5),
+                      top: BorderSide(
+                        color: DColors.cFFEFE3DE,
+                        width: cssHairline,
+                      ),
                     ),
                   ),
             child: r,
@@ -546,12 +547,12 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(label, style: DText.s16w400.tint(DColors.cFF33262B)),
+        child: CssText(label, style: DText.s16w400.tint(DColors.cFF33262B)),
       ),
       _button(MeIcon.minus, '$labelを減らす', value - 1),
       SizedBox(
         width: 58,
-        child: Text(
+        child: CssText(
           '$value 日',
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -583,7 +584,7 @@ class _ToggleRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: DText.s16w400.tint(DColors.cFF33262B)),
+          child: CssText(label, style: DText.s16w400.tint(DColors.cFF33262B)),
         ),
         const SizedBox(width: 8),
         Semantics(
