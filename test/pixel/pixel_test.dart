@@ -3,7 +3,9 @@
 // design/coverage.json lists each design screen with a status:
 //   todo      not built yet (skipped)
 //   baseline  an old screen exists; its score is reported, never fails
-//   gated     rebuilt; fails when the difference is above its threshold
+//   gated     rebuilt; fails when any of the three gates in harness.dart
+//             fails (share of differing pixels above its threshold, flat
+//             areas of the wrong colour, one large differing region)
 // Scores go to build/pixel/report.json; tool/design/coverage.py turns them
 // into design/coverage.md.
 //
@@ -48,11 +50,16 @@ void main() {
     final old = legacy[entry['legacy']];
     testWidgets('pixel $name ($status)', (t) async {
       final size = referenceSize(name);
-      t.view.physicalSize = size;
-      t.view.devicePixelRatio = 1;
-      // iPhone 15 safe area; the prototype draws its status bar inside the 844.
-      t.view.padding = const FakeViewPadding(top: 47, bottom: 34);
-      t.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+      t.view.physicalSize = size * pixelScale.toDouble();
+      t.view.devicePixelRatio = pixelScale.toDouble();
+      // iPhone 15 safe area (logical 47 / 34; the view takes physical px); the
+      // prototype draws its status bar inside the 844.
+      const safe = FakeViewPadding(
+        top: 47.0 * pixelScale,
+        bottom: 34.0 * pixelScale,
+      );
+      t.view.padding = safe;
+      t.view.viewPadding = safe;
       addTearDown(t.view.reset);
       if (status == 'gated') {
         expect(
@@ -75,19 +82,21 @@ void main() {
         await settle(t, 1);
       }
       final r = await compareWithReference(t, name);
+      final failures = r.failures(threshold);
       report[name] = {
         'status': status,
-        'diff': r.diffRatio,
         'threshold': threshold,
+        ...r.toJson(),
+        'fail': failures,
       };
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(minutes: 1));
       if (status == 'gated') {
         expect(
-          r.diffRatio,
-          lessThanOrEqualTo(threshold),
+          failures,
+          isEmpty,
           reason:
-              '$name differs from the design in ${r.percent} of pixels; see build/pixel/$name.diff.png',
+              '$name differs from the design; see build/pixel/$name.diff.png',
         );
       }
     }, skip: status == 'todo' || (status == 'baseline' && old == null));
