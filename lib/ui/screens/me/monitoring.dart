@@ -10,6 +10,7 @@ class MonitoringData {
     required this.heartInterval,
     required this.toggles,
     required this.bloodPressure,
+    this.cycleEstimate,
   });
   final String ringName;
 
@@ -21,17 +22,24 @@ class MonitoringData {
 
   /// 血圧 (推定・参考値), in its own group.
   final MeToggle bloodPressure;
+
+  /// 生理周期の目安, in its own group (female only).
+  final MeToggle? cycleEstimate;
 }
 
 class MonitoringView extends StatefulWidget {
   const MonitoringView({
     super.key,
     required this.data,
+    this.female = false,
     this.onBack,
     this.onOpen,
     this.onToggle,
   });
   final MonitoringData data;
+
+  /// Plum colours and friendly copy (design: FMonitoring).
+  final bool female;
   final VoidCallback? onBack;
 
   /// Called with HeartRate.
@@ -47,17 +55,24 @@ class _MonitoringViewState extends State<MonitoringView>
   @override
   void initState() {
     super.initState();
-    seed([...widget.data.toggles, widget.data.bloodPressure]);
+    final c = widget.data.cycleEstimate;
+    seed([...widget.data.toggles, widget.data.bloodPressure, ?c]);
   }
 
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
+    final cycle = d.cycleEstimate;
     return MePage(
       title: '健康モニタリング',
+      female: widget.female,
       onBack: widget.onBack,
       children: [
-        MeLede('${d.ringName}が自動で測ります。間隔を短くするとバッテリーの減りが早くなります。'),
+        MeLede(
+          widget.female
+              ? '${d.ringName}が自動で記録するよ。\n間隔を短くすると、バッテリーの減りが早くなるよ。'
+              : '${d.ringName}が自動で測ります。間隔を短くするとバッテリーの減りが早くなります。',
+        ),
         MeGroup(
           items: [
             MeItem(
@@ -70,7 +85,8 @@ class _MonitoringViewState extends State<MonitoringView>
           ],
         ),
         MeGroup(items: [toggleItem(d.bloodPressure, widget.onToggle)]),
-        const MeNote('表示される数値は参考値です。病気の診断・治療を目的としたものではありません。'),
+        if (cycle != null) MeGroup(items: [toggleItem(cycle, widget.onToggle)]),
+        const MeNote('表示される数値は参考値です。病気の診断・治療を目的としたものではありません。', strong: true),
       ],
     );
   }

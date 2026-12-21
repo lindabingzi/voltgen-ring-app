@@ -14,7 +14,8 @@ class LockNote {
   final String title, body;
 }
 
-/// The lock screen with the app's notifications (design: LockNotify).
+/// The lock screen with the app's notifications (design: LockNotify,
+/// FLockNotify).
 class LockNotifyData {
   const LockNotifyData({
     required this.date,
@@ -28,11 +29,21 @@ class LockNotifyData {
 }
 
 class LockNotifyView extends StatelessWidget {
-  const LockNotifyView({super.key, required this.data, this.onTapNote});
+  const LockNotifyView({
+    super.key,
+    required this.data,
+    this.female = false,
+    this.onTapNote,
+  });
   final LockNotifyData data;
+
+  /// Plum wallpaper and app icon (design: FLockNotify).
+  final bool female;
 
   /// Called with the index of the tapped notification.
   final ValueChanged<int>? onTapNote;
+
+  Color get _meta => female ? DFColors.cFFE3D4DD : DColors.cFFD1D1D6;
 
   Widget _note(int i, LockNote n) => Semantics(
     button: true,
@@ -53,7 +64,7 @@ class LockNotifyView extends StatelessWidget {
               height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: DColors.cFF0A0A0C,
+                color: female ? DFColors.cFFE5788F : DColors.cFF0A0A0C,
                 borderRadius: BorderRadius.circular(DRadius.r10),
               ),
               child: const MeIconView(
@@ -72,19 +83,21 @@ class LockNotifyView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'VOLTGEN',
-                          style: DText.s12w600.tint(DColors.cFFD1D1D6),
+                          style: DText.s12w600.tint(_meta),
                         ),
                       ),
-                      Text(
-                        n.when,
-                        style: DText.s12w400.tint(DColors.cFFD1D1D6),
-                      ),
+                      Text(n.when, style: DText.s12w400.tint(_meta)),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(n.title, style: DText.s15w600.tint(DColors.cFFF5F5F7)),
                   const SizedBox(height: 2),
-                  Text(n.body, style: DText.s14w400h20.tint(DColors.cFFF2F2F7)),
+                  Text(
+                    n.body,
+                    style: DText.s14w400h20.tint(
+                      female ? DColors.cFFF5F5F7 : DColors.cFFF2F2F7,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -98,11 +111,13 @@ class LockNotifyView extends StatelessWidget {
   Widget build(BuildContext context) => MeTextReset(
     child: Container(
       constraints: const BoxConstraints.expand(),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [DColors.cFF1C1C1E, DColors.cFF0B0B18],
+          colors: female
+              ? const [DFColors.cFF4C2C47, DFColors.cFF33203A]
+              : const [DColors.cFF1C1C1E, DColors.cFF0B0B18],
         ),
       ),
       child: SingleChildScrollView(
@@ -113,7 +128,9 @@ class LockNotifyView extends StatelessWidget {
             Text(
               data.date,
               textAlign: TextAlign.center,
-              style: DText.s17w500.tint(DColors.cFFEBEBF5),
+              style: DText.s17w500.tint(
+                female ? DFColors.cFFE3D4DD : DColors.cFFEBEBF5,
+              ),
             ),
             const SizedBox(height: 2),
             Text(

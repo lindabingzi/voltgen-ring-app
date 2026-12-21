@@ -89,8 +89,7 @@ class _CycleViewState extends State<CycleView> {
     return MePage(
       title: '生理周期',
       gap: 10,
-      background: DColors.cFFFAF3EF,
-      ink: DColors.cFF33262B,
+      female: true,
       onBack: widget.onBack,
       children: [
         _Hero(data: d),
@@ -146,7 +145,7 @@ class _CycleViewState extends State<CycleView> {
             ),
           ],
         ),
-        const MeNote('日にちは目安だよ。', color: DColors.cFF7B6A70),
+        const MeNote('日にちは目安だよ。', strong: true),
       ],
     );
   }

@@ -245,7 +245,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FDetail": {
   "title": "指標の詳細 (心拍)",
@@ -269,7 +269,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FHeartRate": {
   "title": "心拍の間隔",
@@ -277,7 +277,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FHelp": {
   "title": "つながらないとき",
@@ -285,7 +285,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FIwCheck": {
   "title": "はじめて 1 体力チェック",
@@ -389,7 +389,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FMe": {
   "title": "マイページ",
@@ -397,7 +397,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FMonitoring": {
   "title": "健康モニタリング",
@@ -405,7 +405,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FNotifySettings": {
   "title": "通知",
@@ -413,7 +413,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FOnb2": {
   "title": "3 Bluetooth",
@@ -469,7 +469,7 @@
   "threshold": 0.03,
   "data": "fixture",
   "device": false,
-  "status": "todo"
+  "status": "gated"
  },
  "FSport": {
   "title": "運動＆休憩",

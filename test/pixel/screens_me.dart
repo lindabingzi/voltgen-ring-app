@@ -46,4 +46,27 @@ final meScreens = <String, PixelScreen>{
   'LockNotify': PixelScreen(
     () => _host(const LockNotifyView(data: lockFixture)),
   ),
+  'FMe': PixelScreen(() => _host(const MeView(data: meFixtureF, female: true))),
+  'FRing': PixelScreen(
+    () => _host(const RingView(data: ringFixture, female: true)),
+  ),
+  'FMonitoring': PixelScreen(
+    () => _host(const MonitoringView(data: monitoringFixtureF, female: true)),
+  ),
+  'FNotifySettings': PixelScreen(
+    () => _host(const NotifySettingsView(data: notifyFixtureF, female: true)),
+  ),
+  'FHeartRate': PixelScreen(() => _host(const HeartRateView(female: true))),
+  'FHelp': PixelScreen(
+    () => _host(const HelpView(ringName: 'ルナ', female: true)),
+  ),
+  'FDataAI': PixelScreen(
+    () => _host(const DataAIView(data: dataAIFixtureF, female: true)),
+  ),
+  'FGender': PixelScreen(
+    () => _host(const GenderView(gender: MeGender.female, female: true)),
+  ),
+  'FLockNotify': PixelScreen(
+    () => _host(const LockNotifyView(data: lockFixtureF, female: true)),
+  ),
 };

@@ -12,6 +12,7 @@ class MeChoicePage extends StatefulWidget {
     required this.selected,
     required this.note,
     this.gap = 12,
+    this.female = false,
     this.onBack,
     this.onSelect,
   });
@@ -19,6 +20,7 @@ class MeChoicePage extends StatefulWidget {
   final List<String> options;
   final int selected;
   final double gap;
+  final bool female;
   final VoidCallback? onBack;
   final ValueChanged<int>? onSelect;
 
@@ -33,6 +35,7 @@ class _MeChoicePageState extends State<MeChoicePage> {
   Widget build(BuildContext context) => MePage(
     title: widget.title,
     gap: widget.gap,
+    female: widget.female,
     onBack: widget.onBack,
     children: [
       MeLede(widget.lede),
