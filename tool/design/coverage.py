@@ -30,7 +30,7 @@ for name, e in cov.items():
     rows.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
         name, e['title'], '女' if e['gender'] == 'female' else '共通/男', LABEL[e['status']],
         '—' if diff is None else '%.1f%%' % (diff * 100),
-        '%.0f%%' % (e.get('threshold', 0.03) * 100),
+        '%g%%' % (e.get('threshold', 0.01) * 100),
         '—' if diff is None else '%d' % r.get('colourTiles', 0),
         '—' if diff is None else '%.0f px² (%d,%d %d×%d)' % (
             reg.get('area', 0), reg.get('x', 0), reg.get('y', 0), reg.get('w', 0), reg.get('h', 0)),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../css.dart';
 import '../icons.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_look.dart';
 
 /// Sleep stage, top lane first (prototype order: 覚醒, レム, 浅い, 深い).

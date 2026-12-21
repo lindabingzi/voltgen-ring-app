@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../css.dart';
 import '../icons.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'sh_look.dart';
 
 /// Battery outline whose charge bar is [fill] wide (prototype: 10.6 full).

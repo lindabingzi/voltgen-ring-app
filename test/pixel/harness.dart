@@ -60,7 +60,7 @@ const colourTileLimit = 0;
 // Kiroku moved by 55px is 137.
 const regionShift = 7;
 const regionGap = 6;
-const regionLimit = 100;
+const regionLimit = 10;
 
 Future<void> loadPixelFonts() async {
   final bytes = ByteData.sublistView(File(fontFile).readAsBytesSync());
@@ -181,7 +181,7 @@ class PixelResult {
   /// Why the screen fails against [threshold]; empty when it passes.
   List<String> failures(double threshold) => [
     if (diffRatio > threshold)
-      '$percent of pixels differ (limit ${(threshold * 100).toStringAsFixed(0)}%)',
+      '$percent of pixels differ (limit ${(threshold * 100).toStringAsFixed(1)}%)',
     if (colourTiles.length > colourTileLimit)
       '${colourTiles.length} flat ${tileSize}pt tiles have a different colour '
           '(max Δ$colourMaxDelta per channel, limit $colourTolerance), first at '

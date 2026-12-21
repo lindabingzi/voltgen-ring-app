@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/design_tokens.g.dart';
 import '../../theme/tokens.dart';
 import '../css.dart';
-import '../text.dart';
+import '../text.dart' hide CssText, CssLine, CssRun;
 import 'me_icons.dart';
 import 'v_page.dart';
 

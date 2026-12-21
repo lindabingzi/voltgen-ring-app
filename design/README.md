@@ -29,9 +29,9 @@ screen's numbers go to `build/pixel/report.json` and `design/coverage.md`.
 
 | Gate | Catches | Fails when | report.json |
 | --- | --- | --- | --- |
-| 1. Share of differing pixels | anything, overall | more than the screen's threshold (3%) of pixels differ. A pixel differs when no reference pixel within 2 physical px is within 24 per channel. | `diff` |
+| 1. Share of differing pixels | anything, overall | more than the screen's threshold (1%) of pixels differ. A pixel differs when no reference pixel within 2 physical px is within 24 per channel. | `diff` |
 | 2. Colour of flat areas | a wrong background or card colour that is too close for gate 1 (white vs cream #FAF3EF, Material lavender #FEF7FF behind the content) | any flat 16 pt tile (reference pixels all within ±1 of the tile's mean) whose median app colour is more than 4 off in a channel. Honest screens are at ≤ 3, the mistakes found on 2026-12-21 at 9–16. | `colourTiles`, `colourMaxDelta`, `flatTiles` |
-| 3. Largest region | one misplaced or missing element (a text 55 pt to the left, a button without its bottom margin), which is only ~0.2% of the screen | the largest connected region of differing pixels is over 100 pt². Here a pixel differs when nothing within 7 pt matches it in either image and it is not an anti-aliased mix of its neighbours (text 2–5% wider, a bar 3 pt lower or a line a third of a pixel lower do not count); pixels within 6 pt of each other form one region. Honest screens are under 90 pt², the misplaced time range in Kiroku is 137. | `region` (area pt², x, y, w, h) |
+| 3. Largest region | one misplaced or missing element (a text 55 pt to the left, a button without its bottom margin), which is only ~0.2% of the screen | the largest connected region of differing pixels is over 10 pt². Here a pixel differs when nothing within 7 pt matches it in either image and it is not an anti-aliased mix of its neighbours (text 2–5% wider, a bar 3 pt lower or a line a third of a pixel lower do not count); pixels within 6 pt of each other form one region. After the 2026-12-21 polish every screen is at most 2 pt² (glyph rasterisation); the misplaced time range in Kiroku was 137. | `region` (area pt², x, y, w, h) |
 
 `fail` in report.json lists the gates a screen fails. diff.png: the reference
 faded; red = differing pixel (gate 1), blue tile = wrong colour (gate 2),

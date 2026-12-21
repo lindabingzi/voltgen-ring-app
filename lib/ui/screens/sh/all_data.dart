@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/design_tokens.g.dart';
 import '../../css.dart';
-import '../../text.dart';
+import '../../text.dart' hide CssText, CssLine, CssRun;
 import '../../widgets/sh_common.dart';
 import '../../widgets/sh_look.dart';
 
